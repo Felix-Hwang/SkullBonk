@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Skull Bonk · Map Demo</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:sans-serif;color:#fff1d6;user-select:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;touch-action:none}
+#ui{position:fixed;left:10px;top:10px;background:rgba(29,20,36,.85);padding:8px 10px;border:3px solid #1d1424;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><a href="../" style="color:#f2b84b;font-size:12px;text-decoration:none">← 홈</a><div id="stats">loading…</div><div>WASD 이동 · Q/E 또는 드래그 카메라 · SPACE 점프</div></div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadVat, createVatMaterial, createVatInstances } from './js/vat.js';
+import { loadMapData } from './js/terrain.js';
+
+const SKY = 0x8fd0ff, RES_H = 240, GOBLINS = 600;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 26, 62);
+scene.add(new THREE.HemisphereLight(0xdff3ff, 0x5a4a3a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.6); sun.position.set(30, 50, 20); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 120);
+function resize() { renderer.setSize(Math.round(RES_H * innerWidth / innerHeight), RES_H, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const [mapGltf, map, skelGltf, kingGltf, pickGltf, vat] = await Promise.all([
+  loader.loadAsync('models/map.glb'), loadMapData('models/map.json'),
+  loader.loadAsync('models/skeleton.glb'), loader.loadAsync('models/goblin_king.glb'),
+  loader.loadAsync('models/pickups.glb'), loadVat(loader, 'models/goblin_lod_vat.glb', 'models/goblin_lod_vat.json'),
+]);
+scene.add(mapGltf.scene);
+
+// player
+const player = skelGltf.scene; scene.add(player);
+const pMix = new THREE.AnimationMixer(player);
+const pClip = n => pMix.clipAction(skelGltf.animations.find(c => c.name === n));
+let pCur = pClip('Idle'); pCur.play();
+function pPlay(n) { const a = pClip(n); if (a === pCur) return; a.reset().play(); pCur.crossFadeTo(a, 0.12, false); pCur = a; }
+const P = { x: 0, z: 0, y: 0, vy: 0, face: 0, grounded: true };
+
+// boss
+const king = kingGltf.scene; scene.add(king);
+const kMix = new THREE.AnimationMixer(king);
+kMix.clipAction(kingGltf.animations.find(c => c.name === 'Walk')).play();
+const K = { x: 18, z: -14 };
+
+// goblin crowd (VAT)
+const vatMat = createVatMaterial(vat.texture);
+const crowd = createVatInstances(vat, vatMat, GOBLINS); scene.add(crowd);
+const gx = new Float32Array(GOBLINS), gz = new Float32Array(GOBLINS), gs = new Float32Array(GOBLINS);
+function respawn(i) { const a = Math.random() * 6.283, r = 30 + Math.random() * 10; gx[i] = P.x + Math.cos(a) * r; gz[i] = P.z + Math.sin(a) * r; gs[i] = 2.6 + Math.random() * 1.2; crowd.setClip(i, 'Run', Math.random()); }
+for (let i = 0; i < GOBLINS; i++) respawn(i);
+
+// a few gems around spawn
+const gemSrc = pickGltf.scene.getObjectByName('gem_small');
+const gems = [];
+for (let i = 0; i < 12; i++) { const g = gemSrc.clone(); const a = i / 12 * 6.283; g.position.set(Math.cos(a) * 5, 0, Math.sin(a) * 5); scene.add(g); gems.push(g); }
+
+// input
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') { if (P.grounded) { P.vy = 11; P.grounded = false; } e.preventDefault(); } });
+addEventListener('keyup', e => keys[e.code] = false);
+let yaw = 0, drag = null;
+canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (drag !== null) { yaw -= (e.clientX - drag) * 0.008; drag = e.clientX; } });
+canvas.addEventListener('pointerup', () => drag = null);
+
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+const tmp = { x: 0, z: 0 };
+let last = performance.now(), time = 0, fpsN = 0, fpsT = 0;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+
+  let ix = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), iy = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+  if (keys.KeyQ) yaw += dt * 2.4; if (keys.KeyE) yaw -= dt * 2.4;
+  const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
+  const vx = (-Math.sin(yaw) * iy + Math.cos(yaw) * ix) * 7, vz = (-Math.cos(yaw) * iy - Math.sin(yaw) * ix) * 7;
+  tmp.x = P.x + vx * dt; tmp.z = P.z + vz * dt; map.pushOut(tmp, 0.4); P.x = tmp.x; P.z = tmp.z;
+  const g = map.groundAt(P.x, P.z);
+  P.vy -= 30 * dt; P.y += P.vy * dt;
+  if (P.y <= g) { P.y = g; P.vy = 0; P.grounded = true; } else if (P.y - g > 0.05) P.grounded = false;
+  const moving = Math.hypot(vx, vz) > 0.1;
+  if (moving) { let d = Math.atan2(vx, vz) - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 12); }
+  pPlay(!P.grounded ? 'Jump' : moving ? 'Run' : 'Idle');
+  player.position.set(P.x, P.y, P.z); player.rotation.y = P.face; pMix.update(dt);
+
+  { const dx = P.x - K.x, dz = P.z - K.z, d = Math.hypot(dx, dz) || 1; if (d > 4) { K.x += dx / d * 2.6 * dt; K.z += dz / d * 2.6 * dt; }
+    king.position.set(K.x, map.groundAt(K.x, K.z), K.z); king.rotation.y = Math.atan2(dx, dz); kMix.update(dt); }
+
+  for (let i = 0; i < GOBLINS; i++) {
+    const dx = P.x - gx[i], dz = P.z - gz[i], d = Math.hypot(dx, dz) || 1;
+    if (d > 45) respawn(i);
+    else if (d > 1.4) { gx[i] += dx / d * gs[i] * dt; gz[i] += dz / d * gs[i] * dt; }
+    q.setFromAxisAngle(up, Math.atan2(dx, dz));
+    crowd.setMatrixAt(i, m4.compose(v3.set(gx[i], map.groundAt(gx[i], gz[i]), gz[i]), q, one));
+  }
+  crowd.instanceMatrix.needsUpdate = true;
+  vatMat.userData.vat.vatTime.value = time;
+
+  for (const gm of gems) { gm.rotation.y = time * 2; gm.position.y = map.groundAt(gm.position.x, gm.position.z) + 0.6 + Math.sin(time * 4 + gm.position.x) * 0.12; }
+
+  const dist = 12, pitch = 0.66;
+  const cx = P.x + Math.sin(yaw) * Math.cos(pitch) * dist, cz = P.z + Math.cos(yaw) * Math.cos(pitch) * dist;
+  const cy = Math.max(P.y + 1.6 + Math.sin(pitch) * dist, map.groundAt(cx, cz) + 1.2);
+  camera.position.lerp(v3.set(cx, cy, cz), Math.min(1, dt * 10)); camera.lookAt(P.x, P.y + 1.6, P.z);
+
+  renderer.render(scene, camera);
+  fpsN++; fpsT += dt;
+  if (fpsT > 0.5) {
+    const info = renderer.info.render;
+    document.getElementById('stats').textContent = `FPS ${Math.round(fpsN / fpsT)} · draw ${info.calls} · tris ${(info.triangles / 1000).toFixed(0)}k · goblins ${GOBLINS} · pos ${P.x.toFixed(0)},${P.z.toFixed(0)}`;
+    fpsN = 0; fpsT = 0;
+  }
+});
+window.__demo = { P, map };
+</script>
+</body>
+</html>

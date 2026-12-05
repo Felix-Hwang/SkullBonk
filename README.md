@@ -1,0 +1,52 @@
+# SKULL BONK
+
+해골이 자동으로 뼈를 던지며 몰려오는 고블린을 버티는 three.js 3D 서바이버 게임.
+
+## 페이지
+
+| 경로 | 내용 |
+| --- | --- |
+| `/` | 시작 페이지 |
+| `/game/` | 게임 본편 (PC, 모바일) |
+| `/prototype/` | 첫 프로토타입 (박스 그래픽) |
+| `/assets/map_demo.html` | 새 맵 + 캐릭터 에셋 걷기 데모 |
+| `/assets/viewer.html` | 캐릭터 애니메이션, 소품, 아이템 뷰어 |
+| `/assets/vat_demo.html` | 고블린 군중(VAT) 성능 테스트 |
+
+## 조작
+
+| | |
+| --- | --- |
+| PC | WASD 이동 · 마우스 드래그 또는 Q/E 카메라 · SPACE 점프 (공중에서 한 번 더: 이중 점프) |
+| 모바일 | 왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 (이중 점프) |
+
+## 배포 (GitHub Pages)
+
+`main`에 push하면 `.github/workflows/pages.yml`이 `tools/build_site.py`로 `_site/`를 만들어 배포합니다.
+공개되는 파일은 `build_site.py`의 `PUBLISH` 목록뿐이고, `.blend`와 Blender 스크립트는 저장소에만 남습니다.
+
+처음 한 번: 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 설정.
+
+로컬 확인:
+
+```powershell
+uv run --no-project python tools/build_site.py
+uv run --no-project python -m http.server 8766 -d _site
+```
+
+## 에셋 다시 만들기
+
+Blender 5.3에서 `assets/skull_bonk_assets.blend`를 열고 Python 콘솔에서:
+
+```python
+exec(open(r"C:/Source/SkullBonk/assets/blender/build_all.py", encoding="utf-8").read())
+run(["props", "pickups", "boss", "map", "vat"])
+```
+
+결과물은 `assets/models/`에 저장됩니다. 해골과 고블린은 `.blend` 안에만 있습니다(스크립트 없음).
+
+## 에셋 규격
+
+- 1 유닛 = 1 m, 원점은 발밑, 정면은 +Z (three.js 기준)
+- `map.json`: 장애물(x, z, r), 구역, 시작 지점 / `map_height.bin`: 161×161 float32 높이 (1 m 간격)
+- `goblin_lod_vat.*`: 군중용 고블린(504 삼각형). `assets/js/vat.js`로 InstancedMesh에서 재생

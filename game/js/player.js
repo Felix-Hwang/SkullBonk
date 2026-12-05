@@ -1,0 +1,104 @@
+import * as THREE from 'three';
+import { approach, findClip, splitClip } from './anim.js';
+
+// glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
+const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
+const LOCOMOTION = ['Idle', 'Run', 'Jump'];
+const MAX_JUMPS = 2;
+const JUMP_VY = [11, 10];
+
+function createAnimator(gltf) {
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const loco = {};
+  for (const name of LOCOMOTION) {
+    const { upper, lower } = splitClip(findClip(gltf, name), UPPER);
+    loco[name] = { up: mixer.clipAction(upper), lo: mixer.clipAction(lower), w: name === 'Idle' ? 1 : 0 };
+    loco[name].up.play();
+    loco[name].lo.play();
+  }
+  const once = clip => { const a = mixer.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); return a; };
+  const overlays = { Throw: once(findClip(gltf, 'Throw')), Hit: once(splitClip(findClip(gltf, 'Hit'), UPPER).upper) };
+  let upperW = 1, overlay = null, overlayT = 0;
+
+  return {
+    restart(name) {
+      loco[name].up.reset();
+      loco[name].lo.reset();
+    },
+    overlay(name, duration) {
+      const a = overlays[name];
+      a.reset();
+      a.timeScale = a.getClip().duration / duration;
+      a.play();
+      overlay = a;
+      overlayT = duration;
+    },
+    update(dt, state) {
+      overlayT -= dt;
+      upperW = approach(upperW, overlayT > 0 ? 0 : 1, dt * 14);
+      for (const name of LOCOMOTION) {
+        const L = loco[name];
+        L.w = approach(L.w, name === state ? 1 : 0, dt * 10);
+        L.lo.setEffectiveWeight(L.w);
+        L.up.setEffectiveWeight(L.w * upperW);
+      }
+      for (const a of Object.values(overlays)) a.setEffectiveWeight(a === overlay ? 1 - upperW : 0);
+      mixer.update(dt);
+    },
+  };
+}
+
+export function createPlayer(gltf, scene) {
+  const root = gltf.scene;
+  scene.add(root);
+  const anim = createAnimator(gltf);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 10),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2;
+  scene.add(shadow);
+  const pos = { x: 0, z: 0 };
+  let moving = false;
+
+  return {
+    get moving() { return moving; },
+    playOverlay: (name, duration) => anim.overlay(name, duration),
+
+    jump(S) {
+      if (S.paused) return;
+      if (S.grounded) S.jumps = 0;
+      if (S.jumps >= MAX_JUMPS) return;
+      S.vy = JUMP_VY[S.jumps++];
+      S.grounded = false;
+      anim.restart('Jump');
+    },
+
+    move(dt, S, U, [ix, iy], yaw, map) {
+      const vx = (-Math.sin(yaw) * iy + Math.cos(yaw) * ix) * U.speed;
+      const vz = (-Math.cos(yaw) * iy - Math.sin(yaw) * ix) * U.speed;
+      pos.x = S.x + vx * dt; pos.z = S.z + vz * dt;
+      map.pushOut(pos, 0.45);
+      S.x = pos.x; S.z = pos.z;
+      const g = map.groundAt(S.x, S.z);
+      S.vy -= 30 * dt; S.y += S.vy * dt;
+      if (S.y <= g) { S.y = g; S.vy = 0; S.grounded = true; S.jumps = 0; } else if (S.y - g > 0.05) S.grounded = false;
+      moving = Math.hypot(vx, vz) > 0.1;
+      if (moving) this.turnTo(S, Math.atan2(vx, vz), Math.min(1, dt * 12));
+      S.inv = Math.max(0, S.inv - dt);
+    },
+
+    turnTo(S, angle, k) {
+      const d = Math.atan2(Math.sin(angle - S.face), Math.cos(angle - S.face));
+      S.face += d * k;
+    },
+
+    sync(dt, S, now, groundAt) {
+      anim.update(dt, !S.grounded ? 'Jump' : moving ? 'Run' : 'Idle');
+      root.position.set(S.x, S.y, S.z);
+      root.rotation.y = S.face;
+      root.visible = !(S.inv > 0 && Math.floor(now / 70) % 2);
+      const g = groundAt(S.x, S.z);
+      shadow.position.set(S.x, g + 0.06, S.z);
+      shadow.scale.setScalar(Math.max(0.4, 1 - (S.y - g) * 0.08));
+    },
+  };
+}

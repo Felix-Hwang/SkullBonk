@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1d1424">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SKULL BONK · 해골 서바이버</title>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="xpbar"><div id="xpfill"></div></div>
+  <div id="lvl" class="panel px">LV 1</div>
+  <div id="hpwrap"><div id="hpfill"></div></div>
+  <div id="hptext" class="px o">100/100</div>
+  <div id="timer" class="panel px">0:00</div>
+  <div id="stats" class="panel px">FPS --</div>
+  <div id="boss"><div id="bossname" class="o">고블린 킹</div><div id="bossbar"><div id="bossfill"></div></div></div>
+  <div id="banner" class="o">보스 등장!</div>
+  <div id="hint" class="o"></div>
+  <div id="dmgs"></div>
+</div>
+
+<button id="benchBtn" class="panel" type="button">BENCH</button>
+<div id="bench" class="panel hidden">
+  <div class="lab">적 추가 (성능 측정)</div>
+  <div class="row"><button type="button" data-add="100">+100</button><button type="button" data-add="500">+500</button><button type="button" data-add="1000">+1000</button></div>
+  <div class="lab">적 수 상한</div>
+  <div class="row"><button type="button" data-cap="400">400</button><button type="button" data-cap="1000">1000</button><button type="button" data-cap="3000">3000</button></div>
+  <div class="lab">렌더 해상도 (세로 픽셀)</div>
+  <div class="row"><button type="button" data-res="180">180</button><button type="button" data-res="240">240</button><button type="button" data-res="360">360</button></div>
+  <div class="row"><button type="button" id="godBtn">무적 OFF</button></div>
+</div>
+
+<div id="joy"><div id="knob"></div></div>
+<button id="jump" type="button" aria-label="점프">JUMP</button>
+
+<div id="start" class="ov">
+  <h1 class="logo o">SKULL<br>BONK</h1>
+  <div class="px o" style="font-size:13px;letter-spacing:3px;color:#ffb3c1">ALPHA</div>
+  <div class="sub">해골이 자동으로 뼈를 던집니다. 몰려오는 고블린을 피해 살아남으세요.<br>2분마다 고블린 킹이 나타납니다.</div>
+  <div class="keys" id="keys">이동 WASD · 카메라 마우스 드래그 또는 Q/E · 점프 SPACE (이중 점프)</div>
+  <button class="btn" id="startBtn" type="button" disabled>불러오는 중…</button>
+  <a class="link" href="../">← 홈</a>
+</div>
+
+<div id="levelup" class="ov hidden">
+  <div id="lvtitle" class="o">LEVEL UP!</div>
+  <div id="cards"></div>
+</div>
+
+<div id="over" class="ov hidden">
+  <div class="o" style="font-size:40px">GAME OVER</div>
+  <div class="sub" id="overStats"></div>
+  <button class="btn" id="retryBtn" type="button">다시 하기</button>
+  <a class="link" href="../">← 홈</a>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

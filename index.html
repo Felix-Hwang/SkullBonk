@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKULL BONK · 해골 서바이버</title>
+<meta name="description" content="해골이 뼈를 던지며 몰려오는 고블린을 버티는 3D 서바이버 게임 프로토타입과 에셋 데모">
+<meta property="og:title" content="SKULL BONK · 해골 서바이버">
+<meta property="og:description" content="해골이 뼈를 던지며 몰려오는 고블린을 버티는 3D 서바이버 게임 프로토타입">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='10' fill='%23f1e7cf'/%3E%3Crect x='4' y='12' width='8' height='3' fill='%23f1e7cf'/%3E%3Crect x='4' y='5' width='3' height='3' fill='%23241a2c'/%3E%3Crect x='9' y='5' width='3' height='3' fill='%23241a2c'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1424;--cream:#fff1d6;--berry:#e8506b;--mint:#5fd3b0;--honey:#f2b84b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#2a1d35 radial-gradient(circle at 50% 0,#4a3260,#1d1424 70%);color:var(--cream);font-family:'Do Hyeon',sans-serif;display:flex;flex-direction:column;align-items:center;padding:48px 18px 32px;gap:28px}
+.o{text-shadow:-2px 0 0 var(--ink),2px 0 0 var(--ink),0 -2px 0 var(--ink),0 2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink)}
+h1{margin:0;font-family:'Silkscreen',monospace;font-weight:700;font-size:clamp(44px,11vw,88px);line-height:.95;text-align:center;letter-spacing:2px}
+.tag{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:3px;color:#ffb3c1;text-align:center}
+.sub{font-size:18px;color:#e3c3cf;text-align:center;line-height:1.5;max-width:560px}
+.play{display:inline-block;font-size:26px;color:var(--cream);text-decoration:none;background:#c93350;border:3px solid var(--ink);box-shadow:inset 0 4px 0 #ff7a94,inset 0 -6px 0 #8f1f3a,0 5px 0 var(--ink);padding:14px 36px}
+.play:active{transform:translateY(3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:min(900px,100%)}
+.card{display:flex;flex-direction:column;gap:6px;padding:16px 14px;background:var(--cream);color:var(--ink);text-decoration:none;border:3px solid var(--ink);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #ecd0a0,0 5px 0 var(--ink)}
+.card:hover{transform:translateY(-3px)}
+.card b{font-size:21px}
+.card span{font-size:15px;color:#6a4a58;line-height:1.4}
+.card i{align-self:flex-start;font-style:normal;font-family:'Silkscreen',monospace;font-size:10px;padding:2px 6px;border:2px solid var(--ink);background:var(--honey)}
+.card i.m{background:var(--mint)}
+h2{margin:8px 0 0;font-size:22px}
+table{border-collapse:collapse;width:min(900px,100%);font-size:15px}
+td{padding:6px 8px;border-bottom:1px solid #4a3260;vertical-align:top}
+td:first-child{font-family:'Silkscreen',monospace;font-size:12px;color:var(--honey);white-space:nowrap}
+footer{font-size:13px;color:#9d86a8;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1 class="o">SKULL<br>BONK</h1>
+  <div class="tag">ALPHA</div>
+  <div class="sub">해골이 자동으로 뼈를 던집니다. 몰려오는 고블린을 피해 살아남으세요.<br>2분마다 고블린 킹이 나타납니다.</div>
+  <a class="play" href="game/">게임 시작</a>
+
+  <div class="grid">
+    <a class="card" href="game/"><i>PLAY</i><b>SKULL BONK</b><span>새 맵과 캐릭터로 플레이. 레벨업, 무기 강화, 고블린 킹 보스전. PC와 모바일 모두 지원.</span></a>
+    <a class="card" href="prototype/"><i>OLD</i><b>첫 프로토타입</b><span>박스 그래픽으로 만든 최초 버전.</span></a>
+    <a class="card" href="assets/map_demo.html"><i class="m">DEMO</i><b>맵 둘러보기</b><span>새 맵과 캐릭터 에셋. WASD로 걸어다니고 고블린 600마리와 고블린 킹이 따라옵니다.</span></a>
+    <a class="card" href="assets/viewer.html"><i class="m">ASSET</i><b>에셋 뷰어</b><span>해골, 고블린, 고블린 킹 애니메이션과 소품, 아이템 모음.</span></a>
+    <a class="card" href="assets/vat_demo.html"><i class="m">TECH</i><b>고블린 군중 테스트</b><span>버텍스 애니메이션 텍스처로 최대 3,000마리를 드로우 콜 2번에 그립니다.</span></a>
+  </div>
+
+  <h2 class="o">조작</h2>
+  <table>
+    <tr><td>PC</td><td>WASD 이동 · 마우스 드래그 또는 Q/E 카메라 · SPACE 점프 (이중 점프)</td></tr>
+    <tr><td>MOBILE</td><td>왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 (이중 점프)</td></tr>
+  </table>
+
+  <footer>three.js · 모델과 애니메이션은 Blender에서 스크립트로 생성<br>에셋 데모는 데스크톱 브라우저에서 가장 잘 동작합니다.</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "texture": "goblin_lod_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 358,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.6996856927871704,
+      -0.19224433600902557,
+      -0.3983316421508789
+    ],
+    "max": [
+      0.7020500302314758,
+      1.4558820724487305,
+      0.9405877590179443
+    ]
+  }
+}

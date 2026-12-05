@@ -1,0 +1,93 @@
+"""Entry point. Run inside Blender with characters.blend open:
+
+    exec(open(r"C:/Source/SkullBonk/assets/blender/build_all.py").read())
+
+Steps can be run on their own: build_all.run(["props", "pickups"]).
+"""
+import importlib
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else r"C:\Source\SkullBonk\assets\blender"
+ROOT = os.path.dirname(HERE)
+MODELS = os.path.join(ROOT, "models")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import bpy  # noqa: E402
+
+import lib  # noqa: E402
+
+MODULES = ["lib", "props", "pickups", "goblin_king", "goblin_king_anims", "map_terrain", "map_layout", "map_build", "bake_vat"]
+
+
+def reload_all():
+    for name in MODULES:
+        importlib.reload(importlib.import_module(name))
+
+
+def setup_view():
+    sc = bpy.context.scene
+    sc.render.fps = 24
+    sc.view_settings.view_transform = "Standard"
+    for name in ("Skeleton", "Goblin"):
+        lib.hide_coll(name)
+
+
+def step_props():
+    import props
+    objs = props.build()
+    lib.export_glb(list(objs.values()), os.path.join(MODELS, "props.glb"), export_animations=False)
+    lib.hide_coll("Props")
+    return objs
+
+
+def step_pickups():
+    import pickups
+    objs = pickups.build()
+    lib.export_glb(list(objs.values()), os.path.join(MODELS, "pickups.glb"), export_animations=False)
+    lib.hide_coll("Pickups")
+
+
+def step_boss():
+    import goblin_king
+    import goblin_king_anims
+    arm, mesh = goblin_king.build()
+    clips = goblin_king_anims.build(arm)
+    lib.push_nla(arm, clips)
+    lib.export_glb([arm, mesh], os.path.join(MODELS, "goblin_king.glb"), export_animations=True,
+                   export_animation_mode='NLA_TRACKS', export_anim_slide_to_zero=True, export_force_sampling=True,
+                   export_skins=True, export_def_bones=True, export_materials='EXPORT')
+    lib.hide_coll("GoblinKing")
+
+
+def step_map():
+    import map_build
+    props = {o.name: o for o in bpy.data.collections["Props"].objects}
+    objs, meta = map_build.build(props, MODELS)
+    # No normals: the game renders it flat-shaded, so vertices can be shared and the file stays small.
+    lib.export_glb(objs, os.path.join(MODELS, "map.glb"), export_animations=False, export_normals=False,
+                   export_meshopt_compression_enable=True)
+    return meta
+
+
+def step_vat():
+    import bake_vat
+    clips = {"Run": ("GB_Run", 12, True), "Attack": ("GB_Attack", 20, False)}
+    full = bake_vat.bake("Goblin_Mesh", "Goblin", clips, MODELS, "goblin")
+    lod = bake_vat.bake("Goblin_Mesh", "Goblin", clips, MODELS, "goblin_lod", decimate=0.3)
+    return {"goblin": full, "goblin_lod": lod}
+
+
+STEPS = {"props": step_props, "pickups": step_pickups, "boss": step_boss, "map": step_map, "vat": step_vat}
+
+
+def run(steps=tuple(STEPS)):
+    reload_all()
+    setup_view()
+    results = {}
+    for s in steps:
+        results[s] = STEPS[s]()
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "skull_bonk_assets.blend"))
+        print("done:", s)
+    return results

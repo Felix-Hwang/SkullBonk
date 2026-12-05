@@ -1,0 +1,56 @@
+export const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+export const input = { keys: {}, camYaw: 0, joyId: null, joyX: 0, joyY: 0, dragId: null, dragX: 0, onJump: () => {} };
+
+export function initInput(canvas, joyEl, knob, jumpBtn) {
+  addEventListener('keydown', e => {
+    input.keys[e.code] = true;
+    if (e.code === 'Space') { if (!e.repeat) input.onJump(); e.preventDefault(); }
+  });
+  addEventListener('keyup', e => { input.keys[e.code] = false; });
+
+  canvas.addEventListener('pointerdown', e => {
+    if (isTouch && e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && input.joyId === null) {
+      input.joyId = e.pointerId;
+      input.joyOx = e.clientX; input.joyOy = e.clientY; input.joyX = input.joyY = 0;
+      joyEl.style.display = 'block';
+      joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
+      knob.style.transform = '';
+    } else if (input.dragId === null) {
+      input.dragId = e.pointerId; input.dragX = e.clientX;
+    }
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId === input.joyId) {
+      let dx = e.clientX - input.joyOx, dy = e.clientY - input.joyOy;
+      const d = Math.hypot(dx, dy), max = 50;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      input.joyX = dx / max; input.joyY = -dy / max;
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+    } else if (e.pointerId === input.dragId) {
+      input.camYaw -= (e.clientX - input.dragX) * 0.008;
+      input.dragX = e.clientX;
+    }
+  });
+  const end = e => {
+    if (e.pointerId === input.joyId) { input.joyId = null; input.joyX = input.joyY = 0; joyEl.style.display = 'none'; }
+    if (e.pointerId === input.dragId) input.dragId = null;
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); input.onJump(); });
+}
+
+// Returns the move vector in camera space (x right, y forward), length <= 1.
+export function readMove(dt) {
+  const k = input.keys;
+  if (k.KeyQ) input.camYaw += dt * 2.4;
+  if (k.KeyE) input.camYaw -= dt * 2.4;
+  let ix = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+  let iy = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
+  if (input.joyId !== null) { ix = input.joyX; iy = input.joyY; }
+  const l = Math.hypot(ix, iy);
+  if (l > 1) { ix /= l; iy /= l; }
+  return [ix, iy];
+}

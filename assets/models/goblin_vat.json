@@ -1,0 +1,32 @@
+{
+  "texture": "goblin_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 948,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.7006311416625977,
+      -0.18565689027309418,
+      -0.40669912099838257
+    ],
+    "max": [
+      0.7024767994880676,
+      1.4628440141677856,
+      0.9323751926422119
+    ]
+  }
+}
