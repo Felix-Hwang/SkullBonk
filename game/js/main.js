@@ -18,7 +18,7 @@ if (isTouch) {
   $('keys').textContent = '왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 점프 (이중 점프)';
 }
 const canvas = $('c');
-const view = createView(canvas, isTouch ? 180 : 240);
+const view = createView(canvas, isTouch ? 540 : 720, !isTouch);
 initInput(canvas, $('joy'), $('knob'), $('jump'));
 
 const A = await loadAssets(p => { $('startBtn').textContent = `불러오는 중… ${Math.round(p * 100)}%`; });
@@ -121,7 +121,7 @@ function showStats(dt, work) {
   fpsAcc += dt; fpsN++; msAvg = msAvg * 0.9 + work * 0.1;
   if (fpsAcc < 0.5) return;
   const r = view.renderer;
-  $('stats').innerHTML = `FPS ${Math.round(fpsN / fpsAcc)}<br>CPU+GPU ${msAvg.toFixed(1)}ms<br>ENEMY ${enemies.count}/${enemies.cap}<br>KILL ${S.kills}<br>RES ${r.domElement.width}x${view.resH}`;
+  $('stats').innerHTML = `FPS ${Math.round(fpsN / fpsAcc)}<br>CPU+GPU ${msAvg.toFixed(1)}ms<br>ENEMY ${enemies.count}/${enemies.cap}<br>KILL ${S.kills}<br>RES ${r.domElement.width}x${r.domElement.height}`;
   fpsAcc = 0; fpsN = 0;
 }
 

@@ -2,8 +2,10 @@ import * as THREE from 'three';
 
 const SKY = 0x8fd0ff;
 
-export function createView(canvas, resH) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const nativeHeight = () => Math.round(innerHeight * Math.min(devicePixelRatio, 2));
+
+export function createView(canvas, resH, antialias) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
@@ -18,8 +20,9 @@ export function createView(canvas, resH) {
   const view = {
     renderer, scene, camera, resH,
     resize() {
-      const w = Math.max(1, Math.round(view.resH * innerWidth / innerHeight));
-      renderer.setSize(w, view.resH, false);
+      const h = Math.min(view.resH, nativeHeight());
+      const w = Math.max(1, Math.round(h * innerWidth / innerHeight));
+      renderer.setSize(w, h, false);
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
     },
