@@ -1,0 +1,60 @@
+import { hitBoss, hitEnemy } from '../combat.js';
+import { fx } from '../fx/index.js';
+import { COLORS, explosion } from '../fx/presets.js';
+import { InstancedModel } from '../instancing.js';
+import { crowdedPoint, eachInRadius, lv } from './targeting.js';
+
+const MAX = 32, FLIGHT = 0.75, COOLDOWN = 2.6;
+const RADIUS = [3, 3.5, 4, 4.5, 5], DMG = [30, 38, 46, 56, 70], COUNT = [1, 1, 2, 2, 3];
+
+export const bomb = {
+  id: 'bomb', name: '해골 폭탄', icon: '💣',
+  desc: l => ['적이 몰린 곳에 폭탄을 던집니다', '범위와 피해 증가', '폭탄 +1', '범위와 피해 증가', '폭탄 +1'][l - 1],
+  evo: { name: '연쇄 폭탄', item: 'boomskull', desc: '폭발이 작은 폭탄 3개로 분열합니다' },
+  create({ scene, model, enemies, boss, S, U, map }) {
+    const mesh = new InstancedModel(model('skull_bomb', 'guard_skull'), MAX, scene);
+    const list = [];
+    let timer = 1.2;
+
+    const lob = (x0, z0, y0, x1, z1, radius, dmg, child) => {
+      if (list.length >= MAX) return;
+      list.push({ x0, z0, y0, x1, z1, y1: map.groundAt(x1, z1), t: 0, flight: child ? 0.45 : FLIGHT, radius, dmg, child, x: x0, y: y0, z: z0 });
+    };
+
+    const blow = (b, evo) => {
+      explosion(b.x1, b.y1, b.z1, b.radius, b.child ? COLORS.gold : COLORS.orange);
+      eachInRadius(enemies, b.x1, b.z1, b.radius, k => hitEnemy(enemies, k, b.dmg, { src: 'bomb', fx: COLORS.orange, knock: 2.5, fromX: b.x1, fromZ: b.z1 }));
+      if (boss.on && Math.hypot(boss.x - b.x1, boss.z - b.z1) < b.radius + 1) hitBoss(boss, b.dmg, 'bomb', COLORS.orange);
+      if (evo && !b.child) for (let i = 0; i < 3; i++) {
+        const a = Math.random() * Math.PI * 2, d = b.radius * (0.8 + Math.random() * 0.6);
+        lob(b.x1, b.z1, b.y1 + 0.5, b.x1 + Math.cos(a) * d, b.z1 + Math.sin(a) * d, b.radius * 0.6, b.dmg * 0.5, true);
+      }
+    };
+
+    return {
+      clear() { list.length = 0; timer = 1.2; mesh.commit(0); },
+      update(dt, w) {
+        if ((timer -= dt) <= 0) {
+          timer = COOLDOWN / U.rate;
+          const n = lv(COUNT, w.lv) + U.amount;
+          for (let i = 0; i < n; i++) {
+            const p = crowdedPoint(enemies, S, 16);
+            if (p) lob(S.x, S.z, S.y + 1.6, p[0], p[1], lv(RADIUS, w.lv) * U.area, lv(DMG, w.lv), false);
+          }
+        }
+        for (let i = list.length - 1; i >= 0; i--) {
+          const b = list[i], p = (b.t += dt) / b.flight;
+          if (p >= 1) { blow(b, w.evo); list.splice(i, 1); continue; }
+          b.x = b.x0 + (b.x1 - b.x0) * p; b.z = b.z0 + (b.z1 - b.z0) * p;
+          b.y = b.y0 + (b.y1 - b.y0) * p + Math.sin(p * Math.PI) * (b.child ? 2.5 : 5);
+          if (Math.random() < 0.6) fx.smoke.emit(b.x, b.y, b.z, 0, 0.4, 0, 0.6, 0.35, 0.9, [0.3, 0.28, 0.28], { alpha: 0.55 });
+          if (Math.random() < 0.5) fx.glow.emit(b.x, b.y, b.z, 0, 0, 0, 0.2, 0.4, 0, COLORS.orange);
+        }
+      },
+      sync(dt, time) {
+        list.forEach((b, i) => mesh.set(i, b.x, b.y, b.z, time * 8 + i, b.child ? 0.7 : 1));
+        mesh.commit(list.length);
+      },
+    };
+  },
+};

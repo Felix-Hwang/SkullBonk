@@ -12,6 +12,12 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "--no-project", "python", "-m", "http.server", "8766", "-d", "_site"],
       "port": 8766
+    },
+    {
+      "name": "game",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--no-project", "python", "tools/dev_server.py", "8767"],
+      "port": 8767
     }
   ]
 }

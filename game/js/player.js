@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
+import { landing } from './fx/presets.js';
 
 // glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
 const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
-const MAX_JUMPS = 2;
-const JUMP_VY = [11, 10];
+const JUMP_VY = [11, 10, 9.5];
 
 function createAnimator(gltf) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -57,17 +57,17 @@ export function createPlayer(gltf, scene) {
   shadow.rotation.x = -Math.PI / 2;
   scene.add(shadow);
   const pos = { x: 0, z: 0 };
-  let moving = false;
+  let moving = false, squash = 0;
 
   return {
     get moving() { return moving; },
     playOverlay: (name, duration) => anim.overlay(name, duration),
 
-    jump(S) {
+    jump(S, U) {
       if (S.paused) return;
       if (S.grounded) S.jumps = 0;
-      if (S.jumps >= MAX_JUMPS) return;
-      S.vy = JUMP_VY[S.jumps++];
+      if (S.jumps >= 2 + U.extraJumps) return;
+      S.vy = JUMP_VY[Math.min(2, S.jumps++)];
       S.grounded = false;
       anim.restart('Jump');
     },
@@ -75,12 +75,17 @@ export function createPlayer(gltf, scene) {
     move(dt, S, U, [ix, iy], yaw, map) {
       const vx = (-Math.sin(yaw) * iy + Math.cos(yaw) * ix) * U.speed;
       const vz = (-Math.cos(yaw) * iy - Math.sin(yaw) * ix) * U.speed;
-      pos.x = S.x + vx * dt; pos.z = S.z + vz * dt;
+      pos.x = S.x + (vx + S.kbx) * dt; pos.z = S.z + (vz + S.kbz) * dt;
+      const decay = Math.exp(-8 * dt);
+      S.kbx *= decay; S.kbz *= decay;
       map.pushOut(pos, 0.45);
       S.x = pos.x; S.z = pos.z;
       const g = map.groundAt(S.x, S.z);
       S.vy -= 30 * dt; S.y += S.vy * dt;
-      if (S.y <= g) { S.y = g; S.vy = 0; S.grounded = true; S.jumps = 0; } else if (S.y - g > 0.05) S.grounded = false;
+      if (S.y <= g) {
+        if (!S.grounded && S.vy < -7) { landing(S.x, g, S.z, Math.min(1, -S.vy / 25)); squash = 1; }
+        S.y = g; S.vy = 0; S.grounded = true; S.jumps = 0;
+      } else if (S.y - g > 0.05) S.grounded = false;
       moving = Math.hypot(vx, vz) > 0.1;
       if (moving) this.turnTo(S, Math.atan2(vx, vz), Math.min(1, dt * 12));
       S.inv = Math.max(0, S.inv - dt);
@@ -95,6 +100,8 @@ export function createPlayer(gltf, scene) {
       anim.update(dt, !S.grounded ? 'Jump' : moving ? 'Run' : 'Idle');
       root.position.set(S.x, S.y, S.z);
       root.rotation.y = S.face;
+      squash = Math.max(0, squash - dt * 6);
+      root.scale.set(1 + squash * 0.18, 1 - squash * 0.25, 1 + squash * 0.18);
       root.visible = !(S.inv > 0 && Math.floor(now / 70) % 2);
       const g = groundAt(S.x, S.z);
       shadow.position.set(S.x, g + 0.06, S.z);

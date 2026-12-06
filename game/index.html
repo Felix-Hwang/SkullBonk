@@ -9,6 +9,7 @@
 <title>SKULL BONK · 해골 서바이버</title>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -20,14 +21,21 @@
   <div id="hptext" class="px o">100/100</div>
   <div id="timer" class="panel px">0:00</div>
   <div id="stats" class="panel px">FPS --</div>
+  <div id="combo" class="px o"></div>
   <div id="boss"><div id="bossname" class="o">고블린 킹</div><div id="bossbar"><div id="bossfill"></div></div></div>
   <div id="banner" class="o">보스 등장!</div>
   <div id="hint" class="o"></div>
+  <div id="inv"></div>
+  <div id="arrows"></div>
   <div id="dmgs"></div>
 </div>
 
 <button id="benchBtn" class="panel" type="button">BENCH</button>
 <div id="bench" class="panel hidden">
+  <div class="lab">몬스터 단계 소환</div>
+  <div class="row" id="benchTiers"></div>
+  <div class="row"><button type="button" id="benchElite">엘리트</button><button type="button" id="benchTreasure">보물</button><button type="button" id="benchTime">+60초</button></div>
+  <div class="row"><button type="button" id="benchChest">상자</button><button type="button" id="benchItem">아이템</button><button type="button" id="benchWeapon">무기</button><button type="button" id="benchXp">LV+</button></div>
   <div class="lab">적 추가 (성능 측정)</div>
   <div class="row"><button type="button" data-add="100">+100</button><button type="button" data-add="500">+500</button><button type="button" data-add="1000">+1000</button></div>
   <div class="lab">적 수 상한</div>
@@ -43,22 +51,55 @@
 <div id="start" class="ov">
   <h1 class="logo o">SKULL<br>BONK</h1>
   <div class="px o" style="font-size:13px;letter-spacing:3px;color:#ffb3c1">ALPHA</div>
-  <div class="sub">해골이 자동으로 뼈를 던집니다. 몰려오는 고블린을 피해 살아남으세요.<br>2분마다 고블린 킹이 나타납니다.</div>
-  <div class="keys" id="keys">이동 WASD · 카메라 마우스 드래그 또는 Q/E · 점프 SPACE (이중 점프)</div>
+  <div class="sub">해골이 자동으로 공격합니다. 10분 동안 살아남아 최종 보스를 쓰러뜨리세요.<br>하늘에서 떨어지는 상자를 열어 아이템을 모으세요.</div>
+  <div class="keys" id="keys">이동 WASD · 카메라 마우스 드래그 또는 Q/E · 줌 휠 · 점프 SPACE</div>
   <button class="btn" id="startBtn" type="button" disabled>불러오는 중…</button>
+  <div class="menu"><span id="souls" class="px">💠 0</span><button type="button" id="altarBtn">제단</button><button type="button" id="codexBtn">도감</button></div>
+  <div id="weaponPick" class="pickrow hidden"></div>
+  <div id="settings">
+    <div class="row"><span>화면 흔들림</span><button type="button" data-shake="0">끔</button><button type="button" data-shake="0.5">50%</button><button type="button" data-shake="1">100%</button></div>
+    <div class="row"><span>그래픽</span><button type="button" data-quality="low">낮음</button><button type="button" data-quality="mid">중간</button><button type="button" data-quality="high">높음</button></div>
+  </div>
   <a class="link" href="../">← 홈</a>
+</div>
+
+<div id="altar" class="ov hidden">
+  <div class="o title">영혼의 제단</div>
+  <div id="altarList"></div>
+  <button class="btn" id="altarClose" type="button">닫기</button>
+</div>
+
+<div id="codex" class="ov hidden">
+  <div class="o title">도감 <span id="codexCount" class="px"></span></div>
+  <div class="cxsec">몬스터</div><div id="codexMonsters" class="cxgrid"></div>
+  <div class="cxsec">무기</div><div id="codexWeapons" class="cxgrid"></div>
+  <div class="cxsec">아이템</div><div id="codexItems" class="cxgrid"></div>
+  <button class="btn" id="codexClose" type="button">닫기</button>
 </div>
 
 <div id="levelup" class="ov hidden">
   <div id="lvtitle" class="o">LEVEL UP!</div>
   <div id="cards"></div>
+  <div class="menu"><button type="button" id="rerollBtn">🎲 다시 뽑기</button><button type="button" id="banishBtn">🚫 추방</button></div>
+</div>
+
+<div id="chest" class="ov hidden">
+  <div id="chestSlot"></div>
+  <div id="chestCard" class="hidden"><div id="chestRarity" class="px"></div><div id="chestName"></div><div id="chestDesc"></div></div>
+  <button class="btn hidden" id="chestBtn" type="button">획득!</button>
 </div>
 
 <div id="over" class="ov hidden">
-  <div class="o" style="font-size:40px">GAME OVER</div>
-  <div class="sub" id="overStats"></div>
-  <button class="btn" id="retryBtn" type="button">다시 하기</button>
-  <a class="link" href="../">← 홈</a>
+  <div class="o" id="overTitle">GAME OVER</div>
+  <div id="overRecord" class="px o hidden">NEW RECORD!</div>
+  <div id="overStats"></div>
+  <div id="overDmg"></div>
+  <div id="overItems"></div>
+  <div class="menu">
+    <button class="btn" id="continueBtn" type="button">무한 모드 계속</button>
+    <button class="btn" id="retryBtn" type="button">다시 하기</button>
+    <button class="btn alt" id="menuBtn" type="button">메뉴</button>
+  </div>
 </div>
 
 <script type="importmap">

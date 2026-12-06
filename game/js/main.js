@@ -1,119 +1,128 @@
 import { loadAssets } from './assets.js';
 import { initBench } from './bench.js';
 import { createBoss } from './boss.js';
-import { createEnemies } from './enemies.js';
-import { $, dmgBudget, fmt, hideBossBar, setBossHp, showBanner, showBossBar, tickBanner, updateDmg, updateHud } from './hud.js';
+import { createChests } from './chests.js';
+import { updateChestArrows } from './chestui.js';
+import { resetCombat, tickCombat } from './combat.js';
+import { clearDmgNums, initDmgNums, resetDmgBudget, updateDmgNums } from './dmgnums.js';
+import { createEnemies } from './enemies/index.js';
+import { createShots } from './enemies/shots.js';
+import { createEvents } from './events.js';
+import { createFlow } from './flow.js';
+import { clearFx, fx, initFx, updateFx } from './fx/index.js';
+import { createPost } from './fx/post.js';
+import { initFireworkBurst, resetFrameBudgets } from './fx/presets.js';
+import { resetShake } from './fx/shake.js';
+import { resetTime, tickTime } from './fx/time.js';
+import { $, hideBossBar, tickBanner, updateCombo, updateHud } from './hud.js';
 import { initInput, input, isTouch, readMove } from './input.js';
+import { renderInventory } from './inventory.js';
+import { applyMeta, bankSouls, soulsFor } from './meta.js';
+import { initMetaUi, refreshSouls } from './metaui.js';
 import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
-import { createView, followCamera } from './scene.js';
+import { showResults } from './results.js';
+import { createView, followCamera, snapCamera } from './scene.js';
+import { initSettingsUi } from './settingsui.js';
+import { qualityPreset } from './settings.js';
 import { resetState, S, U } from './state.js';
-import { showLevelUp } from './upgrades.js';
-import { createWeapons } from './weapons.js';
-
-const MEAT_CHANCE = 0.004;
+import { createArsenal } from './weapons/index.js';
 
 if (isTouch) {
   document.body.classList.add('touch');
-  $('keys').textContent = '왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 점프 (이중 점프)';
+  $('keys').textContent = '왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 점프';
 }
 const canvas = $('c');
 const view = createView(canvas, isTouch ? 540 : 720, !isTouch);
+const quality = qualityPreset(isTouch);
 initInput(canvas, $('joy'), $('knob'), $('jump'));
+initDmgNums($('dmgs'));
 
 const A = await loadAssets(p => { $('startBtn').textContent = `불러오는 중… ${Math.round(p * 100)}%`; });
-const map = A.mapData;
-const groundAt = map.groundAt;
-const half = map.meta.half;
+const map = A.mapData, groundAt = map.groundAt;
 view.scene.add(A.map.scene);
-const player = createPlayer(A.skeleton, view.scene);
-const enemies = createEnemies(A.vat, view.scene, half);
-enemies.cap = isTouch ? 400 : 1000;
-const boss = createBoss(A.king, view.scene);
-const pickups = createPickups(view.scene, A.pickups.scene);
-const weapons = createWeapons(view.scene, A.pickups.scene, enemies, boss);
-input.onJump = () => player.jump(S);
-initBench({ S, enemies, view });
+
+initFx(view.scene, view.camera, groundAt, quality.fx);
+initFireworkBurst();
+view.post = createPost(view.renderer, view.scene, view.camera, quality.bloom, view.antialias ? 4 : 0);
+fx.post = view.post;
+view.resize();
+
+const model = (name, fallback) => A.pickups.scene.getObjectByName(name) ?? A.pickups.scene.getObjectByName(fallback);
+const w = {
+  map,
+  player: createPlayer(A.skeleton, view.scene),
+  enemies: createEnemies(A.vats, view.scene, map),
+  shots: createShots(view.scene, model('dullahan_head', 'guard_skull')),
+  boss: createBoss(A.king, view.scene),
+  pickups: createPickups(view.scene, A.pickups.scene),
+};
+w.enemies.cap = isTouch ? 400 : 1000;
+w.weapons = createArsenal({ scene: view.scene, model, enemies: w.enemies, boss: w.boss, map, S, U });
+const flow = createFlow(w, endRun);
+w.chests = createChests(view.scene, model('chest'), map, c => flow.openChest(c));
+w.events = createEvents(view.scene, map, w.enemies, {
+  heal: amount => flow.heal(amount),
+  bless: s => flow.openChest({ x: s.x, y: s.y, z: s.z }),
+  challengeDone: s => { w.chests.drop(s.x + 1.5, s.z); w.chests.drop(s.x - 1.5, s.z); },
+});
+input.onJump = () => w.player.jump(S, U);
+initBench({ S, U, w, view, flow });
+initSettingsUi(view, isTouch);
+initMetaUi();
+window.__sb = { S, U, w, step: (n, ms = 16) => { for (let i = 0; i < n; i++) frame(last + ms); } };
 
 function reset() {
   resetState();
-  enemies.clear(); pickups.clear(); weapons.clear(); boss.clear();
+  applyMeta(S, U);
+  resetCombat(); resetTime(); resetShake(); clearFx(); clearDmgNums();
+  for (const k of ['enemies', 'pickups', 'weapons', 'boss', 'shots', 'chests', 'events']) w[k].clear();
   hideBossBar();
   input.camYaw = 0;
+  snapCamera(S);
+  renderInventory(S);
+  flow.discoverWeapons();
   updateHud(S);
 }
 
-function hurtPlayer(dmg, inv) {
-  if (S.inv > 0 || S.god) return;
-  S.hp -= dmg;
-  S.inv = inv;
-  player.playOverlay('Hit', 0.3);
-}
-
-function onEnemyDeath(x, z, type) {
-  S.kills++;
-  pickups.dropGem(S, x, z, type === 2 ? 3 : 1, groundAt);
-  if (Math.random() < MEAT_CHANCE) pickups.dropMeat(x, z, groundAt);
-}
-
-function updateBoss(dt) {
-  if (S.t >= S.nextBoss && boss.state === 'gone') {
-    boss.spawn(S, half - 12);
-    S.nextBoss += 120;
-    showBossBar('고블린 킹' + (boss.n > 1 ? ' #' + boss.n : ''));
-    showBanner('보스 등장!');
-  }
-  boss.update(dt, S, groundAt, d => hurtPlayer(d, 0.8));
-  if (boss.on && boss.hp <= 0) {
-    boss.kill();
-    S.kills++;
-    hideBossBar();
-    for (let i = 0; i < 30; i++) pickups.dropGem(S, boss.x + (Math.random() - 0.5) * 4, boss.z + (Math.random() - 0.5) * 4, 3, groundAt);
-    for (let i = 0; i < 3; i++) pickups.dropMeat(boss.x + (Math.random() - 0.5) * 3, boss.z + (Math.random() - 0.5) * 3, groundAt);
-    showBanner('보스 처치!');
-  }
-  if (boss.on) setBossHp(boss.hp / boss.max);
-}
-
-function checkLevelAndDeath() {
-  if (S.xp >= S.next) {
-    S.xp -= S.next; S.lvl++; S.next = Math.floor(6 + S.lvl * 4.5);
-    S.paused = true;
-    showLevelUp(() => { S.paused = false; updateHud(S); });
-  }
-  if (S.hp <= 0 && !S.dead) {
-    S.dead = true; S.paused = true;
-    $('overStats').textContent = `생존 시간 ${fmt(S.t)} · 레벨 ${S.lvl} · 처치 ${S.kills}`;
-    $('over').classList.remove('hidden');
-  }
+function endRun(won) {
+  S.paused = true;
+  const souls = soulsFor(S);
+  bankSouls(souls);
+  refreshSouls();
+  showResults(S, won, souls);
 }
 
 function update(dt) {
   S.t += dt;
-  dmgBudget.n = 6;
-  player.move(dt, S, U, readMove(dt), input.camYaw, map);
-  enemies.spawnTick(dt, S);
-  enemies.update(dt, S, groundAt, d => hurtPlayer(d, 0.45));
-  updateBoss(dt);
-  const thrown = weapons.update(dt, S, U, groundAt);
+  w.player.move(dt, S, U, readMove(dt), input.camYaw, map);
+  w.enemies.spawnTick(dt, S);
+  w.enemies.update(dt, S, flow.enemyHurt, w.shots);
+  w.shots.update(dt, S, groundAt, flow.enemyHurt);
+  const thrown = w.weapons.update(dt, groundAt);
   if (thrown !== null) {
-    player.playOverlay('Throw', Math.min(0.4, 0.9 / U.rate));
-    if (!player.moving) player.turnTo(S, thrown, 0.6);
+    w.player.playOverlay('Throw', Math.min(0.4, 0.9 / U.rate));
+    if (!w.player.moving) w.player.turnTo(S, thrown, 0.6);
   }
-  enemies.reap(onEnemyDeath);
-  pickups.update(dt, S, U);
-  checkLevelAndDeath();
-  tickBanner(dt);
+  w.enemies.reap(flow.onEnemyDeath, flow.onRevive);
+  w.pickups.update(dt, S, U, groundAt);
+  w.chests.update(dt, S);
+  w.events.update(dt, S);
+  flow.update(dt);
+  tickCombat(dt);
 }
 
-function sync(dt, now) {
-  const animDt = S.paused ? 0 : dt;
-  player.sync(animDt, S, now, groundAt);
-  enemies.sync(S.t, S);
-  boss.sync(animDt, S);
-  pickups.sync(now * 0.001);
-  weapons.sync(animDt, now * 0.001, S, U, groundAt);
-  followCamera(view.camera, S, input.camYaw, dt, groundAt);
+function sync(gameDt, realDt, now) {
+  const animDt = S.paused ? 0 : gameDt, time = now * 0.001;
+  w.player.sync(animDt, S, now, groundAt);
+  w.enemies.sync(S.t, S);
+  w.boss.sync(animDt, S);
+  w.shots.sync(time);
+  w.pickups.sync(time);
+  w.chests.sync(time);
+  w.events.sync(time);
+  w.weapons.sync(animDt, time);
+  followCamera(view.camera, S, input.camYaw, input.zoom, realDt, groundAt);
 }
 
 let last = performance.now(), fpsAcc = 0, fpsN = 0, msAvg = 0;
@@ -121,20 +130,32 @@ function showStats(dt, work) {
   fpsAcc += dt; fpsN++; msAvg = msAvg * 0.9 + work * 0.1;
   if (fpsAcc < 0.5) return;
   const r = view.renderer;
-  $('stats').innerHTML = `FPS ${Math.round(fpsN / fpsAcc)}<br>CPU+GPU ${msAvg.toFixed(1)}ms<br>ENEMY ${enemies.count}/${enemies.cap}<br>KILL ${S.kills}<br>RES ${r.domElement.width}x${r.domElement.height}`;
+  $('stats').innerHTML = `FPS ${Math.round(fpsN / fpsAcc)}<br>CPU+GPU ${msAvg.toFixed(1)}ms<br>ENEMY ${w.enemies.count}/${w.enemies.cap}<br>KILL ${S.kills}<br>RES ${r.domElement.width}x${r.domElement.height}`;
   fpsAcc = 0; fpsN = 0;
 }
 
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  frame(now);
+}
+
+function frame(now) {
+  const realDt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   const t0 = performance.now();
-  if (!S.paused) { update(dt); updateHud(S); }
-  sync(dt, now);
-  view.renderer.render(view.scene, view.camera);
-  updateDmg(S.paused ? 0 : dt, view.camera);
-  showStats(dt, performance.now() - t0);
+  const T = tickTime(realDt);
+  resetFrameBudgets(); resetDmgBudget();
+  if (!S.paused) { update(T.game); updateHud(S); }
+  if (!S.dead) flow.checkLevel(realDt);
+  updateCombo(S, S.paused ? 0 : realDt);
+  tickBanner(realDt);
+  sync(T.game, realDt, now);
+  updateFx(T.fx, view.camera, view.height);
+  view.post.update(realDt, now * 0.001);
+  view.post.render();
+  updateDmgNums(S.paused ? 0 : realDt, view.camera);
+  updateChestArrows(w.chests.list, view.camera);
+  showStats(realDt, performance.now() - t0);
 }
 
 function begin() {
@@ -144,11 +165,14 @@ function begin() {
 
 $('startBtn').onclick = () => {
   $('start').classList.add('hidden');
+  reset();
   begin();
-  $('hint').textContent = isTouch ? '' : '마우스 드래그로 카메라 회전';
+  $('hint').textContent = isTouch ? '' : '마우스 드래그로 카메라 회전 · 휠로 줌';
   setTimeout(() => { $('hint').textContent = ''; }, 5000);
 };
 $('retryBtn').onclick = () => { $('over').classList.add('hidden'); reset(); begin(); };
+$('continueBtn').onclick = () => { $('over').classList.add('hidden'); S.endless = true; S.won = false; begin(); };
+$('menuBtn').onclick = () => { $('over').classList.add('hidden'); $('start').classList.remove('hidden'); refreshSouls(); };
 
 reset();
 $('startBtn').disabled = false;

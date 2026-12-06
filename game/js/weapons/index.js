@@ -1,0 +1,36 @@
+import { aura } from './aura.js';
+import { bomb } from './bomb.js';
+import { bone } from './bone.js';
+import { boomerang } from './boomerang.js';
+import { lance } from './lance.js';
+import { lightning } from './lightning.js';
+import { orbs } from './orbs.js';
+import { shockwave } from './shockwave.js';
+import { spikes } from './spikes.js';
+
+export const WEAPONS = [bone, shockwave, orbs, boomerang, lightning, bomb, aura, spikes, lance];
+export const WEAPON_BY_ID = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
+export const MAX_SLOTS = 6, MAX_LEVEL = 5;
+
+// Instantiates every weapon once; only the ones in S.weapons run.
+export function createArsenal(ctx) {
+  const inst = Object.fromEntries(WEAPONS.map(w => [w.id, w.create(ctx)]));
+  const { S } = ctx;
+  return {
+    clear() { for (const w of Object.values(inst)) w.clear(); },
+    // Returns the bone-throw angle when a volley went out this frame, else null.
+    update(dt, groundAt) {
+      let thrown = null;
+      for (const w of S.weapons) {
+        const r = inst[w.id].update(dt, w, groundAt);
+        if (w.id === 'bone') thrown = r;
+      }
+      return thrown;
+    },
+    sync(dt, time) {
+      for (const w of S.weapons) inst[w.id].sync(dt, time, w);
+    },
+  };
+}
+
+export function ownedWeapon(S, id) { return S.weapons.find(w => w.id === id); }

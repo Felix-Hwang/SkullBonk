@@ -1,6 +1,6 @@
 export const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-export const input = { keys: {}, camYaw: 0, joyId: null, joyX: 0, joyY: 0, dragId: null, dragX: 0, onJump: () => {} };
+export const input = { keys: {}, camYaw: 0, zoom: 18, joyId: null, joyX: 0, joyY: 0, dragId: null, dragX: 0, onJump: () => {} };
 
 export function initInput(canvas, joyEl, knob, jumpBtn) {
   addEventListener('keydown', e => {
@@ -38,6 +38,10 @@ export function initInput(canvas, joyEl, knob, jumpBtn) {
     if (e.pointerId === input.dragId) input.dragId = null;
   };
   canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('wheel', e => {
+    input.zoom = Math.max(12, Math.min(24, input.zoom + e.deltaY * 0.01));
+    e.preventDefault();
+  }, { passive: false });
   canvas.addEventListener('pointercancel', end);
   jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); input.onJump(); });
 }

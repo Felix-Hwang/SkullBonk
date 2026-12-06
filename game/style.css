@@ -18,8 +18,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #bossname{font-size:17px;text-align:center;margin-bottom:3px}
 #bossbar{height:16px;background:var(--ink);border:3px solid var(--ink)}
 #bossfill{height:100%;width:100%;background:var(--grape);box-shadow:inset 0 3px 0 #c99af0}
-#banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-size:32px;display:none;white-space:nowrap}
-.dmg{position:absolute;font-size:13px;color:#fff;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap}
 .ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:rgba(14,9,24,.74);padding:20px;text-align:center}
 .hidden{display:none!important}
 .btn{font-family:'Do Hyeon',sans-serif;font-size:24px;color:var(--cream);background:#c93350;border:3px solid var(--ink);box-shadow:inset 0 4px 0 #ff7a94,inset 0 -6px 0 #8f1f3a,0 5px 0 var(--ink);padding:12px 30px;cursor:pointer;min-height:52px}
@@ -30,7 +28,7 @@ h1.logo{margin:0;font-family:'Silkscreen',monospace;font-weight:700;font-size:cl
 .sub{font-size:16px;color:#e3c3cf;line-height:1.5}
 .keys{font-size:14px;color:#cdb6c4;line-height:1.7}
 #cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:760px}
-.card{width:210px;min-height:150px;padding:14px 12px;background:#fff1d6;color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #ecd0a0,0 5px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font-family:'Do Hyeon',sans-serif}
+.card{width:210px;min-height:170px;animation:cardIn .35s cubic-bezier(.2,1.6,.4,1) both;padding:14px 12px;background:#fff1d6;color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #ecd0a0,0 5px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font-family:'Do Hyeon',sans-serif}
 .card:hover{transform:translateY(-3px)}
 .card .t{font-size:20px}
 .card .d{font-size:15px;color:#6a4a58;line-height:1.35}

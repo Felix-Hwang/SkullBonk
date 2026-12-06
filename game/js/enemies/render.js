@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+import { createVatInstances, createVatMaterial } from '../../../assets/js/vat.js';
+import { writeTRS } from '../instancing.js';
+import { ELITE, TYPES } from './types.js';
+
+const WHITE = [1, 1, 1], ICE = [0.55, 0.9, 1.7], DEATH = [4, 4, 4];
+
+// One VAT InstancedMesh per model. Monsters without a baked model fall back to the goblin, tinted.
+export function createEnemyRender(vats, scene, max) {
+  const groups = {};
+  const groupOf = TYPES.map(T => {
+    const key = vats[T.id] ? T.id : 'goblin';
+    if (!groups[key]) groups[key] = makeGroup(vats[key], scene, max);
+    return { g: groups[key], placeholder: key !== T.id };
+  });
+  const attackTime = groupOf.map(({ g }) => g.ATTACK.frames / g.ATTACK.fps);
+
+  function sync(E, time, S) {
+    for (const g of Object.values(groups)) g.n = 0;
+    for (let k = 0; k < E.count; k++) {
+      const T = TYPES[E.type[k]], { g, placeholder } = groupOf[E.type[k]], i = g.n++;
+      let s = E.scale[k], sy = s;
+      if (E.dying[k]) { const p = 1 - E.dieT[k] / 0.12; s *= 1 + p * 0.5; sy *= 1 + p * 0.3; }
+      else if (E.flash[k] > 0) { s *= 1.14; sy *= 0.82; }
+      if (E.rise[k] > 0) sy *= 1 - E.rise[k] * 0.8;
+      writeTRS(g.im, i, E.x[k], E.y[k], E.z[k], Math.atan2(S.x - E.x[k], S.z - E.z[k]), s, sy);
+      let c = placeholder ? T.tint : WHITE, f = 1;
+      if (E.elite[k]) c = ELITE.tint;
+      if (E.freeze[k] > 0) c = ICE;
+      if (E.dying[k]) c = DEATH;
+      else if (E.flash[k] > 0) f = 3;
+      else if (T.behavior === 'phase') f = 0.75 + 0.35 * Math.sin(time * 9 + E.phase[k] * 5);
+      const o = i * 3;
+      g.ic[o] = c[0] * f; g.ic[o + 1] = c[1] * f; g.ic[o + 2] = c[2] * f;
+      const attacking = E.atk[k] >= 0 && E.freeze[k] <= 0;
+      const clip = attacking ? g.ATTACK : g.RUN;
+      g.an[o] = clip.start; g.an[o + 1] = clip.frames;
+      g.an[o + 2] = E.freeze[k] > 0 ? -time + E.phase[k] : attacking ? -E.atk[k] : E.phase[k];
+    }
+    for (const g of Object.values(groups)) {
+      g.mesh.count = g.n;
+      g.mesh.instanceMatrix.needsUpdate = true;
+      g.mesh.instanceColor.needsUpdate = true;
+      g.mesh.geometry.attributes.vatAnim.needsUpdate = true;
+      g.material.userData.vat.vatTime.value = time;
+    }
+  }
+
+  return { sync, attackTime };
+}
+
+function makeGroup(vat, scene, max) {
+  const material = createVatMaterial(vat.texture);
+  const mesh = createVatInstances(vat, material, max);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3);
+  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  mesh.count = 0;
+  scene.add(mesh);
+  return {
+    mesh, material, n: 0,
+    im: mesh.instanceMatrix.array, ic: mesh.instanceColor.array, an: mesh.geometry.attributes.vatAnim.array,
+    RUN: vat.meta.clips.Run, ATTACK: vat.meta.clips.Attack,
+  };
+}

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 // Writes a Y-rotation + uniform scale + translation matrix straight into an instance buffer.
-export function writeTRS(arr, i, x, y, z, ry, s) {
+export function writeTRS(arr, i, x, y, z, ry, s, sy = s) {
   const c = Math.cos(ry) * s, sn = Math.sin(ry) * s, o = i * 16;
   arr[o] = c; arr[o + 1] = 0; arr[o + 2] = -sn; arr[o + 3] = 0;
-  arr[o + 4] = 0; arr[o + 5] = s; arr[o + 6] = 0; arr[o + 7] = 0;
+  arr[o + 4] = 0; arr[o + 5] = sy; arr[o + 6] = 0; arr[o + 7] = 0;
   arr[o + 8] = sn; arr[o + 9] = 0; arr[o + 10] = c; arr[o + 11] = 0;
   arr[o + 12] = x; arr[o + 13] = y; arr[o + 14] = z; arr[o + 15] = 1;
 }
@@ -24,8 +24,8 @@ export class InstancedModel {
     });
   }
 
-  set(i, x, y, z, ry, s = 1) {
-    for (const p of this.parts) writeTRS(p.instanceMatrix.array, i, x, y, z, ry, s);
+  set(i, x, y, z, ry, s = 1, sy = s) {
+    for (const p of this.parts) writeTRS(p.instanceMatrix.array, i, x, y, z, ry, s, sy);
   }
 
   commit(count) {

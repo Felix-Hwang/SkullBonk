@@ -1,0 +1,204 @@
+import { chestBurst } from './chests.js';
+import { showChestReward } from './chestui.js';
+import { hitEnemy } from './combat.js';
+import { dmgNum } from './dmgnums.js';
+import { TAG_CHALLENGE, TAG_TREASURE } from './enemies/index.js';
+import { TYPES } from './enemies/types.js';
+import { after, fx } from './fx/index.js';
+import { bossDeath, COLORS, deathBurst, eliteDeath, explosion, hurtBurst, levelUp } from './fx/presets.js';
+import { addShake } from './fx/shake.js';
+import { hitstop, slowmo } from './fx/time.js';
+import { bumpCombo, flashXp, hideBossBar, setBossHp, showBanner, showBossBar } from './hud.js';
+import { renderInventory } from './inventory.js';
+import { grantItem, rollItem, RARITY } from './items.js';
+import { discover } from './meta.js';
+import { S, U } from './state.js';
+import { showLevelUp } from './upgrades.js';
+import { eachInRadius } from './weapons/targeting.js';
+import { WEAPON_BY_ID } from './weapons/index.js';
+
+const MEAT_CHANCE = 0.004, MAGNET_CHANCE = 0.003, CHEST_CHANCE = 0.002, LEVEL_DELAY = 0.4, FINAL_AT = 600;
+const MILESTONES = [100, 250, 500, 1000, 2000, 3500, 5000];
+
+// Game rules that tie the systems together: damage to the player, kills, levels, chests, bosses, run end.
+export function createFlow(w, onRunEnd) {
+  const { enemies, boss, pickups, player, map } = w;
+  const chests = { drop: (x, z) => w.chests.drop(x, z) };
+  const groundAt = map.groundAt;
+
+  function hurtPlayer(dmg, inv, sx, sz, k = -1) {
+    if (S.inv > 0 || S.god || S.dead) return;
+    if (S.shield > 0) {
+      S.shield = 0; S.inv = 0.5;
+      fx.rings.ring(S.x, S.y, S.z, 3, COLORS.blue, 0.4);
+      return;
+    }
+    dmg *= 1 - U.armor;
+    S.hp -= dmg;
+    S.inv = inv;
+    S.combo = 0; S.comboT = 0;
+    player.playOverlay('Hit', 0.3);
+    const dx = S.x - sx, dz = S.z - sz, d = Math.hypot(dx, dz) || 1;
+    S.kbx = dx / d * 9; S.kbz = dz / d * 9;
+    hurtBurst(S.x, S.y, S.z);
+    hitstop(0.08);
+    dmgNum(S.x, S.y + 2.4, S.z, dmg, 'hurt', true);
+    if (k >= 0 && U.thorns) hitEnemy(enemies, k, U.thorns, { src: 'thorns', fx: COLORS.green });
+  }
+
+  const enemyHurt = (dmg, k) => hurtPlayer(dmg, 0.45, k >= 0 ? enemies.x[k] : S.x + 1, k >= 0 ? enemies.z[k] : S.z, k);
+  const bossHurt = (dmg, x, z) => hurtPlayer(dmg, 0.8, x, z);
+
+  function heal(amount) {
+    S.hp = Math.min(S.maxHp, S.hp + amount);
+    dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true);
+    fx.rings.ring(S.x, S.y, S.z, 2, COLORS.green, 0.4);
+  }
+
+  function dropGems(x, z, xp, pop = 1) {
+    for (let i = 0; i < Math.floor(xp / 3); i++) pickups.dropGem(S, x, z, 3, groundAt, pop);
+    for (let i = 0; i < xp % 3; i++) pickups.dropGem(S, x, z, 1, groundAt, pop);
+  }
+
+  function onEnemyDeath(k) {
+    const T = TYPES[enemies.type[k]], x = enemies.x[k], y = enemies.y[k], z = enemies.z[k], elite = enemies.elite[k];
+    S.kills++;
+    bumpCombo(S);
+    discover('m', T.id);
+    deathBurst(x, y, z, T.debris, enemies.scale[k], T.death, elite ? COLORS.gold : T.glow);
+    if (enemies.tag[k] === TAG_TREASURE) { dropGems(x, z, 30, 2); chests.drop(x, z); showBanner('보물 획득!'); }
+    else if (elite) {
+      eliteDeath(x, y, z); dropGems(x, z, T.xp * 5, 1.6);
+      if (enemies.tag[k] !== TAG_CHALLENGE) chests.drop(x, z);
+    }
+    else dropGems(x, z, T.xp);
+    w.events.onTaggedDeath(enemies.tag[k]);
+    if (T.deathCloud) enemies.addCloud(x, z);
+    const luck = 1 + U.luck * 0.5;
+    if (Math.random() < MEAT_CHANCE) pickups.dropMeat(x, z, groundAt);
+    if (Math.random() < MAGNET_CHANCE * luck) pickups.dropMagnet(x, z, groundAt);
+    if (Math.random() < CHEST_CHANCE * luck) chests.drop(x, z);
+    if (Math.random() < U.lifesteal) heal(3);
+    if (Math.random() < U.explodeChance) {
+      explosion(x, y, z, 2.5, COLORS.red);
+      eachInRadius(enemies, x, z, 2.5, j => hitEnemy(enemies, j, 25, { src: 'boomskull', fx: COLORS.red, knock: 2, fromX: x, fromZ: z }));
+    }
+    if (MILESTONES.includes(S.kills)) { showBanner(`${S.kills} KILLS!`, true); addShake(0.2); fx.post?.flash([1, 0.9, 0.6], 0.25); }
+  }
+
+  function onRevive(k) {
+    const T = TYPES[enemies.type[k]];
+    deathBurst(enemies.x[k], enemies.y[k], enemies.z[k], T.debris, enemies.scale[k], 'smoke', T.glow);
+  }
+
+  function updateBoss(dt) {
+    if (!S.finalBoss && S.t >= FINAL_AT && boss.state === 'gone') {
+      S.finalBoss = true;
+      boss.spawn(S, map.meta.playableBounds - 8, true);
+      showBossBar('광폭한 고블린 킹');
+      showBanner('최종 보스 등장!', true);
+    } else if (S.t >= S.nextBoss && boss.state === 'gone' && (S.t < FINAL_AT - 30 || S.endless)) {
+      boss.spawn(S, map.meta.playableBounds - 8);
+      S.nextBoss += S.endless ? 90 : 120;
+      showBossBar('고블린 킹' + (boss.n > 1 ? ' #' + boss.n : ''));
+      showBanner('보스 등장!', true);
+    }
+    boss.update(dt, S, groundAt, bossHurt);
+    if (boss.on && boss.hp <= 0) killBoss();
+    if (boss.on) setBossHp(boss.hp / boss.max);
+  }
+
+  function killBoss() {
+    const final = boss.final;
+    boss.kill();
+    S.kills++; S.bossKills++;
+    hideBossBar();
+    bossDeath(boss.x, boss.y, boss.z);
+    slowmo(0.2, 1);
+    dropGems(boss.x, boss.z, 90, 2.5);
+    for (let i = 0; i < 3; i++) pickups.dropMeat(boss.x + (Math.random() - 0.5) * 3, boss.z + (Math.random() - 0.5) * 3, groundAt);
+    chests.drop(boss.x + 1.5, boss.z); chests.drop(boss.x - 1.5, boss.z);
+    showBanner(final ? '최종 보스 처치!' : '보스 처치!', true);
+    if (final && !S.endless) after(3, () => { S.won = true; onRunEnd(true); });
+  }
+
+  // Level up: burst + shove nearby enemies + brief slow-mo, then the card screen.
+  function checkLevel(realDt) {
+    if (S.levelPending > 0) {
+      if ((S.levelPending -= realDt) <= 0) {
+        S.paused = true;
+        showLevelUp(() => { S.paused = false; renderInventory(S); discoverWeapons(); });
+      }
+      return;
+    }
+    if (S.xp < S.next || S.dead) return;
+    S.xp -= S.next; S.lvl++; S.next = Math.floor(6 + S.lvl * 4.5);
+    S.levelPending = LEVEL_DELAY;
+    slowmo(0.3, LEVEL_DELAY);
+    levelUp(S.x, S.y, S.z);
+    eachInRadius(enemies, S.x, S.z, 7, k => {
+      const dx = enemies.x[k] - S.x, dz = enemies.z[k] - S.z, d = Math.hypot(dx, dz) || 1;
+      enemies.kx[k] += dx / d * 16; enemies.kz[k] += dz / d * 16;
+    });
+  }
+
+  function discoverWeapons() {
+    for (const wp of S.weapons) { discover('w', wp.id); if (wp.evo) discover('e', wp.id); }
+  }
+
+  function chestReward() {
+    for (const wp of S.weapons) {
+      const def = WEAPON_BY_ID[wp.id];
+      if (def.evo && wp.lv >= 5 && !wp.evo && S.items[def.evo.item]) {
+        return { kind: 'evo', rarity: 3, icon: def.icon, name: def.evo.name, desc: def.evo.desc, color: RARITY[3].color, apply: () => { wp.evo = true; } };
+      }
+    }
+    const item = rollItem(S, U.luck);
+    if (!item) return { kind: 'heal', rarity: 0, icon: '🍖', name: '뼈다귀 고기', desc: '체력 전부 회복', color: RARITY[0].color, rarityName: RARITY[0].name, apply: () => heal(S.maxHp) };
+    return { kind: 'item', rarity: item.rarity, icon: item.icon, name: item.name, desc: item.desc,
+      color: RARITY[item.rarity].color, rarityName: RARITY[item.rarity].name, apply: () => { grantItem(S, U, item); discover('i', item.id); } };
+  }
+
+  function openChest(c) {
+    S.paused = true;
+    const reward = chestReward();
+    chestBurst(c.x, c.y, c.z, reward.rarity, RARITY[reward.rarity].fx);
+    setTimeout(() => showChestReward(reward, () => {
+      reward.apply();
+      if (reward.kind === 'evo') { showBanner(reward.name + '!', true); discoverWeapons(); }
+      renderInventory(S);
+      S.paused = false;
+    }), 350);
+  }
+
+  function checkDeath() {
+    if (S.hp > 0 || S.dead) return;
+    if (S.revives > 0) {
+      S.revives--; S.hp = S.maxHp * 0.5; S.inv = 2;
+      levelUp(S.x, S.y, S.z);
+      showBanner('부활!', true);
+      eachInRadius(enemies, S.x, S.z, 10, k => { enemies.kx[k] += (enemies.x[k] - S.x) * 3; enemies.kz[k] += (enemies.z[k] - S.z) * 3; });
+      return;
+    }
+    S.dead = true;
+    slowmo(0.25, 1.2);
+    after(1.2, () => onRunEnd(false));
+  }
+
+  function update(dt) {
+    if (U.regen) S.hp = Math.min(S.maxHp, S.hp + U.regen * dt);
+    updateBoss(dt);
+    checkDeath();
+    const low = S.hp / S.maxHp < 0.25 && !S.dead ? 1 - S.hp / (S.maxHp * 0.25) * 0.6 : 0;
+    if (fx.post) fx.post.lowHp += (low - fx.post.lowHp) * Math.min(1, dt * 4);
+  }
+
+  pickups.onGem = () => flashXp(0.016);
+  pickups.onHeal = amount => dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true);
+  pickups.onMagnet = () => { showBanner('영혼 소용돌이!'); fx.rings.ring(S.x, S.y, S.z, 30, COLORS.green, 0.8); addShake(0.15); };
+  boss.onSummon = (x, z) => {
+    for (let i = 0; i < 8; i++) enemies.spawn(S, x + (Math.random() - 0.5) * 8, z + (Math.random() - 0.5) * 8, 2 + Math.floor(Math.random() * 3));
+  };
+
+  return { hurtPlayer, enemyHurt, onEnemyDeath, onRevive, update, checkLevel, openChest, heal, discoverWeapons };
+}
