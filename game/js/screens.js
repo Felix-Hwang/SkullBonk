@@ -3,6 +3,7 @@ const stack = [];
 const defs = {};
 const listeners = [];
 let backFallback = () => false;
+let backGuard = () => false;
 
 export function registerScreen(id, { closable = true, onClose } = {}) {
   defs[id] = { el: document.getElementById(id), closable, onClose };
@@ -13,6 +14,7 @@ export const isOpen = id => stack.includes(id);
 export const anyOpen = () => stack.length > 0;
 export const onStackChange = fn => listeners.push(fn);
 export const setBackFallback = fn => { backFallback = fn; };
+export const setBackGuard = fn => { backGuard = fn; };
 
 function changed() {
   document.body.classList.toggle('modal-open', stack.length > 0);
@@ -20,8 +22,14 @@ function changed() {
 }
 
 // A history entry lets the phone's back button close a modal instead of leaving the page.
-function armBack() {
+export function armBack() {
   if (!history.state?.sb) history.pushState({ sb: 1 }, '');
+}
+
+// Re-arm after every back press while a modal or a guarded run is up, so the next press is caught too.
+function onPopState() {
+  back();
+  if (anyOpen() || backGuard()) armBack();
 }
 
 export function openScreen(id) {
@@ -60,6 +68,6 @@ function back() {
 
 export function initScreens() {
   addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat) back(); });
-  addEventListener('popstate', back);
+  addEventListener('popstate', onPopState);
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => closeScreen(b.closest('.modal').id); });
 }

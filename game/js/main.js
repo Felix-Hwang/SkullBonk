@@ -28,7 +28,7 @@ import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
 import { showResults } from './results.js';
 import { createView, followCamera, snapCamera } from './scene.js';
-import { anyOpen, closeAll, closeScreen, initScreens, onStackChange, registerScreen } from './screens.js';
+import { anyOpen, armBack, closeAll, closeScreen, initScreens, onStackChange, registerScreen } from './screens.js';
 import { initSettingsUi } from './settingsui.js';
 import { DEBUG, qualityPreset } from './settings.js';
 import { hideTitle, initTitle, showTitle } from './title.js';
@@ -209,6 +209,7 @@ function begin() {
   phase = 'play';
   S.paused = anyOpen();
   last = performance.now();
+  armBack();
 }
 
 function toTitle() {

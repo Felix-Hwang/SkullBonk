@@ -1,6 +1,6 @@
 import { confirmDialog } from './confirm.js';
 import { $ } from './hud.js';
-import { anyOpen, closeScreen, openScreen, registerScreen, setBackFallback, top } from './screens.js';
+import { anyOpen, closeScreen, openScreen, registerScreen, setBackFallback, setBackGuard, top } from './screens.js';
 import { openSettings } from './settingsui.js';
 import { openTutorial } from './tutorial.js';
 
@@ -31,6 +31,7 @@ export function initPause({ isPlaying, onAbandon }) {
   addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat) togglePause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) openPause(); });
   addEventListener('blur', openPause);
+  setBackGuard(isPlaying);
   setBackFallback(() => {
     if (!canPause() || anyOpen()) return false;
     openPause();

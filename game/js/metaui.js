@@ -6,7 +6,7 @@ import { ALTAR, altarLevel, altarPrice, buyAltar, canAfford, getMeta } from './m
 import { openScreen } from './screens.js';
 import { WEAPONS } from './weapons/index.js';
 
-const EVO_COLOR = '#ffb020';
+const EVO_COLOR = RARITY.at(-1).color;
 
 export function codexProgress() {
   const { codex } = getMeta();
