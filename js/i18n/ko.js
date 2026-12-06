@@ -143,7 +143,7 @@ export default {
     controls: '조작', pc: 'PC', mobile: '모바일',
     pcKeys: 'WASD 이동 · 마우스 드래그 또는 Q/E 카메라 · 휠 줌 · SPACE 점프 · ESC 일시정지',
     mobileKeys: '왼쪽 끌기 이동 · 오른쪽 끌기 카메라 · 점프 버튼 · ❚❚ 일시정지',
-    devlog: '개발 기록', proto: '첫 프로토타입', mapDemo: '맵 둘러보기', viewer: '에셋 뷰어', vatDemo: '고블린 군중 테스트',
+    devlog: '개발 기록', mapDemo: '맵 둘러보기', viewer: '에셋 뷰어', vatDemo: '고블린 군중 테스트',
     made: 'three.js와 Blender로 만들었어요',
   },
 };

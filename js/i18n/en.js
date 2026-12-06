@@ -143,7 +143,7 @@ export default {
     controls: 'Controls', pc: 'PC', mobile: 'Mobile',
     pcKeys: 'WASD move · mouse drag or Q/E camera · wheel zoom · SPACE jump · ESC pause',
     mobileKeys: 'Drag left to move · drag right for camera · Jump button · ❚❚ pause',
-    devlog: 'Dev log', proto: 'First prototype', mapDemo: 'Map walk-through', viewer: 'Asset viewer', vatDemo: 'Goblin crowd test',
+    devlog: 'Dev log', mapDemo: 'Map walk-through', viewer: 'Asset viewer', vatDemo: 'Goblin crowd test',
     made: 'Made with three.js and Blender',
   },
 };

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { shakeOffset } from './fx/shake.js';
+import { uploadEverything } from './warmup.js';
 
+const COMPILE_WAIT_MS = 12000;
 const SKY = 0x8fd0ff;
 const BASE_FOV = 60, PITCH = 0.78;
 
@@ -101,7 +103,6 @@ export function snapCamera(S) {
 
 export async function prewarm(view) {
   const ready = view.renderer.compileAsync(view.scene, view.camera).catch(() => {});
-  await Promise.race([ready, new Promise(done => setTimeout(done, 3000))]);
-  view.post?.update(0, 0);
-  view.post?.render();
+  await Promise.race([ready, new Promise(done => setTimeout(done, COMPILE_WAIT_MS))]);
+  if (view.post) uploadEverything(view);
 }

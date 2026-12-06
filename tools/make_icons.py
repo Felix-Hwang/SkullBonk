@@ -1,4 +1,4 @@
-"""Rasterizes game/icons/icon.svg into the favicon, touch icon and PWA icons.
+"""Rasterizes icons/icon.svg into the favicon, touch icon and PWA icons.
 
 Usage: uv run tools/make_icons.py
 """
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import resvg_py
 
-GAME = Path(__file__).resolve().parent.parent / "game"
+GAME = Path(__file__).resolve().parent.parent
 ICONS = GAME / "icons"
 SIZES = {"favicon-32.png": 32, "apple-touch-icon.png": 180, "icon-192.png": 192, "icon-512.png": 512}
 

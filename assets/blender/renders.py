@@ -1,4 +1,4 @@
-"""Codex portraits (game/img/monsters/<id>.png, 256 px, transparent) and the 1200x630 key art (game/img/og.png)."""
+"""Codex portraits (img/monsters/<id>.png, 256 px, transparent) and the 1200x630 key art (img/og.png)."""
 import math
 import os
 

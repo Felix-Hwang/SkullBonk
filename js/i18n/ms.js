@@ -143,7 +143,7 @@ export default {
     controls: 'Kawalan', pc: 'PC', mobile: 'Telefon',
     pcKeys: 'WASD gerak · seret tetikus atau Q/E kamera · roda zum · SPACE lompat · ESC jeda',
     mobileKeys: 'Seret kiri untuk gerak · seret kanan untuk kamera · butang lompat · ❚❚ jeda',
-    devlog: 'Log pembangunan', proto: 'Prototaip pertama', mapDemo: 'Jelajah peta', viewer: 'Pemapar aset', vatDemo: 'Ujian kumpulan goblin',
+    devlog: 'Log pembangunan', mapDemo: 'Jelajah peta', viewer: 'Pemapar aset', vatDemo: 'Ujian kumpulan goblin',
     made: 'Dibina dengan three.js dan Blender',
   },
 };

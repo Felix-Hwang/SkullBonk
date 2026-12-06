@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { loadVat } from '../../assets/js/vat.js';
-import { loadMapData } from '../../assets/js/terrain.js';
+import { loadVat } from '../assets/js/vat.js';
+import { loadMapData } from '../assets/js/terrain.js';
 import { TYPES } from './enemies/types.js';
 import { toonFrom } from './fx/toon.js';
 import { createProgress, fractionOf } from './loadprogress.js';
 
-const BASE = '../assets/models/';
+const BASE = 'assets/models/';
 const WEIGHTS = { map: 6, skeleton: 2, king: 1, pickups: 1, vats: 3, mapData: 1 };
 const MODELS = { map: 'map.glb', skeleton: 'skeleton.glb', king: 'goblin_king.glb', pickups: 'pickups.glb' };
 

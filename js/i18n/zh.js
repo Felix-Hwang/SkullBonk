@@ -143,7 +143,7 @@ export default {
     controls: '操作', pc: '电脑', mobile: '手机',
     pcKeys: 'WASD 移动 · 鼠标拖动或 Q/E 转镜头 · 滚轮缩放 · 空格跳跃 · ESC 暂停',
     mobileKeys: '左侧拖动移动 · 右侧拖动转镜头 · 跳跃按钮 · ❚❚ 暂停',
-    devlog: '开发记录', proto: '最初的原型', mapDemo: '地图漫游', viewer: '素材查看器', vatDemo: '哥布林群体测试',
+    devlog: '开发记录', mapDemo: '地图漫游', viewer: '素材查看器', vatDemo: '哥布林群体测试',
     made: '使用 three.js 与 Blender 制作',
   },
 };

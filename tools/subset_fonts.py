@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools", "brotli"]
 # ///
-"""Builds game/fonts from the OFL fonts Galmuri (Hangul + Latin pixel font) and Press Start 2P.
+"""Builds fonts from the OFL fonts Galmuri (Hangul + Latin pixel font) and Press Start 2P.
 
 Galmuri is subset to the glyphs the game text uses (i18n dictionaries, both HTML pages, ASCII) minus CJK
 ideographs, so Chinese text falls back to a system font for every Han character.
@@ -17,11 +17,11 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "game" / "fonts"
+OUT = ROOT / "fonts"
 CDN = "https://cdn.jsdelivr.net/npm"
 GALMURI = f"{CDN}/galmuri@2.40.3/dist/"
 PRESS_START = f"{CDN}/@fontsource/press-start-2p@5.1.0/files/press-start-2p-latin-400-normal.woff2"
-TEXT_SOURCES = [*(ROOT / "game" / "js" / "i18n").glob("*.js"), ROOT / "game" / "index.html", ROOT / "index.html"]
+TEXT_SOURCES = [*(ROOT / "js" / "i18n").glob("*.js"), ROOT / "index.html"]
 EXTRA = "×·…←→↑↓▲▼■□●○★☆✓✕"
 HAN = re.compile("[⺀-⿟　-〿㐀-䶿一-鿿豈-﫿＀-￯]")
 

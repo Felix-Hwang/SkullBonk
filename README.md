@@ -7,9 +7,7 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `/` | `/game/`으로 바로 이동 |
-| `/game/` | 게임 본편 (PC, 모바일) |
-| `/prototype/` | 첫 프로토타입 (박스 그래픽) |
+| `/` | 게임 본편 (PC, 모바일) |
 | `/assets/map_demo.html` | 새 맵 + 캐릭터 에셋 걷기 데모 |
 | `/assets/viewer.html` | 캐릭터 애니메이션, 소품, 아이템 뷰어 |
 | `/assets/vat_demo.html` | 고블린 군중(VAT) 성능 테스트 |
@@ -22,18 +20,18 @@
 | 모바일 | 왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · 점프 버튼 (이중 점프) |
 | 공통 | ESC / P 또는 상단바 버튼으로 일시정지, ESC · 브라우저 뒤로 가기로 창 닫기 |
 
-`/game/?debug`로 열면 FPS 통계, BENCH 패널, `window.__sb`가 켜집니다.
+`/?debug`로 열면 FPS 통계, BENCH 패널, `window.__sb`가 켜집니다.
 
 ## 코드 구조
 
-- `game/css/`: `theme.css`(디자인 토큰) · `components.css` · `layout.css` · `hud.css` · `screens.css` · `fx.css`
-- `game/js/i18n/`: `t(key, params)`와 언어별 사전(`ko`, `en`, `zh`, `ms`). 새 문구는 네 파일에 같은 키로 추가합니다.
-- `game/js/screens.js`: 모달 스택. ESC와 뒤로 가기가 맨 위의 닫을 수 있는 창을 닫고, 게임 중 스택이 비어 있지 않으면 일시정지합니다.
-- `game/js/boot.js`(로딩 화면) · `title.js` · `pause.js` · `settingsui.js` · `results.js` · `transition.js`(아이리스 전환)
+- `css/`: `theme.css`(디자인 토큰) · `components.css` · `layout.css` · `hud.css` · `screens.css` · `fx.css`
+- `js/i18n/`: `t(key, params)`와 언어별 사전(`ko`, `en`, `zh`, `ms`). 새 문구는 네 파일에 같은 키로 추가합니다.
+- `js/screens.js`: 모달 스택. ESC와 뒤로 가기가 맨 위의 닫을 수 있는 창을 닫고, 게임 중 스택이 비어 있지 않으면 일시정지합니다.
+- `js/boot.js`(로딩 화면) · `title.js` · `pause.js` · `settingsui.js` · `results.js` · `transition.js`(아이리스 전환)
 
 ## 아이콘과 공유 이미지
 
-`game/icons/icon.svg`를 고친 뒤(공유 이미지 `og.png`는 Blender 렌더라 아래 에셋 단계에서 만듭니다):
+`icons/icon.svg`를 고친 뒤(공유 이미지 `og.png`는 Blender 렌더라 아래 에셋 단계에서 만듭니다):
 
 ```powershell
 uv run tools/make_icons.py
@@ -60,7 +58,7 @@ Blender 5.3에서 `assets/skull_bonk_assets.blend`를 열고 Python 콘솔에서
 ```python
 exec(open(r"C:/Source/SkullBonk/assets/blender/build_all.py", encoding="utf-8").read())
 run(["characters", "props", "pickups", "boss", "map", "vat", "enemies"])
-renders.build(r"C:/Source/SkullBonk/game/img")  # 도감 초상화 + og.png
+renders.build(r"C:/Source/SkullBonk/img")  # 도감 초상화 + og.png
 ```
 
 결과물은 `assets/models/`에 저장됩니다. 해골과 고블린 원본은 `.blend` 안에만 있고(스크립트 없음),
