@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
-import { landing, splash } from './fx/presets.js';
+import { landing, speedGhost, splash } from './fx/presets.js';
 
 // glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
 const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
-const JUMP_VY = [11, 10, 9.5], WADE = 0.62;
+const JUMP_VY = [11, 10, 9.5], WADE = 0.62, FAST_FROM = 8.4;
 
 function createAnimator(gltf) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -90,6 +90,8 @@ export function createPlayer(gltf, scene) {
       moving = Math.hypot(vx, vz) > 0.1;
       if (wade < 1 && moving && Math.random() < dt * 12) splash(S.x, map.waterAt(S.x, S.z) ?? S.y, S.z);
       if (moving) this.turnTo(S, Math.atan2(vx, vz), Math.min(1, dt * 12));
+      const fast = (U.speed - FAST_FROM) / FAST_FROM;
+      if (moving && fast > 0 && Math.random() < dt * 25) speedGhost(S.x, S.y, S.z, Math.min(1, 0.4 + fast * 2));
       S.inv = Math.max(0, S.inv - dt);
     },
 

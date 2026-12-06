@@ -1,8 +1,11 @@
 import { InstancedModel } from './instancing.js';
-import { gemCollect, gemSparkle, gemTrail } from './fx/presets.js';
+import { gemCollect, gemMerge, gemSparkle, gemTrail } from './fx/presets.js';
 
 const GMAX = 2000, MEAT_MAX = 16, MEAT_HEAL = 25, MAGNET_MAX = 4;
+const MERGE_EVERY = 1.5, MERGE_CELL = 2.5, MERGE_MIN = 3;
 const SMALL_GLOW = [0.5, 1.6, 2.2], BIG_GLOW = [1.4, 0.6, 2.2];
+
+const gemScale = v => 1 + Math.min(1.2, Math.log2(v) * 0.18);
 
 export function createPickups(scene, pickupsScene) {
   const node = name => pickupsScene.getObjectByName(name);
@@ -14,11 +17,12 @@ export function createPickups(scene, pickupsScene) {
   const gx = f(), gz = f(), gy = f(), vx = f(), vy = f(), vz = f();
   const gv = new Uint8Array(GMAX), gfly = new Uint8Array(GMAX), air = new Uint8Array(GMAX);
   const meat = [], magnets = [];
-  let count = 0, vacuum = 0;
+  let count = 0, vacuum = 0, mergeT = MERGE_EVERY;
+  const cells = new Map();
 
   const P = { onGem: null, onMagnet: null };
 
-  P.clear = () => { count = 0; meat.length = 0; magnets.length = 0; vacuum = 0; };
+  P.clear = () => { count = 0; meat.length = 0; magnets.length = 0; vacuum = 0; mergeT = MERGE_EVERY; };
 
   // Gems pop out in a small arc before settling.
   P.dropGem = (S, x, z, value, groundAt, pop = 1) => {
@@ -68,6 +72,31 @@ export function createPickups(scene, pickupsScene) {
     }
   };
 
+  // Resting gems far from the player that share a cell fuse into one bigger gem.
+  const mergeGems = (dt, S, U) => {
+    if ((mergeT -= dt) > 0) return;
+    mergeT = MERGE_EVERY;
+    cells.clear();
+    const far = (U.magnet + 4) ** 2;
+    for (let k = 0; k < count; k++) {
+      if (air[k] || gfly[k] || (S.x - gx[k]) ** 2 + (S.z - gz[k]) ** 2 < far) continue;
+      const key = Math.floor(gx[k] / MERGE_CELL) * 4096 + Math.floor(gz[k] / MERGE_CELL);
+      (cells.get(key) ?? cells.set(key, []).get(key)).push(k);
+    }
+    const doomed = [];
+    for (const list of cells.values()) {
+      if (list.length < MERGE_MIN) continue;
+      const keep = list[0];
+      for (let i = 1; i < list.length && gv[keep] < 255; i++) {
+        const k = list[i], take = Math.min(gv[k], 255 - gv[keep]);
+        gv[keep] += take;
+        if ((gv[k] -= take) === 0) doomed.push(k);
+      }
+      gemMerge(gx[keep], gy[keep], gz[keep], BIG_GLOW);
+    }
+    doomed.sort((a, b) => b - a).forEach(remove);
+  };
+
   const collectNear = (list, S, r, fn) => {
     for (let i = list.length - 1; i >= 0; i--) {
       if (Math.hypot(S.x - list[i].x, S.z - list[i].z) < r) { fn(list[i]); list.splice(i, 1); }
@@ -76,6 +105,7 @@ export function createPickups(scene, pickupsScene) {
 
   P.update = (dt, S, U, groundAt) => {
     collectGems(dt, S, U, groundAt);
+    mergeGems(dt, S, U);
     collectNear(meat, S, 1.1, () => { S.hp = Math.min(S.maxHp, S.hp + MEAT_HEAL); P.onHeal?.(MEAT_HEAL); });
     collectNear(magnets, S, 1.3, () => { P.vacuumAll(); P.onMagnet?.(); });
   };
@@ -84,7 +114,7 @@ export function createPickups(scene, pickupsScene) {
     let ns = 0, nb = 0;
     for (let k = 0; k < count; k++) {
       const y = gy[k] + (air[k] ? 0 : Math.sin(time * 4 + k) * 0.12), ry = time * 2 + k;
-      if (gv[k] > 1) big.set(nb++, gx[k], y, gz[k], ry); else small.set(ns++, gx[k], y, gz[k], ry);
+      if (gv[k] > 1) big.set(nb++, gx[k], y, gz[k], ry, gemScale(gv[k])); else small.set(ns++, gx[k], y, gz[k], ry);
     }
     small.commit(ns); big.commit(nb);
     for (let i = 0; i < 2 && count > 0; i++) {

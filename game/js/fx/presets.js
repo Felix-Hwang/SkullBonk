@@ -129,12 +129,23 @@ export function gemCollect(x, y, z, color) {
   sphereBurst(fx.glow, x, y, z, n(3), 3, 0.25, 0.25, color, { drag: 4 });
 }
 
+export function gemMerge(x, y, z, color) {
+  fx.rings.ring(x, y - 0.4, z, 1.6, color, 0.2, 0.35);
+  sphereBurst(fx.glow, x, y, z, n(6), 4, 0.3, 0.3, color, { drag: 5, flags: F_TWINKLE });
+}
+
 export function hurtBurst(x, y, z) {
   sphereBurst(fx.glow, x, y + 1, z, n(14), 8, 0.4, 0.45, COLORS.red, { drag: 4 });
   for (let i = 0; i < n(6); i++) fx.chunks.emit(x, y + 1, z, rnd(4), 3 + Math.random() * 4, rnd(4), 0.8, 0.12, [0.95, 0.9, 0.8]);
   fx.post?.hurt(0.7);
   fx.post?.chroma(0.03);
   addShake(0.35);
+}
+
+// Faint body-shaped glow column left behind when running fast; strength 0..1.
+export function speedGhost(x, y, z, strength) {
+  const c = [0.35 * strength, 0.9 * strength, 1.4 * strength];
+  for (const h of [0.35, 0.9, 1.45]) fx.glow.emit(x + rnd(0.1), y + h, z + rnd(0.1), 0, 0, 0, 0.28, 0.9, 0.3, c, { alpha: 0.5 });
 }
 
 export function landing(x, y, z, impact) {
