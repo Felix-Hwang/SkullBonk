@@ -40,6 +40,14 @@ SHAPES.update({
 })
 SPACING.update({"cabin": 3.2, "house_tall": 2.6, "fence": 0.5, "boulder": 1.9, "boulder_warm": 1.8, "log_pile": 1.2,
                 "stepping_stones": 2.0, "lily_pads": 0.7, "mesa_rock": 2.6, "rock_slab": 2.0, "thorn_bush": 0.9})
+SHAPES.update({
+    "fountain": [(0, 0, 2.3)], "lamp_post": [(0, 0, 0.3)], "bench": [(-0.6, 0, 0.45), (0.6, 0, 0.45)],
+    "notice_board": [(-0.8, 0, 0.3), (0.8, 0, 0.3)], "statue_knight": [(0, 0, 0.95)], "flower_bed": [(0, 0, 1.1)],
+    "bunting": [(-3, 0, 0.3), (3, 0, 0.3)], "windmill": [(0, 0, 2.3)], "elven_arch": [(-2.9, 0, 0.45), (2.9, 0, 0.45)],
+    "witch_hut": [(0, 0, 2.0)], "mine_entrance": [(0, 0.6, 1.7), (-2.1, 0.2, 1.1), (2.1, 0.2, 1.1)], "rune_stone": [(0, 0, 0.6)],
+})
+SPACING.update({"fountain": 3.0, "windmill": 3.0, "witch_hut": 2.8, "mine_entrance": 3.4, "statue_knight": 1.3, "flower_bed": 1.2,
+                "bench": 1.0, "notice_board": 1.1, "rune_stone": 0.9, "elven_arch": 3.6, "bunting": 3.4, "lamp_post": 0.4})
 VARIANTS = {
     "house_a": ("house_blue", "house_yellow", "house_red", "house_teal"),
     "tree_round": ("tree_round_b", "tree_round_c", "tree_round_d"),

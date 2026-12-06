@@ -12,11 +12,12 @@ import map_cover
 import map_dress
 import map_layout
 import map_mesh
+import map_village
 from map_regions import SHRINES
 from map_terrain import CHUNK, HALF, PLAZA_R, REGIONS, SIZE, ground, heights, water_level
 
 CLIFF_STEP, CLIFF_SLOPE, CLIFF_R = 2, 1.1, 1.3
-FLOATING = {"lily_pads", "stepping_stones"}
+FLOATING = {"lily_pads", "stepping_stones", "wisp"}
 
 
 def base_height(name, h, x, z, s):
@@ -93,6 +94,7 @@ def build(props, out_dir):
     t = heights()
     L = map_layout.place(t.h, t.pathmask)
     items = map_dress.dress(L)
+    map_village.place(L)
     cover = map_cover.scatter(L, t, items)
     terrain = map_mesh.build(coll, t, items)
     chunks = prop_chunks(items, t.h, props, coll) + prop_chunks(cover, t.h, props, coll, "Cover")

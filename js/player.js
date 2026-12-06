@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
+import { blockSteep } from './climb.js';
 import { landing, speedGhost, splash } from './fx/presets.js';
 import { POSE_NAMES, poseSparkle, rollPose } from './poses.js';
 
@@ -120,6 +121,8 @@ export function createPlayer(gltf, scene) {
       pos.x = S.x + (vx + S.kbx) * dt; pos.z = S.z + (vz + S.kbz) * dt;
       const decay = Math.exp(-8 * dt);
       S.kbx *= decay; S.kbz *= decay;
+      map.pushOut(pos, 0.45, S.y);
+      blockSteep(map, S, pos);
       map.pushOut(pos, 0.45, S.y);
       S.x = pos.x; S.z = pos.z;
       const g = map.groundAt(S.x, S.z);

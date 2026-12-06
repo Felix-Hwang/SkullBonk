@@ -4,6 +4,7 @@ import math
 
 from props import MOSS, STONE, STONE_DARK, TRUNK, TRUNK_DARK, prop
 from props_town import GOLD, TIMBER, WINDOW, timber_frame
+from props_trim import door_lamp, window_trim
 
 WALLS = {"blue": 0x6fa8d6, "yellow": 0xf0c860, "red": 0xd2574a, "teal": 0x5fb8a8}
 ROOFS = {"blue": 0xc8483c, "yellow": 0xc8483c, "red": 0x9a3a34, "teal": 0xd8683c}
@@ -27,7 +28,8 @@ def painted_house(b, wall, roof, w=4.2, d=3.2, h=2.5):
     b.box((0.9, 0.1, 1.6), (0.6, -d / 2 - 0.04, 1.1), TIMBER, None)
     for x in (-1.2, 0.0):
         b.box((0.55, 0.1, 0.6), (x, -d / 2 - 0.04, 1.7), WINDOW, None)
-        b.box((0.7, 0.08, 0.1), (x, -d / 2 - 0.06, 1.35), TIMBER, None)
+        window_trim(b, x, -d / 2 - 0.04, 1.7)
+    door_lamp(b, 1.4, -d / 2 - 0.08, 1.4)
     b.box((0.6, 0.6, 1.6), (1.3, 0.6, 0.3 + h + 1.4), STONE, None)
     b.box((0.7, 0.7, 0.14), (1.3, 0.6, 0.3 + h + 2.2), STONE_DARK, None)
 

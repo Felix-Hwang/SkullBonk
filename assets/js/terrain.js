@@ -25,16 +25,23 @@ export async function loadMapData(metaUrl) {
   }
 
   // Obstacles with a 'top' (cliff faces) only block things standing below that height.
-  function pushOut(pos, radius, y = -Infinity) {
+  function pushOutOnce(pos, radius, y) {
+    let moved = false;
     const ci = Math.floor((pos.x + half) / CELL), cj = Math.floor((pos.z + half) / CELL);
     for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
       if (i < 0 || j < 0 || i >= GW || j >= GW) continue;
       for (const o of cells[j * GW + i]) {
         if (o.top !== undefined && y >= o.top - 0.5) continue;
         const dx = pos.x - o.x, dz = pos.z - o.z, min = o.r + radius, d2 = dx * dx + dz * dz;
-        if (d2 < min * min && d2 > 1e-6) { const d = Math.sqrt(d2); pos.x = o.x + dx / d * min; pos.z = o.z + dz / d * min; }
+        if (d2 < min * min && d2 > 1e-6) { const d = Math.sqrt(d2); pos.x = o.x + dx / d * min; pos.z = o.z + dz / d * min; moved = true; }
       }
     }
+    return moved;
+  }
+
+  // Several passes so a push out of one obstacle cannot leave a position inside its neighbour.
+  function pushOut(pos, radius, y = -Infinity) {
+    for (let pass = 0; pass < 3 && pushOutOnce(pos, radius, y); pass++);
     const lim = meta.playableBounds;
     pos.x = Math.max(-lim, Math.min(lim, pos.x));
     pos.z = Math.max(-lim, Math.min(lim, pos.z));

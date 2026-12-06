@@ -2,6 +2,7 @@
 import math
 
 from props import BONE, STONE, STONE_DARK, prop
+from props_trim import door_lamp, window_trim
 
 WALL, WALL_DARK, WALL_TOP = 0xb8b4c4, 0x8e8a9e, 0xc9c5d4
 TIMBER, PLASTER = 0x5a3a2a, 0xeadfc6
@@ -62,6 +63,9 @@ def castle_gate(b):
     for x in (-1.5, -0.75, 0.0, 0.75, 1.5):
         b.box((0.09, 0.09, 0.9), (x, -0.95, 3.45), 0x3a3440, None)
     b.box((0.7, 0.08, 0.7), (0, -1.03, 4.5), GOLD, None, rot=(0, math.pi / 4, 0))
+    for x in (-1.7, 1.7):
+        b.box((0.1, 0.1, 0.9), (x, -1.0, 2.6), 0x3a3440, None)
+        b.box((0.24, 0.24, 0.32), (x, -1.0, 3.2), 0xff7a3a, None)
 
 
 @prop
@@ -113,6 +117,8 @@ def house_a(b):
     gable_roof(b, w, d, 0.3 + h, 1.8, ROOF_RED)
     b.box((0.9, 0.1, 1.6), (0.6, -d / 2 - 0.04, 1.1), TIMBER, None)
     b.box((0.7, 0.1, 0.6), (-1.1, -d / 2 - 0.04, 1.7), WINDOW, None)
+    window_trim(b, -1.1, -d / 2 - 0.04, 1.7)
+    door_lamp(b, 1.4, -d / 2 - 0.08, 1.4)
     b.box((0.6, 0.6, 1.6), (1.3, 0.6, 0.3 + h + 1.4), STONE, None, bevel=0.04)
 
 
@@ -127,7 +133,9 @@ def house_b(b):
     b.box((0.9, 0.1, 1.7), (0, -d / 2 - 0.04, 1.15), TIMBER, None)
     for x in (-0.9, 0.9):
         b.box((0.55, 0.1, 0.6), (x, -d / 2 - 0.3, 3.6), WINDOW, None)
+        window_trim(b, x, -d / 2 - 0.3, 3.6)
     b.box((0.4, 0.06, 0.6), (1.35, -d / 2 - 0.5, 2.6), FLAG, None)
+    door_lamp(b, 0.75, -d / 2 - 0.08, 1.5)
 
 
 @prop
