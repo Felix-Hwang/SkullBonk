@@ -56,7 +56,7 @@ function codexCell(seen, art, name, color) {
   return `<div class="cx${seen ? '' : ' unseen'}" tabindex="0" style="--rc:${color || 'var(--indigo)'}"><span class="art">${seen ? art : '?'}</span><b>${seen ? name : t('codex.unknown')}</b></div>`;
 }
 
-const portrait = id => `<img src="img/monsters/${id}.png" alt="" loading="lazy" width="256" height="256">`;
+const portrait = id => `<img src="img/monsters/${id}.png" alt="" width="256" height="256">`;
 
 function renderCodex() {
   const { codex } = getMeta();

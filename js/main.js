@@ -1,6 +1,5 @@
 import { loadAssets } from './assets.js';
 import { bootDone, bootFail, bootProgress, hasWebGL } from './boot.js';
-import { initBench } from './bench.js';
 import { createAutoQuality } from './autoquality.js';
 import { createBoss } from './boss.js';
 import { createChests } from './chests.js';
@@ -44,7 +43,6 @@ import { hideGroundCover } from './cover.js';
 import { createArsenal } from './weapons/index.js';
 
 if (isTouch) document.body.classList.add('touch');
-if (DEBUG) document.body.classList.add('debug');
 if (!hasWebGL()) { bootFail('webgl'); throw new Error('WebGL2 unavailable'); }
 
 const canvas = $('c');
@@ -97,10 +95,9 @@ const autoQuality = createAutoQuality(view, isTouch);
 initSettingsUi(autoQuality);
 initMetaUi();
 initTutorial();
-if (DEBUG) {
-  initBench({ S, U, w, view, flow });
-  window.__sb = { S, U, w, view, step: (n, ms = 16) => { for (let i = 0; i < n; i++) frame(last + ms); } };
-}
+const debug = DEBUG
+  ? await (await import('./debug/index.js')).initDebug({ S, U, w, view, flow, step: (n, ms = 16) => { for (let i = 0; i < n; i++) frame(last + ms); } })
+  : null;
 
 // phase: 'title' (menu over a frozen world), 'play', 'over' (results)
 let phase = 'title';
@@ -192,14 +189,7 @@ function sync(gameDt, realDt, now) {
   followCamera(view.camera, S, input.camYaw, input.zoom, realDt, groundAt);
 }
 
-let last = performance.now(), fpsAcc = 0, fpsN = 0, msAvg = 0;
-function showStats(dt, work) {
-  fpsAcc += dt; fpsN++; msAvg = msAvg * 0.9 + work * 0.1;
-  if (fpsAcc < 0.5) return;
-  const r = view.renderer;
-  $('stats').innerHTML = `FPS ${Math.round(fpsN / fpsAcc)}<br>CPU+GPU ${msAvg.toFixed(1)}ms<br>ENEMY ${w.enemies.count}/${w.enemies.cap}<br>KILL ${S.kills}<br>RES ${r.domElement.width}x${r.domElement.height}`;
-  fpsAcc = 0; fpsN = 0;
-}
+let last = performance.now();
 
 function loop(now) {
   requestAnimationFrame(loop);
@@ -226,7 +216,7 @@ function frame(now) {
   updateDmgNums(S.paused ? 0 : realDt, view.camera, view.cssW, view.cssH);
   updateChestArrows(w.chests.list, view.camera, view.cssW, view.cssH);
   minimap.update(realDt, S, w);
-  if (DEBUG) showStats(realDt, performance.now() - t0);
+  debug?.stats(realDt, performance.now() - t0);
 }
 
 function begin() {

@@ -118,8 +118,6 @@ ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-directio
 .card .tag { align-self: flex-start; padding: 0 12px; background: var(--indigo-pale); color: var(--ink); font: 14px/22px var(--ff); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 
 .panel { --cut: 14px; --lift: 6px; --c: var(--ink-lt); --hi: #231C80; --lo: var(--ink-dk); margin: var(--edge) var(--edge) calc(var(--edge) + var(--lift) + 4px); }
-.debug-only { display: none !important; }
-body.debug .debug-only { display: block !important; }
 
 /* Meters: slanted track, fill scaled from the left. A wrapper (.hpbar, .meter-wrap, .boot-bar) draws the outline. */
 .meter { position: relative; height: 18px; overflow: hidden; background: var(--ink-dk); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }

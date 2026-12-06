@@ -1,11 +1,10 @@
-import { EMAX } from './enemies/index.js';
-import { TYPES } from './enemies/types.js';
-import { $ } from './hud.js';
-import { renderInventory } from './inventory.js';
-import { grantItem, ITEMS } from './items.js';
-import { MAX_LEVEL, ownedWeapon, WEAPONS } from './weapons/index.js';
+import { EMAX } from '../enemies/index.js';
+import { TYPES } from '../enemies/types.js';
+import { $ } from '../hud.js';
+import { renderInventory } from '../inventory.js';
+import { grantItem, ITEMS } from '../items.js';
+import { MAX_LEVEL, ownedWeapon, WEAPONS } from '../weapons/index.js';
 
-// Debug panel: performance load, monster tiers, time skip, chests, items, weapons, god mode.
 export function initBench({ S, U, w, view }) {
   const markOn = (attr, val) => document.querySelectorAll(`#bench [data-${attr}]`)
     .forEach(b => b.classList.toggle('on', b.dataset[attr] == val));

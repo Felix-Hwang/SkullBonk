@@ -1,4 +1,4 @@
-"""Builds the 1280x640 GitHub social preview (img/social.png) from an in-game screenshot of the map (tools/social_scene.png) and the icon palette.
+"""Builds the 1280x640 GitHub social preview (.github/social-preview.png) from an in-game screenshot of the map (tools/social_scene.png) and the icon palette.
 
 Usage: uv run tools/make_social.py
 """
@@ -59,8 +59,8 @@ def main() -> None:
             svg_string=svg, width=WIDTH, height=HEIGHT,
             font_files=[str(font_as_ttf(Path(tmp)))], skip_system_fonts=True,
         )
-    (ROOT / "img" / "social.png").write_bytes(bytes(png))
-    print("wrote img/social.png")
+    (ROOT / ".github" / "social-preview.png").write_bytes(bytes(png))
+    print("wrote .github/social-preview.png")
 
 
 if __name__ == "__main__":

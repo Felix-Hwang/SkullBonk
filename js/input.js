@@ -4,7 +4,7 @@ export const input = { keys: {}, camYaw: 0, zoom: 18, joyId: null, joyX: 0, joyY
 
 const DOUBLE_TAP_MS = 300;
 
-// iOS Safari ignores user-scalable=no: block pinch, two-finger drags and double-tap zoom explicitly.
+// The game owns every touch gesture, so block pinch, two-finger drags and double-tap zoom explicitly.
 function blockZoom() {
   const stop = e => e.preventDefault();
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, stop, { passive: false });

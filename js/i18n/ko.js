@@ -2,11 +2,10 @@ export default {
   ui: {
     play: '시작하기', go: '출발!', altar: '영혼의 제단', codex: '도감', settings: '설정', close: '닫기',
     resume: '계속하기', retry: '다시 하기', menu: '메뉴로', endless: '무한 모드 계속', toAltar: '제단 가기',
-    abandon: '포기하고 나가기', yes: '네', no: '아니요', howToPlay: '게임 방법', credits: '만든 것들',
+    yes: '네', no: '아니요', howToPlay: '게임 방법', credits: '만든 것들',
     resetData: '진행 데이터 초기화', pause: '일시정지', version: 'v1.0',
     tagline: '해골이 자동으로 싸워요! 10분만 버티면 승리!',
-    best: '최고 기록 {t} · {k}마리', bestNone: '첫 모험을 떠나 보세요',
-    souls: '영혼 조각', codexCount: '{n} / {total}',
+    best: '최고 기록 {t} · {k}마리', bestNone: '첫 모험을 떠나 보세요', codexCount: '{n} / {total}',
   },
   boot: {
     loading: '불러오는 중… {p}%',
@@ -135,18 +134,5 @@ export default {
     vital: { name: '튼튼한 골반', desc: '최대 체력 +20, 체력 회복' },
     magnet: { name: '영혼 자석', desc: '경험치 흡수 범위 +25%' },
     heal: { name: '뼈 우유', desc: '체력 50% 회복' },
-  },
-  site: {
-    title: 'SKULL BONK · 해골 서바이버',
-    desc: '귀여운 해골이 몰려오는 몬스터를 10분 동안 버티는 3D 서바이버 게임. PC와 모바일 브라우저에서 바로 플레이하세요.',
-    play: '지금 플레이', free: '설치 없이 무료 · PC와 모바일',
-    f1t: '몬스터 10종과 보스', f1d: '슬라임부터 듀라한까지, 4개 지역을 누비는 몬스터와 고블린 킹.',
-    f2t: '무기 9종 · 진화 6종', f2d: '레벨업마다 무기를 고르고, 짝 아이템을 모아 진화시키세요.',
-    f3t: '아이템 20종과 제단', f3d: '하늘에서 떨어지는 상자, 성소, 영구 강화로 매번 다른 모험.',
-    controls: '조작', pc: 'PC', mobile: '모바일',
-    pcKeys: 'WASD 이동 · 마우스 드래그 또는 Q/E 카메라 · 휠 줌 · SPACE 점프 · ESC 일시정지',
-    mobileKeys: '왼쪽 끌기 이동 · 오른쪽 끌기 카메라 · 점프 버튼 · ❚❚ 일시정지',
-    devlog: '개발 기록', mapDemo: '맵 둘러보기', viewer: '에셋 뷰어', vatDemo: '고블린 군중 테스트',
-    made: 'three.js와 Blender로 만들었어요',
   },
 };

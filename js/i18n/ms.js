@@ -2,11 +2,10 @@ export default {
   ui: {
     play: 'Main', go: 'Jom mula!', altar: 'Altar Roh', codex: 'Koleksi', settings: 'Tetapan', close: 'Tutup',
     resume: 'Sambung', retry: 'Main semula', menu: 'Menu utama', endless: 'Teruskan (Mod Tanpa Henti)', toAltar: 'Ke Altar',
-    abandon: 'Menyerah', yes: 'Ya', no: 'Tidak', howToPlay: 'Cara bermain', credits: 'Kredit',
+    yes: 'Ya', no: 'Tidak', howToPlay: 'Cara bermain', credits: 'Kredit',
     resetData: 'Set semula kemajuan', pause: 'Jeda', version: 'v1.0',
     tagline: 'Rangka anda bertarung sendiri. Bertahan 10 minit untuk menang!',
-    best: 'Terbaik {t} · {k} ditewaskan', bestNone: 'Pengembaraan pertama anda menanti',
-    souls: 'Serpihan roh', codexCount: '{n} / {total}',
+    best: 'Terbaik {t} · {k} ditewaskan', bestNone: 'Pengembaraan pertama anda menanti', codexCount: '{n} / {total}',
   },
   boot: {
     loading: 'Memuatkan… {p}%',
@@ -135,18 +134,5 @@ export default {
     vital: { name: 'Pelvis Kuat', desc: 'HP maksimum +20 dan pulih penuh' },
     magnet: { name: 'Magnet Roh', desc: 'Jarak kutipan permata +25%' },
     heal: { name: 'Susu Tulang', desc: 'Pulihkan 50% HP' },
-  },
-  site: {
-    title: 'SKULL BONK · Rangka Pejuang',
-    desc: 'Permainan survivor 3D yang comel: bertahan daripada gelombang raksasa selama 10 minit. Main terus di pelayar PC atau telefon.',
-    play: 'Main sekarang', free: 'Percuma, tanpa pemasangan · PC dan telefon',
-    f1t: '10 raksasa dan bos', f1d: 'Daripada lendir hingga Dullahan di empat wilayah, serta Raja Goblin.',
-    f2t: '9 senjata · 6 evolusi', f2d: 'Pilih senjata setiap kali naik tahap dan kumpul item pasangan untuk berevolusi.',
-    f3t: '20 item dan Altar', f3d: 'Peti dari langit, tokong dan peningkatan kekal menjadikan setiap pusingan berbeza.',
-    controls: 'Kawalan', pc: 'PC', mobile: 'Telefon',
-    pcKeys: 'WASD gerak · seret tetikus atau Q/E kamera · roda zum · SPACE lompat · ESC jeda',
-    mobileKeys: 'Seret kiri untuk gerak · seret kanan untuk kamera · butang lompat · ❚❚ jeda',
-    devlog: 'Log pembangunan', mapDemo: 'Jelajah peta', viewer: 'Pemapar aset', vatDemo: 'Ujian kumpulan goblin',
-    made: 'Dibina dengan three.js dan Blender',
   },
 };

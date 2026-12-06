@@ -36,7 +36,6 @@
 #combo .n { color: var(--gold); font-family: var(--ff-num); font-size: 26px; }
 #combo.tier2 .n { font-size: 34px; }
 #combo.tier3 .n { font-size: 44px; color: var(--coral); }
-#stats { right: calc(16px + var(--safe-r)); bottom: calc(100px + var(--safe-b)); padding: 8px 12px; background: var(--ink); color: var(--text); font: 13px/18px var(--ff-sm); text-align: right; font-variant-numeric: tabular-nums; }
 #arrows, #dmgs { inset: 0; overflow: hidden; }
 .arrow { position: absolute; left: 0; top: 0; display: none; width: 28px; height: 28px; margin: -14px 0 0 -14px; background: linear-gradient(120deg, var(--gold-hi) 0 50%, var(--gold) 50%); clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); animation: arrowPulse .7s ease-in-out infinite alternate; }
 
@@ -64,13 +63,6 @@
 #jump:active { transform: translateY(4px); }
 body.touch #jump { display: grid; place-items: center; }
 
-/* Debug bench */
-#benchBtn { position: fixed; right: 12px; bottom: 12px; z-index: 30; }
-#bench { position: fixed; right: 12px; bottom: 64px; z-index: 30; padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 232px; font: 13px/18px var(--ff-sm); }
-#bench .row { display: flex; gap: 4px; flex-wrap: wrap; }
-#bench button { flex: 1; min-height: 32px; padding: 0 4px; border: 0; background: var(--indigo-dk); color: var(--text); cursor: pointer; font: 13px/18px var(--ff-sm); }
-#bench button.on { background: var(--gold); color: var(--ink); }
-#bench .lab { color: var(--text-3); }
 
 @media (max-width: 800px) { body.boss-on #minimap { top: calc(144px + var(--safe-t)); } }
 @media (max-width: 640px) {

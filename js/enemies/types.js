@@ -27,8 +27,6 @@ export const TYPES = [
 
 for (const T of TYPES) Object.defineProperty(T, 'name', { get: () => t(`monster.${T.id}`) });
 
-export const TYPE_INDEX = Object.fromEntries(TYPES.map((t, i) => [t.id, i]));
-
 export const ELITE_CHANCE = 0.03;
 export const ELITE = { hp: 4, scale: 1.3, tint: [1.9, 1.5, 0.5] };
 export const TIER_SECONDS = 60;

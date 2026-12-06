@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createVatInstances, createVatMaterial } from '../../assets/js/vat.js';
+import { createVatInstances, createVatMaterial } from '../vat.js';
 import { elasticOut } from '../fx/ease.js';
 import { toonMaterial } from '../fx/toon.js';
 import { writeTRS } from '../instancing.js';

@@ -97,17 +97,6 @@ def step_map():
     return meta
 
 
-def step_vat():
-    import bake_vat
-    import characters
-    src = characters.low_copy("Goblin", characters.CHARACTERS["Goblin"]).name
-    clips = {"Run": ("GB_Run", 12, True), "Attack": ("GB_Attack", 20, False)}
-    full = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin")
-    lod = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin_lod", decimate=0.25)
-    lib.hide_coll("Goblin")
-    return {"goblin": full, "goblin_lod": lod}
-
-
 def step_enemies(ids=None):
     import enemy_big
     import enemy_rig
@@ -127,7 +116,7 @@ def step_enemies(ids=None):
 
 
 STEPS = {"characters": step_characters, "props": step_props, "pickups": step_pickups, "boss": step_boss,
-         "map": step_map, "vat": step_vat, "enemies": step_enemies}
+         "map": step_map, "enemies": step_enemies}
 
 
 def run(steps=tuple(STEPS)):

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { loadVat } from '../assets/js/vat.js';
-import { loadMapData } from '../assets/js/terrain.js';
+import { loadVat } from './vat.js';
+import { loadMapData } from './terrain.js';
 import { TYPES } from './enemies/types.js';
 import { toonFrom } from './fx/toon.js';
 import { createProgress, fractionOf } from './loadprogress.js';
 
 const BASE = 'assets/models/';
-const WEIGHTS = { map: 6, skeleton: 2, king: 1, pickups: 1, vats: 3, mapData: 1 };
+const WEIGHTS = { map: 6, skeleton: 2, king: 1, pickups: 1, vats: 3, mapData: 1, portraits: 1 };
 const MODELS = { map: 'map.glb', skeleton: 'skeleton.glb', king: 'goblin_king.glb', pickups: 'pickups.glb' };
 
 function toToon(root) {
@@ -31,6 +31,16 @@ async function loadEnemyVats(loader, progress) {
   return vats;
 }
 
+// Codex portraits are only shown later, but fetching them now keeps every request inside the boot screen.
+async function loadPortraits(progress) {
+  let done = 0;
+  await Promise.all(TYPES.map(({ id }) => new Promise(resolve => {
+    const img = new Image();
+    img.onload = img.onerror = () => { progress.set('portraits', ++done / TYPES.length); resolve(); };
+    img.src = `img/monsters/${id}.png`;
+  })));
+}
+
 export async function loadAssets(onProgress) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const progress = createProgress(WEIGHTS, onProgress);
@@ -41,6 +51,7 @@ export async function loadAssets(onProgress) {
     Promise.all(entries.map(([k, f]) => load(k, f))),
     loadEnemyVats(loader, progress),
     loadMapData(BASE + 'map.json').then(d => (progress.set('mapData', 1), d)),
+    loadPortraits(progress),
   ]);
   const out = { vats, mapData };
   entries.forEach(([k], i) => { toToon(gltfs[i].scene); out[k] = gltfs[i]; });

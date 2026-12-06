@@ -1,0 +1,7 @@
+#stats { right: calc(16px + var(--safe-r)); bottom: calc(100px + var(--safe-b)); padding: 8px 12px; background: var(--ink); color: var(--text); font: 13px/18px var(--ff-sm); text-align: right; font-variant-numeric: tabular-nums; }
+#benchBtn { position: fixed; right: 12px; bottom: 12px; z-index: 30; }
+#bench { position: fixed; right: 12px; bottom: 64px; z-index: 30; padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 232px; font: 13px/18px var(--ff-sm); }
+#bench .row { display: flex; gap: 4px; flex-wrap: wrap; }
+#bench button { flex: 1; min-height: 32px; padding: 0 4px; border: 0; background: var(--indigo-dk); color: var(--text); cursor: pointer; font: 13px/18px var(--ff-sm); }
+#bench button.on { background: var(--gold); color: var(--ink); }
+#bench .lab { color: var(--text-3); }

@@ -2,11 +2,10 @@ export default {
   ui: {
     play: '开始游戏', go: '出发！', altar: '灵魂祭坛', codex: '图鉴', settings: '设置', close: '关闭',
     resume: '继续', retry: '再玩一次', menu: '主菜单', endless: '继续（无尽模式）', toAltar: '前往祭坛',
-    abandon: '放弃本局', yes: '是', no: '否', howToPlay: '玩法说明', credits: '制作信息',
+    yes: '是', no: '否', howToPlay: '玩法说明', credits: '制作信息',
     resetData: '重置进度', pause: '暂停', version: 'v1.0',
     tagline: '小骷髅会自动战斗！坚持 10 分钟就能获胜！',
-    best: '最佳 {t} · 击败 {k}', bestNone: '开始你的第一次冒险吧',
-    souls: '灵魂碎片', codexCount: '{n} / {total}',
+    best: '最佳 {t} · 击败 {k}', bestNone: '开始你的第一次冒险吧', codexCount: '{n} / {total}',
   },
   boot: {
     loading: '加载中… {p}%',
@@ -135,18 +134,5 @@ export default {
     vital: { name: '结实骨盆', desc: '最大生命 +20 并回满' },
     magnet: { name: '灵魂磁铁', desc: '宝石拾取范围 +25%' },
     heal: { name: '骨头牛奶', desc: '恢复 50% 生命' },
-  },
-  site: {
-    title: 'SKULL BONK · 骷髅幸存者',
-    desc: '可爱的 3D 幸存者游戏：小骷髅要在怪物潮中坚持 10 分钟。在电脑或手机浏览器中即可畅玩。',
-    play: '立即游玩', free: '免费、无需安装 · 电脑和手机',
-    f1t: '10 种怪物与首领', f1d: '从史莱姆到无头骑士，遍布四个区域，还有哥布林王。',
-    f2t: '9 种武器 · 6 种进化', f2d: '每次升级挑选武器，收集搭配道具让它们进化。',
-    f3t: '20 种道具与祭坛', f3d: '天降宝箱、神殿和永久强化，让每一局都不一样。',
-    controls: '操作', pc: '电脑', mobile: '手机',
-    pcKeys: 'WASD 移动 · 鼠标拖动或 Q/E 转镜头 · 滚轮缩放 · 空格跳跃 · ESC 暂停',
-    mobileKeys: '左侧拖动移动 · 右侧拖动转镜头 · 跳跃按钮 · ❚❚ 暂停',
-    devlog: '开发记录', mapDemo: '地图漫游', viewer: '素材查看器', vatDemo: '哥布林群体测试',
-    made: '使用 three.js 与 Blender 制作',
   },
 };

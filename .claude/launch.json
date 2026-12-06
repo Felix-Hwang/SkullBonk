@@ -2,12 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "asset-viewer",
-      "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--no-project", "python", "-m", "http.server", "8765", "-d", "assets"],
-      "port": 8765
-    },
-    {
       "name": "site",
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "--no-project", "python", "-m", "http.server", "8766", "-d", "_site"],
@@ -18,13 +12,6 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "--no-project", "python", "tools/dev_server.py", "8767"],
       "port": 8767,
-      "autoPort": false
-    },
-    {
-      "name": "game-toon",
-      "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--no-project", "python", "tools/dev_server.py", "8779"],
-      "port": 8779,
       "autoPort": false
     }
   ]

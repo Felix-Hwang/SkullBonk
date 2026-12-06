@@ -48,27 +48,6 @@ def static_copy(src, coll):
     return ob
 
 
-def make_lod(src, arm, ratio, coll):
-    """Decimated copy, still skinned to the same armature, for large crowds."""
-    tmp = bpy.data.objects.new(src.name + "_tmp", src.data)
-    coll.objects.link(tmp)
-    dec = tmp.modifiers.new("Decimate", 'DECIMATE')
-    dec.ratio = ratio
-    dec.use_collapse_triangulate = True
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
-    bpy.data.objects.remove(tmp, do_unlink=True)
-    me.name = src.name + "_LOD"
-    lod = bpy.data.objects.new(me.name, me)
-    coll.objects.link(lod)
-    for vg in src.vertex_groups:
-        if vg.name not in lod.vertex_groups:
-            lod.vertex_groups.new(name=vg.name)
-    lod.parent = arm
-    lod.modifiers.new("Armature", 'ARMATURE').object = arm
-    return lod
-
-
 def to_gltf(v):
     return np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
 
@@ -107,12 +86,10 @@ def check_budget(ob, basename):
     return verts, tris
 
 
-def bake(mesh_name, arm_name, clips, out_dir, basename, fps=24, decimate=None):
+def bake(mesh_name, arm_name, clips, out_dir, basename, fps=24):
     """clips: {clip: (action, frame_count, loop)}"""
     src, arm = bpy.data.objects[mesh_name], bpy.data.objects[arm_name]
     coll = lib.get_coll(basename + "_vat", clear=True)
-    if decimate:
-        src = make_lod(src, arm, decimate, coll)
     for c in src.users_collection:
         c.hide_viewport = False
     tracks = arm.animation_data.nla_tracks

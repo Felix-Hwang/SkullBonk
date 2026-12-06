@@ -2,11 +2,10 @@ export default {
   ui: {
     play: 'Play', go: "Let's go!", altar: 'Soul Altar', codex: 'Codex', settings: 'Settings', close: 'Close',
     resume: 'Resume', retry: 'Play again', menu: 'Main menu', endless: 'Keep going (Endless)', toAltar: 'Go to Altar',
-    abandon: 'Give up', yes: 'Yes', no: 'No', howToPlay: 'How to play', credits: 'Credits',
+    yes: 'Yes', no: 'No', howToPlay: 'How to play', credits: 'Credits',
     resetData: 'Reset progress', pause: 'Pause', version: 'v1.0',
     tagline: 'Your skeleton fights on its own. Survive 10 minutes to win!',
-    best: 'Best {t} · {k} defeated', bestNone: 'Your first adventure awaits',
-    souls: 'Soul shards', codexCount: '{n} / {total}',
+    best: 'Best {t} · {k} defeated', bestNone: 'Your first adventure awaits', codexCount: '{n} / {total}',
   },
   boot: {
     loading: 'Loading… {p}%',
@@ -135,18 +134,5 @@ export default {
     vital: { name: 'Strong Pelvis', desc: 'Max HP +20 and full heal' },
     magnet: { name: 'Soul Magnet', desc: 'Gem pickup range +25%' },
     heal: { name: 'Bone Milk', desc: 'Restores 50% HP' },
-  },
-  site: {
-    title: 'SKULL BONK · Skeleton Survivor',
-    desc: 'A cute 3D survivor game: hold out against waves of monsters for 10 minutes. Play instantly in your PC or mobile browser.',
-    play: 'Play now', free: 'Free, no install · PC and mobile',
-    f1t: '10 monsters and bosses', f1d: 'From slimes to the Dullahan, roaming four regions, plus the Goblin King.',
-    f2t: '9 weapons · 6 evolutions', f2d: 'Pick a weapon on every level-up and collect partner items to evolve them.',
-    f3t: '20 items and the Altar', f3d: 'Sky-drop chests, shrines and permanent upgrades make every run different.',
-    controls: 'Controls', pc: 'PC', mobile: 'Mobile',
-    pcKeys: 'WASD move · mouse drag or Q/E camera · wheel zoom · SPACE jump · ESC pause',
-    mobileKeys: 'Drag left to move · drag right for camera · Jump button · ❚❚ pause',
-    devlog: 'Dev log', mapDemo: 'Map walk-through', viewer: 'Asset viewer', vatDemo: 'Goblin crowd test',
-    made: 'Made with three.js and Blender',
   },
 };

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Skull Bonk · Asset Viewer</title>
@@ -14,15 +14,14 @@ button.on{background:#f2b84b}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="ui"><a href="../" style="color:#f2b84b;font-size:12px;text-decoration:none">← Home</a>
-  <div class="row"><b>Skeleton</b><span id="skBtns" class="row"></span></div>
+<div id="ui"><div class="row"><b>Skeleton</b><span id="skBtns" class="row"></span></div>
   <div class="row"><b>Goblin</b><span id="gbBtns" class="row"></span></div>
   <div class="row"><b>King</b><span id="gkBtns" class="row"></span></div>
   <div class="row"><b>Res</b><button data-res="240">240</button><button data-res="480">480</button><button data-res="0">native</button></div>
 </div>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+{ "imports": { "three": "../vendor/three/three.module.min.js",
+               "three/addons/": "../vendor/three/addons/" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -88,17 +87,17 @@ function play(actor, name, host) {
   host.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === name));
 }
 
-await addActor('models/skeleton.glb', -2.2, 'skBtns', 'Run');
-await addActor('models/goblin.glb', 0, 'gbBtns', 'Run');
-await addActor('models/goblin_king.glb', 3.4, 'gkBtns', 'Walk');
+await addActor('../assets/models/skeleton.glb', -2.2, 'skBtns', 'Run');
+await addActor('../assets/models/goblin.glb', 0, 'gbBtns', 'Run');
+await addActor('../assets/models/goblin_king.glb', 3.4, 'gkBtns', 'Walk');
 
 async function addGallery(url, z, spacing) {
   const gltf = await loader.loadAsync(url);
   const items = [...gltf.scene.children];
   items.forEach((o, i) => { o.position.set((i - (items.length - 1) / 2) * spacing, o.position.y, z); scene.add(o); });
 }
-await addGallery('models/props.glb', -10, 3.4);
-await addGallery('models/pickups.glb', -3.5, 1.3);
+await addGallery('../assets/models/props.glb', -10, 3.4);
+await addGallery('../assets/models/pickups.glb', -3.5, 1.3);
 window.__actors = actors;
 
 document.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { resH = +b.dataset.res; resize(); });

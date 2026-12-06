@@ -5,7 +5,6 @@ import zh from './zh.js';
 
 const DICTS = { ko, en, zh, ms };
 const HTML_LANG = { ko: 'ko', en: 'en', zh: 'zh-Hans', ms: 'ms' };
-const SETTINGS_KEY = 'skullbonk.settings';
 
 export const LANGS = [
   { id: 'ko', label: '한국어' },
@@ -41,18 +40,6 @@ export function detectLang(saved) {
   if (nav.startsWith('zh')) return 'zh';
   if (nav.startsWith('ms') || nav.startsWith('id')) return 'ms';
   return 'en';
-}
-
-// Reads the language saved by either the game or the landing page.
-export function storedLang() {
-  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}').lang ?? null; } catch { return null; }
-}
-
-export function rememberLang(id) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...saved, lang: id }));
-  } catch { /* storage unavailable: the choice lasts for this visit only */ }
 }
 
 export function applyDom(root = document) {
