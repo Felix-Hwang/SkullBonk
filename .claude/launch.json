@@ -18,6 +18,13 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "--no-project", "python", "tools/dev_server.py", "8767"],
       "port": 8767
+    },
+    {
+      "name": "game-toon",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--no-project", "python", "tools/dev_server.py", "8779"],
+      "port": 8779,
+      "autoPort": false
     }
   ]
 }
