@@ -44,12 +44,15 @@ function renderAltar() {
 }
 
 function codexCell(seen, icon, name, color) {
-  return `<div class="cx${seen ? '' : ' unseen'}" style="--rc:${color || 'var(--line)'}"><span class="emoji">${icon}</span><b>${seen ? name : t('codex.unknown')}</b></div>`;
+  const art = icon.startsWith('<') ? icon : `<span class="emoji">${icon}</span>`;
+  return `<div class="cx${seen ? '' : ' unseen'}" style="--rc:${color || 'var(--line)'}">${art}<b>${seen ? name : t('codex.unknown')}</b></div>`;
 }
+
+const portrait = id => `<img src="img/monsters/${id}.png" alt="" loading="lazy" width="256" height="256">`;
 
 function renderCodex() {
   const { codex } = getMeta();
-  $('codexMonsters').innerHTML = TYPES.map(T => codexCell(codex.m.includes(T.id), T.icon, T.name)).join('');
+  $('codexMonsters').innerHTML = TYPES.map(T => codexCell(codex.m.includes(T.id), portrait(T.id), T.name)).join('');
   $('codexWeapons').innerHTML = WEAPONS.map(w => codexCell(codex.w.includes(w.id), w.icon, w.name)).join('')
     + WEAPONS.filter(w => w.evo).map(w => codexCell(codex.e.includes(w.id), '⭐', w.evo.name, EVO_COLOR)).join('');
   $('codexItems').innerHTML = ITEMS.map(it => codexCell(codex.i.includes(it.id), it.icon, it.name, RARITY[it.rarity].color)).join('');

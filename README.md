@@ -33,7 +33,7 @@
 
 ## 아이콘과 공유 이미지
 
-`game/icons/icon.svg`와 `game/img/og.svg`를 고친 뒤:
+`game/icons/icon.svg`를 고친 뒤(공유 이미지 `og.png`는 Blender 렌더라 아래 에셋 단계에서 만듭니다):
 
 ```powershell
 uv run tools/make_icons.py
