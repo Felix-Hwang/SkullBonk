@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createVatInstances, createVatMaterial } from '../../../assets/js/vat.js';
 import { writeTRS } from '../instancing.js';
+import { createShadows } from './shadows.js';
 import { ELITE, TYPES } from './types.js';
 
 const WHITE = [1, 1, 1], ICE = [0.55, 0.9, 1.7], DEATH = [4, 4, 4];
@@ -13,6 +14,7 @@ export function createEnemyRender(vats, scene, max) {
     if (!groups[key]) groups[key] = makeGroup(vats[key], scene, max);
     return { g: groups[key], placeholder: key !== T.id };
   });
+  const shadows = createShadows(scene, max);
   const attackTime = groupOf.map(({ g }) => g.ATTACK.frames / g.ATTACK.fps);
 
   function sync(E, time, S) {
@@ -44,13 +46,14 @@ export function createEnemyRender(vats, scene, max) {
       g.mesh.geometry.attributes.vatAnim.needsUpdate = true;
       g.material.userData.vat.vatTime.value = time;
     }
+    shadows.sync(E);
   }
 
   return { sync, attackTime };
 }
 
 function makeGroup(vat, scene, max) {
-  const material = createVatMaterial(vat.texture);
+  const material = createVatMaterial(vat.texture, 24, { rim: [0.75, 0.85, 1.0] });
   const mesh = createVatInstances(vat, material, max);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);

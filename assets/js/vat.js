@@ -20,12 +20,15 @@ export async function loadVat(loader, glbUrl, metaUrl) {
   return { geometry: source.geometry, texture, meta };
 }
 
-export function createVatMaterial(texture, fps = 24) {
+// rim: optional fresnel edge color, multiplied by the instance color so tinted instances glow in their tint.
+export function createVatMaterial(texture, fps = 24, { rim = null } = {}) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   const uniforms = { vatTex: { value: texture }, vatTime: { value: 0 }, vatFps: { value: fps } };
   material.userData.vat = uniforms;
+  material.customProgramCacheKey = () => `vat:${rim ?? ''}`;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
+    if (rim) addRim(shader, rim);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D vatTex;
@@ -45,6 +48,22 @@ vec3 vatPosition() {
       .replace('#include <begin_vertex>', 'vec3 transformed = vatPosition();');
   };
   return material;
+}
+
+function addRim(shader, [r, g, b]) {
+  const rgb = `vec3(${r.toFixed(3)}, ${g.toFixed(3)}, ${b.toFixed(3)})`;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vRimTint;')
+    .replace('#include <color_vertex>', `#include <color_vertex>
+vRimTint = vec3(1.0);
+#ifdef USE_INSTANCING_COLOR
+vRimTint = instanceColor;
+#endif`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vRimTint;')
+    .replace('#include <opaque_fragment>', `float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);
+outgoingLight += ${rgb} * vRimTint * rimF * 0.55;
+#include <opaque_fragment>`);
 }
 
 // Per-instance clip control: setClip(i, 'Run', timeOffset)

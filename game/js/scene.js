@@ -14,13 +14,14 @@ export function createView(canvas, resH, antialias) {
   scene.fog = new THREE.Fog(SKY, 36, 88);
   // fog hides everything past 88 m, so the far plane can cull map chunks
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 16 / 9, 0.1, 95);
-  scene.add(new THREE.HemisphereLight(0xdff3ff, 0x5a4a3a, 1.15));
+  const hemi = new THREE.HemisphereLight(0xdff3ff, 0x5a4a3a, 1.15);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
   sun.position.set(30, 50, 20);
   scene.add(sun);
 
   const view = {
-    renderer, scene, camera, resH, antialias, post: null, height: 1,
+    renderer, scene, camera, hemi, sun, resH, antialias, post: null, height: 1,
     resize() {
       const h = Math.min(view.resH, nativeHeight());
       const w = Math.max(1, Math.round(h * innerWidth / innerHeight));

@@ -9,6 +9,7 @@ import { createEnemies } from './enemies/index.js';
 import { createShots } from './enemies/shots.js';
 import { createEvents } from './events.js';
 import { createFlow } from './flow.js';
+import { createAmbient } from './fx/ambient.js';
 import { clearFx, fx, initFx, updateFx } from './fx/index.js';
 import { createPost } from './fx/post.js';
 import { initFireworkBurst, resetFrameBudgets } from './fx/presets.js';
@@ -71,6 +72,7 @@ w.events = createEvents(view.scene, map, w.enemies, {
 });
 input.onJump = () => w.player.jump(S, U);
 const minimap = createMinimap($('mm'), $('mmName'), map);
+const ambient = createAmbient(view, quality.ambient);
 initBench({ S, U, w, view, flow });
 initSettingsUi(view, isTouch);
 initMetaUi();
@@ -164,6 +166,7 @@ function frame(now) {
   updateCombo(S, S.paused ? 0 : realDt);
   tickBanner(realDt);
   sync(T.game, realDt, now);
+  ambient.update(realDt, S);
   updateFx(T.fx, view.camera, view.height);
   view.post.update(realDt, now * 0.001);
   view.post.render();
