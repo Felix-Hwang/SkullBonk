@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const FinalShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uVignette: { value: 0.35 },
+    uVignette: { value: 0.2 },
     uChroma: { value: 0 },
     uFlash: { value: new THREE.Vector4(1, 1, 1, 0) },
     uTint: { value: new THREE.Vector4(1, 0.1, 0.15, 0) },

@@ -5,6 +5,7 @@
 Steps can be run on their own: build_all.run(["props", "pickups"]).
 """
 import importlib
+import json
 import os
 import sys
 
@@ -20,7 +21,7 @@ import lib  # noqa: E402
 
 MODULES = ["lib", "props", "props_town", "props_wild", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
            "map_terrain", "map_mesh", "map_layout", "map_regions", "map_build", "bake_vat",
-           "enemy_rig", "enemy_small", "enemy_big"]
+           "enemy_rig", "enemy_small", "enemy_big", "characters", "renders"]
 
 
 def reload_all():
@@ -53,15 +54,31 @@ def step_pickups():
     lib.hide_coll("Pickups")
 
 
+def export_rig(arm, mesh, filename):
+    lib.export_glb([arm, mesh], os.path.join(MODELS, filename), export_animations=True,
+                   export_animation_mode='NLA_TRACKS', export_anim_slide_to_zero=True, export_force_sampling=True,
+                   export_skins=True, export_def_bones=True, export_materials='EXPORT')
+
+
+def step_characters():
+    """Rounded, big-eyed copies of the hand-made skeleton and goblin; the originals are left as they are."""
+    import characters
+    out = characters.build()
+    for name, filename in (("Skeleton", "skeleton.glb"), ("Goblin", "goblin.glb")):
+        arm, mesh = out[name]
+        arm.data.pose_position = 'POSE'
+        export_rig(arm, mesh, filename)
+        lib.hide_coll(name)
+    return {name: len(mesh.data.vertices) for name, (_, mesh) in out.items()}
+
+
 def step_boss():
     import goblin_king
     import goblin_king_anims
     arm, mesh = goblin_king.build()
     clips = goblin_king_anims.build(arm)
     lib.push_nla(arm, clips)
-    lib.export_glb([arm, mesh], os.path.join(MODELS, "goblin_king.glb"), export_animations=True,
-                   export_animation_mode='NLA_TRACKS', export_anim_slide_to_zero=True, export_force_sampling=True,
-                   export_skins=True, export_def_bones=True, export_materials='EXPORT')
+    export_rig(arm, mesh, "goblin_king.glb")
     lib.hide_coll("GoblinKing")
 
 
@@ -69,17 +86,19 @@ def step_map():
     import map_build
     props = {o.name: o for o in bpy.data.collections["Props"].objects}
     objs, meta = map_build.build(props, MODELS)
-    # No normals: the game renders it flat-shaded, so vertices can be shared and the file stays small.
-    lib.export_glb(objs, os.path.join(MODELS, "map.glb"), export_animations=False, export_normals=False,
+    lib.export_glb(objs, os.path.join(MODELS, "map.glb"), export_animations=False,
                    export_meshopt_compression_enable=True)
     return meta
 
 
 def step_vat():
     import bake_vat
+    import characters
+    src = characters.cute_copy("Goblin", characters.CHARACTERS["Goblin"], rounded=False).name
     clips = {"Run": ("GB_Run", 12, True), "Attack": ("GB_Attack", 20, False)}
-    full = bake_vat.bake("Goblin_Mesh", "Goblin", clips, MODELS, "goblin")
-    lod = bake_vat.bake("Goblin_Mesh", "Goblin", clips, MODELS, "goblin_lod", decimate=0.3)
+    full = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin")
+    lod = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin_lod", decimate=0.25)
+    lib.hide_coll("Goblin")
     return {"goblin": full, "goblin_lod": lod}
 
 
@@ -96,11 +115,13 @@ def step_enemies(ids=None):
         counts[uid] = enemy_rig.bake_monster(uid, arm, mesh, run_act.name, attack_act.name, MODELS)
         lib.hide_coll(f"Enemy_{uid}")
         lib.hide_coll(f"enemy_{uid}_vat")
+    with open(os.path.join(MODELS, "enemies.json"), "w") as f:
+        json.dump({"baked": list(monsters)}, f)
     return counts
 
 
-STEPS = {"props": step_props, "pickups": step_pickups, "boss": step_boss, "map": step_map, "vat": step_vat,
-         "enemies": step_enemies}
+STEPS = {"characters": step_characters, "props": step_props, "pickups": step_pickups, "boss": step_boss,
+         "map": step_map, "vat": step_vat, "enemies": step_enemies}
 
 
 def run(steps=tuple(STEPS)):

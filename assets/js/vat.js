@@ -3,67 +3,96 @@ import * as THREE from 'three';
 // Vertex animation texture (VAT) playback for InstancedMesh.
 // Texture layout: one row per baked frame, one texel per source vertex (looked up by the
 // `_vatindex` attribute baked into the GLB), RGBA float32 = glTF-space position.
+// Optional normal texture (meta.normals): same layout, RGBA uint8, xyz = normal * 0.5 + 0.5.
+
+function dataTexture(data, meta, type) {
+  const t = new THREE.DataTexture(data, meta.vertexCount, meta.frameCount, THREE.RGBAFormat, type);
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 export async function loadVat(loader, glbUrl, metaUrl) {
   const [gltf, meta] = await Promise.all([
     loader.loadAsync(glbUrl),
     fetch(metaUrl).then(r => r.json()),
   ]);
-  const texUrl = new URL(meta.texture, new URL(metaUrl, location.href));
-  const buf = await fetch(texUrl).then(r => r.arrayBuffer());
-  const texture = new THREE.DataTexture(new Float32Array(buf), meta.vertexCount, meta.frameCount, THREE.RGBAFormat, THREE.FloatType);
-  texture.minFilter = texture.magFilter = THREE.NearestFilter;
-  texture.needsUpdate = true;
+  const base = new URL(metaUrl, location.href);
+  const bytes = name => fetch(new URL(name, base)).then(r => r.arrayBuffer());
+  const [pos, nrm] = await Promise.all([bytes(meta.texture), meta.normals ? bytes(meta.normals) : null]);
+  const texture = dataTexture(new Float32Array(pos), meta, THREE.FloatType);
+  const normals = nrm ? dataTexture(new Uint8Array(nrm), meta, THREE.UnsignedByteType) : null;
 
   let source = null;
   gltf.scene.traverse(o => { if (o.isMesh && !source) source = o; });
-  return { geometry: source.geometry, texture, meta };
+  return { geometry: source.geometry, texture, normals, meta };
 }
 
-// rim: optional fresnel edge color, multiplied by the instance color so tinted instances glow in their tint.
-export function createVatMaterial(texture, fps = 24, { rim = null } = {}) {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const uniforms = { vatTex: { value: texture }, vatTime: { value: 0 }, vatFps: { value: fps } };
-  material.userData.vat = uniforms;
-  material.customProgramCacheKey = () => `vat:${rim ?? ''}`;
-  material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, uniforms);
-    if (rim) addRim(shader, rim);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
+const VAT_HEAD = `
 uniform sampler2D vatTex;
 uniform float vatTime;
 uniform float vatFps;
 attribute float _vatindex;
 attribute vec3 vatAnim; // x: first frame row, y: frame count, z: time offset (s)
+float vatF() { return mod((vatTime + vatAnim.z) * vatFps, vatAnim.y); }
+ivec2 vatRow(float f) { return ivec2(int(_vatindex + 0.5), int(vatAnim.x + f)); }
 vec3 vatPosition() {
-  float f = mod((vatTime + vatAnim.z) * vatFps, vatAnim.y);
-  float f0 = floor(f);
-  float f1 = mod(f0 + 1.0, vatAnim.y);
-  int col = int(_vatindex + 0.5);
-  vec3 a = texelFetch(vatTex, ivec2(col, int(vatAnim.x + f0)), 0).xyz;
-  vec3 b = texelFetch(vatTex, ivec2(col, int(vatAnim.x + f1)), 0).xyz;
+  float f = vatF(), f0 = floor(f);
+  vec3 a = texelFetch(vatTex, vatRow(f0), 0).xyz;
+  vec3 b = texelFetch(vatTex, vatRow(mod(f0 + 1.0, vatAnim.y)), 0).xyz;
   return mix(a, b, f - f0);
-}`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = vatPosition();');
-  };
-  return material;
+}`;
+
+const VAT_NORMAL = `
+uniform sampler2D vatNrm;
+vec3 vatNormal() {
+  float f = vatF(), f0 = floor(f);
+  vec3 a = texelFetch(vatNrm, vatRow(f0), 0).xyz;
+  vec3 b = texelFetch(vatNrm, vatRow(mod(f0 + 1.0, vatAnim.y)), 0).xyz;
+  return normalize(mix(a, b, f - f0) * 2.0 - 1.0);
+}`;
+
+// Injects VAT playback into any built-in material's vertex shader. With normals, `vatNormal()` exists too.
+export function patchVat(shader, uniforms, normals) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>${VAT_HEAD}${normals ? VAT_NORMAL : ''}`)
+    .replace('#include <begin_vertex>', 'vec3 transformed = vatPosition();');
+  if (normals) {
+    shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vatNormal();');
+  }
 }
 
-function addRim(shader, [r, g, b]) {
-  const rgb = `vec3(${r.toFixed(3)}, ${g.toFixed(3)}, ${b.toFixed(3)})`;
+// Glow mask baked per vertex (`_EMIT`): those vertices emit their own vertex color.
+function patchEmit(shader) {
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vRimTint;')
-    .replace('#include <color_vertex>', `#include <color_vertex>
-vRimTint = vec3(1.0);
-#ifdef USE_INSTANCING_COLOR
-vRimTint = instanceColor;
-#endif`);
+    .replace('#include <common>', '#include <common>\nattribute float _emit;\nvarying float vEmit;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\nvEmit = _emit;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vRimTint;')
-    .replace('#include <opaque_fragment>', `float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);
-outgoingLight += ${rgb} * vRimTint * rimF * 0.55;
-#include <opaque_fragment>`);
+    .replace('#include <common>', '#include <common>\nvarying float vEmit;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vEmit;');
+}
+
+export function vatUniforms(texture, normals, fps = 24) {
+  const u = { vatTex: { value: texture }, vatTime: { value: 0 }, vatFps: { value: fps } };
+  if (normals) u.vatNrm = { value: normals };
+  return u;
+}
+
+// material: the base material to animate (default toon). emit: the geometry has a `_emit` glow mask.
+// extend(shader): extra shader patches, e.g. a rim light.
+export function createVatMaterial(texture, fps = 24, { normals = null, emit = false, material = null, extend = null, key = '' } = {}) {
+  const m = material ?? new THREE.MeshToonMaterial({ vertexColors: true });
+  if (!normals) m.flatShading = true;
+  const uniforms = vatUniforms(texture, normals, fps);
+  m.userData.vat = uniforms;
+  m.customProgramCacheKey = () => `vat:${!!normals}:${emit}:${key}`;
+  m.onBeforeCompile = shader => {
+    patchVat(shader, uniforms, !!normals);
+    if (emit) patchEmit(shader);
+    extend?.(shader);
+  };
+  return m;
 }
 
 // Per-instance clip control: setClip(i, 'Run', timeOffset)

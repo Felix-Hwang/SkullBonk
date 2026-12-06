@@ -1,4 +1,4 @@
-"""Turns the heightfield into colored terrain chunks and flat water sheets."""
+"""Turns the heightfield into smooth terrain chunks with soft, noise-blended vertex colors, and flat water sheets."""
 import bpy
 import numpy as np
 
@@ -20,8 +20,9 @@ def quad_grid(h):
 
 
 def quad_colors(h, pathmask):
-    avg, slope, cx, cz, chk = quad_grid(h)
-    pick = lambda a, b: np.where(chk, C(a), C(b))
+    avg, slope, cx, cz, _ = quad_grid(h)
+    blend = vnoise(cx / 2.5, cz / 2.5, 55)[..., None]
+    pick = lambda a, b: C(a) * (1 - blend) + C(b) * blend
     put = lambda col, mask, value: np.where(mask[..., None], value, col)
     jitter = (vnoise(cx / 6, cz / 6, 91) - 0.5) * 14 + (vnoise(cx / 2, cz / 2, 92) - 0.5) * 4
     west, north = cx + jitter < 0, cz - jitter < 0
@@ -56,10 +57,18 @@ def quad_colors(h, pathmask):
     col = put(col, d <= 3, C(0x7d7990))
     col = put(col, (avg < WATER["swamp"] + 0.3) & west & ~north, pick(0x3a4a2e, 0x34442a))
     col = put(col, (avg < WATER["stream"] + 0.3) & ~west & north, pick(0xb8a678, 0xac9a6e))
-    return col
+    shade = 0.88 + 0.16 * vnoise(cx / 8, cz / 8, 93)[..., None] + 0.07 * vnoise(cx / 1.7, cz / 1.7, 94)[..., None]
+    return (col * shade).astype(np.float32)
 
 
-def mesh_from_quads(name, verts, faces, rgba, mat):
+def vertex_colors(col):
+    """Averages the four cells around each grid vertex so color borders fade over a metre."""
+    pad = np.pad(col, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    return (pad[:-1, :-1] + pad[1:, :-1] + pad[:-1, 1:] + pad[1:, 1:]) / 4
+
+
+def mesh_from_quads(name, verts, faces, rgba, mat, smooth=False):
+    """rgba: one color per face, or one per vertex when it has as many rows as verts."""
     me = bpy.data.meshes.new(name)
     me.vertices.add(len(verts))
     me.vertices.foreach_set("co", verts.ravel())
@@ -70,13 +79,14 @@ def mesh_from_quads(name, verts, faces, rgba, mat):
     me.polygons.foreach_set("loop_total", np.full(len(faces), 4, np.int32))
     me.update(calc_edges=True)
     ca = me.color_attributes.new("Color", 'FLOAT_COLOR', 'CORNER')
-    ca.data.foreach_set("color", np.repeat(rgba, 4, axis=0).ravel())
-    me.polygons.foreach_set("use_smooth", np.zeros(len(faces), bool))
+    corner = rgba[faces.ravel()] if len(rgba) == len(verts) else np.repeat(rgba, 4, axis=0)
+    ca.data.foreach_set("color", corner.ravel())
+    me.polygons.foreach_set("use_smooth", np.full(len(faces), smooth, bool))
     me.materials.append(mat)
     return me
 
 
-def chunk_mesh(name, h, col, ci, cj):
+def chunk_mesh(name, h, vcol, ci, cj):
     i0, j0 = ci * CHUNK, cj * CHUNK
     n = CHUNK + 1
     ii, jj = np.meshgrid(np.arange(i0, i0 + n), np.arange(j0, j0 + n))
@@ -84,9 +94,9 @@ def chunk_mesh(name, h, col, ci, cj):
     I, J = np.meshgrid(np.arange(CHUNK), np.arange(CHUNK))
     v00 = (J * n + I).ravel()
     faces = np.stack([v00, v00 + n, v00 + n + 1, v00 + 1], 1)
-    c = col[j0:j0 + CHUNK, i0:i0 + CHUNK].reshape(-1, 3)
+    c = vcol[j0:j0 + n, i0:i0 + n].reshape(-1, 3)
     rgba = np.concatenate([c, np.ones((len(c), 1), np.float32)], 1)
-    return mesh_from_quads(name, verts, faces, rgba, lib.palette_mat("Palette"))
+    return mesh_from_quads(name, verts, faces, rgba, lib.palette_mat("Palette"), smooth=True)
 
 
 def water_mesh(name, h, level, mask, color):
@@ -106,12 +116,12 @@ def water_mesh(name, h, level, mask, color):
 
 def build(coll):
     h, pathmask = heights()
-    col = quad_colors(h, pathmask)
+    vcol = vertex_colors(quad_colors(h, pathmask))
     objs = []
     for ci in range(SIZE // CHUNK):
         for cj in range(SIZE // CHUNK):
             name = f"Terrain_{ci}_{cj}"
-            ob = bpy.data.objects.new(name, chunk_mesh(name, h, col, ci, cj))
+            ob = bpy.data.objects.new(name, chunk_mesh(name, h, vcol, ci, cj))
             coll.objects.link(ob)
             objs.append(ob)
     sheets = (("Water_Swamp", WATER["swamp"], lambda x, z: (x < 0) & (z > 0), 0x3f6a5a),

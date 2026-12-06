@@ -1,8 +1,11 @@
 {
   "texture": "goblin_lod_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 358,
+  "normals": "goblin_lod_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 710,
   "frameCount": 32,
+  "triangles": 423,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,13 +22,13 @@
   },
   "bounds": {
     "min": [
-      -0.6996856927871704,
-      -0.19224433600902557,
-      -0.3983316421508789
+      -0.7006311416625977,
+      -0.18563209474086761,
+      -0.3551408648490906
     ],
     "max": [
-      0.7020500302314758,
-      1.4558820724487305,
+      1.9024767875671387,
+      1.4560500383377075,
       0.9405877590179443
     ]
   }

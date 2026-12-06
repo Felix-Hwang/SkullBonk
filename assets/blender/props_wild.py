@@ -54,9 +54,9 @@ def reeds(b):
     for i, (x, y) in enumerate(spots):
         h = 1.0 + (i * 37 % 5) * 0.12
         col = REED if i % 2 else REED_DARK
-        b.box((0.06, 0.06, h), (x, y, h / 2), col, None, rot=(x * 0.3, y * 0.3, 0))
+        b.cyl(0.04, 0.02, h, (x, y, h / 2), col, None, rot=(x * 0.3, y * 0.3, 0), segs=4, soft=True)
         if i % 2 == 0:
-            b.box((0.1, 0.1, 0.25), (x + x * 0.15, y + y * 0.15, h + 0.05), CATTAIL, None)
+            b.ball(0.06, (x + x * 0.15, y + y * 0.15, h + 0.05), CATTAIL, None, scale=(1, 1, 2.2), segs=5, rings=3)
 
 
 @prop
