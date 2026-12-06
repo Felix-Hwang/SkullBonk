@@ -1,8 +1,11 @@
 {
   "texture": "enemy_golem_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 200,
+  "normals": "enemy_golem_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 162,
   "frameCount": 32,
+  "triangles": 230,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.9249320030212402,
-      -0.13734930753707886,
-      -0.4264976680278778
+      -1.0116443634033203,
+      -0.14282119274139404,
+      -0.47028258442878723
     ],
     "max": [
-      0.8234447240829468,
-      1.794122338294983,
-      0.9445099830627441
+      0.8971319198608398,
+      1.6184208393096924,
+      0.8980589509010315
     ]
   }
 }

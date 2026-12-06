@@ -1,8 +1,11 @@
 {
   "texture": "enemy_troll_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 204,
+  "normals": "enemy_troll_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 308,
   "frameCount": 32,
+  "triangles": 391,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.6987684965133667,
-      -0.17539125680923462,
-      -0.4565110504627228
+      -0.7684836387634277,
+      -0.126294806599617,
+      -0.4031331241130829
     ],
     "max": [
-      0.7993779182434082,
-      1.7784581184387207,
-      1.0675065517425537
+      0.8218990564346313,
+      1.5181808471679688,
+      0.9264343976974487
     ]
   }
 }

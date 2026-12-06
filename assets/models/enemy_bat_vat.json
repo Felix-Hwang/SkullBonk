@@ -1,8 +1,11 @@
 {
   "texture": "enemy_bat_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 130,
+  "normals": "enemy_bat_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 242,
   "frameCount": 32,
+  "triangles": 224,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.9502313733100891,
-      0.09091222286224365,
-      -0.7155154943466187
+      -0.9996241331100464,
+      0.10631537437438965,
+      -0.6998035907745361
     ],
     "max": [
-      0.9502313733100891,
-      1.7297179698944092,
-      0.9401094913482666
+      0.9996241331100464,
+      1.6678683757781982,
+      0.9935270547866821
     ]
   }
 }

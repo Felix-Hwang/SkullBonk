@@ -1,8 +1,11 @@
 {
   "texture": "enemy_zombie_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 176,
+  "normals": "enemy_zombie_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 240,
   "frameCount": 32,
+  "triangles": 371,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.41193413734436035,
-      -0.11308901757001877,
-      -0.41713979840278625
+      -0.4157842695713043,
+      -0.05189702659845352,
+      -0.4307458698749542
     ],
     "max": [
-      0.48027855157852173,
-      1.4630513191223145,
-      0.7030887007713318
+      0.4831211268901825,
+      1.4344494342803955,
+      0.6112486124038696
     ]
   }
 }

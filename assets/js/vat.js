@@ -63,21 +63,33 @@ export function patchVat(shader, uniforms, normals) {
   }
 }
 
+// Glow mask baked per vertex (`_EMIT`): those vertices emit their own vertex color.
+function patchEmit(shader) {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float _emit;\nvarying float vEmit;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\nvEmit = _emit;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vEmit;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vEmit;');
+}
+
 export function vatUniforms(texture, normals, fps = 24) {
   const u = { vatTex: { value: texture }, vatTime: { value: 0 }, vatFps: { value: fps } };
   if (normals) u.vatNrm = { value: normals };
   return u;
 }
 
-// material: the base material to animate (default toon). extend(shader): extra shader patches, e.g. a rim light.
-export function createVatMaterial(texture, fps = 24, { normals = null, material = null, extend = null, key = '' } = {}) {
+// material: the base material to animate (default toon). emit: the geometry has a `_emit` glow mask.
+// extend(shader): extra shader patches, e.g. a rim light.
+export function createVatMaterial(texture, fps = 24, { normals = null, emit = false, material = null, extend = null, key = '' } = {}) {
   const m = material ?? new THREE.MeshToonMaterial({ vertexColors: true });
   if (!normals) m.flatShading = true;
   const uniforms = vatUniforms(texture, normals, fps);
   m.userData.vat = uniforms;
-  m.customProgramCacheKey = () => `vat:${!!normals}:${key}`;
+  m.customProgramCacheKey = () => `vat:${!!normals}:${emit}:${key}`;
   m.onBeforeCompile = shader => {
     patchVat(shader, uniforms, !!normals);
+    if (emit) patchEmit(shader);
     extend?.(shader);
   };
   return m;

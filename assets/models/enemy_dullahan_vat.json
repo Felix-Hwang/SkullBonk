@@ -1,8 +1,11 @@
 {
   "texture": "enemy_dullahan_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 215,
+  "normals": "enemy_dullahan_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 313,
   "frameCount": 32,
+  "triangles": 366,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.605975329875946,
-      -0.1166401132941246,
-      -0.5860560536384583
+      -0.6991188526153564,
+      -0.05280198156833649,
+      -0.7449036836624146
     ],
     "max": [
-      0.6236274242401123,
-      1.6641125679016113,
-      0.7350279092788696
+      0.6258366107940674,
+      1.5305973291397095,
+      0.6601574420928955
     ]
   }
 }

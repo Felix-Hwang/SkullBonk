@@ -59,7 +59,7 @@ export function createEnemyRender(vats, scene, max) {
 
 function makeGroup(vat, scene, max, outlined) {
   const material = createVatMaterial(vat.texture, 24, {
-    normals: vat.normals, material: toonMaterial({ vertexColors: true }), extend: s => addRim(s, RIM), key: 'enemy',
+    normals: vat.normals, emit: !!vat.geometry.attributes._emit, material: toonMaterial({ vertexColors: true }), extend: s => addRim(s, RIM), key: 'enemy',
   });
   const mesh = createVatInstances(vat, material, max);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3);

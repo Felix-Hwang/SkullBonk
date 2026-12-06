@@ -1,8 +1,11 @@
 {
   "texture": "enemy_ghost_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "vertexCount": 192,
+  "normals": "enemy_ghost_vat_nrm.bin",
+  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
+  "vertexCount": 176,
   "frameCount": 32,
+  "triangles": 260,
   "clips": {
     "Run": {
       "start": 0,
@@ -19,14 +22,14 @@
   },
   "bounds": {
     "min": [
-      -0.580764651298523,
-      0.03869544714689255,
-      -0.7202178239822388
+      -0.5961470603942871,
+      0.17787757515907288,
+      -0.7380788326263428
     ],
     "max": [
-      0.580764651298523,
-      1.6559512615203857,
-      1.227658748626709
+      0.5961470603942871,
+      1.681981086730957,
+      1.230050802230835
     ]
   }
 }

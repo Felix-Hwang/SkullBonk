@@ -4,12 +4,15 @@ Every monster ends up as enemy_<id>_vat.{glb,bin,json} with a looping 'Run' (12 
 and a one-shot 'Attack' (20 frames), the clips the game's VAT crowd expects.
 Front is Blender -Y. Leg and arm bones point down: negative X rotation swings them forward.
 """
+import math
 import os
 
 import lib
 from lib import animate, mirror
 
 RUN_FRAMES, ATTACK_FRAMES = 12, 20
+FACE = {"eye": 0xffffff, "pupil": 0x2a1a33, "shine": 0xffffff, "blush": 0xff8aa6}
+SQUASH, STRETCH = {'s': (1.08, 0.9, 1.08)}, {'s': (0.95, 1.07, 0.95)}
 
 
 def r(x, y=0.0, z=0.0):
@@ -38,11 +41,11 @@ def biped_spec(leg=0.45, torso=0.45, shoulder=0.3, arm=0.5, hip=0.14, head=0.3, 
 
 def run_cycle(arm, name, stride=0.7, bounce=0.04, lean=0.15, swing=0.5, arms=None, head=0.0):
     """Four-pose run. 'arms' overrides both arm poses (e.g. a zombie's outstretched arms)."""
-    contact = {"hips": {'l': (0, -bounce, 0)}, "spine": r(lean, 0.08), "head": r(head - lean * 0.5),
+    contact = {"hips": {'l': (0, -bounce, 0)}, "spine": dict(r(lean, 0.08), **SQUASH), "head": r(head - lean * 0.5),
                "thigh.L": r(-stride), "shin.L": r(0.25), "thigh.R": r(stride * 0.7), "shin.R": r(0.6),
                "upperarm.L": r(swing * 0.8, 0, -0.1), "forearm.L": r(-0.4),
                "upperarm.R": r(-swing, 0, 0.1), "forearm.R": r(-0.6)}
-    passing = {"hips": {'l': (0, bounce, 0)}, "spine": r(lean, -0.02), "head": r(head - lean * 0.5),
+    passing = {"hips": {'l': (0, bounce, 0)}, "spine": dict(r(lean, -0.02), **STRETCH), "head": r(head - lean * 0.5),
                "thigh.L": r(0.1), "shin.L": r(0.3), "thigh.R": r(-0.4), "shin.R": r(1.1),
                "upperarm.L": r(0.1, 0, -0.1), "forearm.L": r(-0.5),
                "upperarm.R": r(-0.1, 0, 0.1), "forearm.R": r(-0.5)}
@@ -69,6 +72,37 @@ def swing_attack(arm, name, both=False, lean=0.15):
     return animate(arm, name, {0: rest, 8: wind, 12: hit, 15: hit, ATTACK_FRAMES: rest}, loop=False)
 
 
+def on_ball(center, radius, x, dz, lift=0.03):
+    """Point on the front (-Y) of a ball at sideways offset x and height dz from its centre."""
+    cx, cy, cz = center
+    depth = math.sqrt(max(radius ** 2 - x ** 2 - dz ** 2, 0.0))
+    return (x, cy - depth - radius * lift, cz + dz)
+
+
+def face(B, M, center, radius, bone, eye=0.3, gap=0.42, height=0.05, blush=True, look=(0.0, -0.12)):
+    """Big eyes (and blush) on the front of a round head. Sizes are fractions of the head radius."""
+    size, x = eye * radius, gap * radius
+    lib.eyes(B, on_ball(center, radius, x, height * radius), x, size, (M['eye'], M['pupil'], M['shine']), bone,
+             center=center, look=look, segs=8)
+    if blush:
+        bx = (gap + eye * 0.9) * radius
+        lib.blush(B, on_ball(center, radius, bx, (height - eye * 1.3) * radius), bx, radius * 0.12, M['blush'], bone,
+                  center=center)
+
+
+def limbs(B, M, d, thick, skin, boots=None, gloves=None):
+    """Chibi limbs: two soft tapered segments per arm and leg, ending in a rounded foot or mitten."""
+    leg, top, lean = d['leg'], d['leg'] + d['torso'], d.get('lean', 0.0)
+    for s, n in ((1, "L"), (-1, "R")):
+        hip, sh = s * d['hip'], s * d['shoulder']
+        B.seg((hip, 0, leg), (hip, 0, leg / 2), thick * 0.5, thick * 0.45, M[skin], f"thigh.{n}", segs=5, soft=True)
+        B.seg((hip, 0, leg / 2), (hip, -0.04, 0.05), thick * 0.45, thick * 0.6, M[boots or skin], f"shin.{n}", segs=5, soft=True)
+        elbow = (sh + s * 0.05, -lean, top - 0.06 - d['arm'] / 2)
+        B.seg((sh, -lean, top - 0.06), elbow, thick * 0.45, thick * 0.4, M[skin], f"upperarm.{n}", segs=5, soft=True)
+        B.seg(elbow, (sh + s * 0.07, -lean - 0.03, top - 0.06 - d['arm']), thick * 0.4, thick * 0.62, M[gloves or skin],
+              f"forearm.{n}", segs=5, soft=True)
+
+
 def materials(uid, colors):
     """colors: {key: hex or (hex, emit)} -> {key: material}"""
     out = {}
@@ -82,7 +116,7 @@ def make_rig(uid, spec, parts, colors):
     """parts(builder, materials) adds geometry; returns (armature, mesh)."""
     coll = lib.get_coll(f"Enemy_{uid}", clear=True)
     arm = lib.make_armature(f"EN_{uid}", spec, coll)
-    M = materials(uid, colors)
+    M = materials(uid, {**FACE, **colors})
     B = lib.Builder([b[0] for b in spec], list(M.values()))
     parts(B, M)
     mesh = B.to_object(f"EN_{uid}_Mesh", coll)
