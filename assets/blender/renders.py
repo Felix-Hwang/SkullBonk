@@ -162,7 +162,7 @@ def key_art(coll, out_dir):
         coll.objects.link(p)
         props.append(p)
     lights = light_rig(coll)
-    cam = aim_camera(coll, actors, (0.1, -1, 0.42), fill=0.95, lens=40)
+    cam = aim_camera(coll, actors, (0.1, -1, 0.42), fill=1.15, lens=40)
     restore = isolate([*actors, ground, *props, cam, *lights])
     render_to(os.path.join(out_dir, "og.png"))
     restore()
