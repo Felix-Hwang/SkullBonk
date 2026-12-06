@@ -9,6 +9,7 @@ const DMG = [10, 12, 14, 17, 20], COUNT = [1, 1, 2, 2, 3], PIERCE = [0, 1, 1, 2,
 
 export const bone = {
   id: 'bone', icon: 'bone',
+  levels: { dmg: DMG, count: COUNT, pierce: PIERCE },
   evo: { item: 'twin' },
   create({ scene, model, enemies, boss, S, U }) {
     const f = () => new Float32Array(PMAX);

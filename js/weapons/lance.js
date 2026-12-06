@@ -8,6 +8,7 @@ const SPIRIT = [0.8, 1.6, 2.4], CORE = [2, 2.3, 2.6];
 
 export const lance = {
   id: 'lance', icon: 'lance',
+  levels: { dmg: DMG, count: COUNT },
   create({ enemies, boss, S, U }) {
     const list = [];
     let timer = 1;

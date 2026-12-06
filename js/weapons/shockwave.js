@@ -7,6 +7,7 @@ const RADIUS = [4, 5, 6, 7, 8], DMG = [14, 20, 26, 32, 40], COOLDOWN = [3, 2.8, 
 
 export const shockwave = {
   id: 'shockwave', icon: 'shockwave',
+  levels: { dmg: DMG, radius: RADIUS, cooldown: COOLDOWN },
   evo: { item: 'hammer' },
   create({ enemies, boss, S, U, map }) {
     let timer = 1;

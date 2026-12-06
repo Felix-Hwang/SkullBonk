@@ -32,8 +32,8 @@
 .cxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 14px; }
 .cx { --cut: 10px; --lift: 5px; --back: var(--rc, var(--indigo)); --c: var(--ink-dk); --hi: var(--ink-lt); --lo: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; margin: var(--edge) var(--edge) calc(var(--edge) + var(--lift)); font: 14px/18px var(--ff-sm); text-align: center; min-width: 0; }
 .cx > b { font: 15px/20px var(--ff); font-weight: 400; overflow-wrap: anywhere; }
-.cx .art { display: grid; place-items: center; width: 68px; height: 68px; }
-.cx img { width: 68px; height: 68px; object-fit: contain; }
+.cx .art { display: grid; place-items: center; width: 76px; height: 76px; }
+.cx img { width: 76px; height: 76px; object-fit: contain; }
 .cx.unseen { --back: var(--indigo-dk); color: var(--text-3); }
 .cx.unseen .art { font: 24px/24px var(--ff-num); color: var(--indigo); }
 

@@ -10,9 +10,20 @@ import { shockwave } from './shockwave.js';
 import { spikes } from './spikes.js';
 
 export const WEAPONS = [bone, shockwave, orbs, boomerang, lightning, bomb, aura, spikes, lance];
+const fmt = n => String(+n.toFixed(1));
+
+// Level 1 shows the weapon's description; later levels list every stat that changes.
+function levelDesc(w, l) {
+  if (l === 1) return t(`weapon.${w.id}.desc`);
+  return Object.entries(w.levels)
+    .filter(([, values]) => values[l - 1] !== values[l - 2])
+    .map(([stat, values]) => `${t(`weaponStat.${stat}`)} ${fmt(values[l - 2])} → ${fmt(values[l - 1])}`)
+    .join(' · ');
+}
+
 for (const w of WEAPONS) {
   localize(w, 'weapon', ['name']);
-  w.desc = l => t(`weapon.${w.id}.desc`)[l - 1];
+  w.desc = l => levelDesc(w, l);
   if (w.evo) Object.defineProperties(w.evo, {
     name: { get: () => t(`weapon.${w.id}.evo.name`) },
     desc: { get: () => t(`weapon.${w.id}.evo.desc`) },

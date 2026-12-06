@@ -9,6 +9,7 @@ const GREEN = [0.5, 2.2, 1.2];
 
 export const orbs = {
   id: 'orbs', icon: 'skull',
+  levels: { dmg: DMG, count: COUNT },
   evo: { item: 'shield' },
   create({ scene, model, enemies, boss, S, U }) {
     const mesh = new InstancedModel(model('guard_skull'), MAX, scene);

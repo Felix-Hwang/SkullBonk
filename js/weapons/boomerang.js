@@ -9,6 +9,7 @@ const WIND = [0.9, 1.6, 2.2];
 
 export const boomerang = {
   id: 'boomerang', icon: 'boomerang',
+  levels: { dmg: DMG, size: SIZE, count: COUNT },
   evo: { item: 'boots' },
   create({ scene, model, enemies, boss, S, U, map }) {
     const mesh = new InstancedModel(model('boomerang', 'bone'), MAX, scene);

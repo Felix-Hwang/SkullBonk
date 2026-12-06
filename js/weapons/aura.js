@@ -9,6 +9,7 @@ const PURPLE = [1.3, 0.5, 2.2];
 
 export const aura = {
   id: 'aura', icon: 'aura',
+  levels: { dmg: DMG, radius: RADIUS },
   create({ scene, enemies, boss, S, U, map }) {
     const rune = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
       map: fxTexture('rune'), color: new THREE.Color(0.8, 0.35, 1.3), transparent: true, opacity: 0.8,
