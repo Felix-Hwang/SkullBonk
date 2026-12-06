@@ -141,6 +141,14 @@ export function landing(x, y, z, impact) {
   dust(x, y, z, Math.round(4 + impact * 6), 0.6 + impact * 0.5);
 }
 
+export function splash(x, y, z) {
+  for (let i = 0; i < n(4); i++) {
+    fx.glow.emit(x + rnd(0.4), y + 0.05, z + rnd(0.4), rnd(1.5), 2.5 + Math.random() * 2, rnd(1.5), 0.45, 0.25, 0.1,
+      [0.6, 0.9, 1.2], { grav: 12, alpha: 0.8 });
+  }
+  if (Math.random() < 0.5) fx.rings.ring(x, y - 0.1, z, 1.2, [0.35, 0.55, 0.7], 0.5, 0.2);
+}
+
 export function spawnPuff(x, y, z, flying) {
   if (flying) { fx.glow.emit(x, y + 1.5, z, 0, 0, 0, 0.4, 1.6, 0, [0.4, 0.3, 0.6]); return; }
   dust(x, y, z, 3, 0.9);

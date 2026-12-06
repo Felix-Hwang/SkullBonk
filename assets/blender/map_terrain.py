@@ -1,48 +1,51 @@
-"""Heightfield for the 160 x 160 arena.
+"""Heightfield for the 320 x 320 medieval arena: four regions around a central plaza.
 
-Game coordinates: x right, z toward the camera, y up. Blender vertex = (x, -z, height).
-Heights are sampled every 1 m: heights[j, i] is at x = i - 80, z = j - 80.
+Game coordinates: x right, z toward the camera (south), y up. Blender vertex = (x, -z, height).
+Heights are sampled every 1 m: heights[j, i] is at x = i - HALF, z = j - HALF.
+
+Quadrants: NW castle town, NE enchanted forest, SW cursed swamp, SE rocky highlands.
 """
-import bpy
 import numpy as np
 
-import lib
+import map_shapes as shapes
+from map_shapes import smooth, vnoise
 
-SIZE, HALF, N = 160, 80, 161
+SIZE, HALF = 320, 160
+N = SIZE + 1
 CHUNK = 40
 SEED = 1337
+PLAZA_R = 15
 
-AREAS = {"plaza": (0, 0, 15), "camp": (-44, 40, 15), "graveyard": (44, 42, 13)}
-PATHS = [((0, 0), (-22, 24)), ((-22, 24), (-44, 40)), ((0, 0), (24, 26)), ((24, 26), (44, 42)),
-         ((0, 0), (4, -30)), ((4, -30), (-6, -52))]
+CASTLE = (-100, -100, 26, 10)
+TOWN = (-48, -48, 30)
+STREAM = [(25, -158), (45, -125), (62, -108), (95, -92), (128, -62), (158, -48)]
+GRAVE_HILL = (-95, 95, 24, 3.2)
+TIERS = [(92, 92, 52, 6), (104, 104, 30, 12), (112, 110, 17, 16)]
+WATER = {"swamp": -4.9, "stream": -1.6}
 
+# (start x, start z, dir x, dir z, length, width, top, bottom)
+RAMPS = [
+    (-75, -88, 1, 0, 24, 7, 10, 0),
+    (-112, -75, 0, 1, 24, 7, 10, 0),
+    (92 - 0.707 * 49, 92 - 0.707 * 49, -0.707, -0.707, 15, 7, 6, 0),
+    (104, 77, 0, -1, 15, 7, 12, 6),
+    (98, 110, -1, 0, 11, 6, 16, 12),
+]
 
-def _hash(xi, yi, s):
-    h = (xi * 374761393 + yi * 668265263 + s * 2246822519) & 0xffffffff
-    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
-    return ((h ^ (h >> 16)) & 0xffffffff) / 4294967296.0
+ROADS = [
+    [(0, 0), (-28, -30), (-46, -62), (-50, -88)],
+    [(-46, -62), (-80, -54), (-112, -51)],
+    [(0, 0), (30, -30), (62, -72), (92, -104), (110, -118)],
+    [(0, 0), (-30, 30), (-62, 66), (-95, 95)],
+    [(0, 0), (28, 28), (47, 47), (58, 58)],
+]
 
-
-def vnoise(x, y, s):
-    xi, yi = np.floor(x), np.floor(y)
-    xf, yf = x - xi, y - yi
-    u, v = xf * xf * (3 - 2 * xf), yf * yf * (3 - 2 * yf)
-    xi, yi = xi.astype(np.int64), yi.astype(np.int64)
-    a, b = _hash(xi, yi, s), _hash(xi + 1, yi, s)
-    c, d = _hash(xi, yi + 1, s), _hash(xi + 1, yi + 1, s)
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
-
-
-def smooth(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def _seg_dist(px, pz, a, b):
-    (ax, az), (bx, bz) = a, b
-    vx, vz = bx - ax, bz - az
-    t = np.clip(((px - ax) * vx + (pz - az) * vz) / (vx * vx + vz * vz), 0, 1)
-    return np.hypot(px - (ax + t * vx), pz - (az + t * vz))
+REGIONS = [
+    {"id": "castle", "name": "왕국 성채 마을", "sx": -1, "sz": -1, "color": "#c9c5d4"},
+    {"id": "forest", "name": "마법의 숲", "sx": 1, "sz": -1, "color": "#4fbf6a", "water": WATER["stream"]},
+    {"id": "swamp", "name": "저주받은 늪", "sx": -1, "sz": 1, "color": "#7a6a9a", "water": WATER["swamp"]},
+    {"id": "highlands", "name": "바위 고원", "sx": 1, "sz": 1, "color": "#d08a4a"},
+]
 
 
 def grid():
@@ -50,28 +53,75 @@ def grid():
     return gx.astype(np.float64), gz.astype(np.float64)
 
 
-def path_distance(gx, gz):
-    wobble = (vnoise(gx / 6, gz / 6, SEED + 9) - 0.5) * 2
-    return np.min([_seg_dist(gx, gz, a, b) + wobble for a, b in PATHS], axis=0)
+def interior(gx, gz, sx, sz, e0=8, e1=30):
+    return smooth(e0, e1, np.minimum(sx * gx, sz * gz))
+
+
+def castle_height(gx, gz):
+    hills = (vnoise(gx / 30, gz / 30, SEED) * 0.7 + vnoise(gx / 12, gz / 12, SEED + 1) * 0.3) * 3
+    town_d = np.hypot(gx - TOWN[0], gz - TOWN[1])
+    hills *= 0.25 + 0.75 * smooth(TOWN[2] - 8, TOWN[2] + 6, town_d)
+    h = hills * interior(gx, gz, -1, -1)
+    cx, cz, half, top = CASTLE
+    d = np.maximum(np.abs(gx - cx), np.abs(gz - cz)) - half
+    return np.maximum(h, top * (1 - smooth(0, 2.5, d)))
+
+
+def forest_height(gx, gz, road_d):
+    n = vnoise(gx / 22, gz / 22, SEED + 2) * 0.7 + vnoise(gx / 9, gz / 9, SEED + 3) * 0.3
+    h = np.maximum((n - 0.45) * 10, -1.0) * interior(gx, gz, 1, -1)
+    ds = shapes.polyline_distance(gx, gz, STREAM) + (vnoise(gx / 7, gz / 7, SEED + 4) - 0.5) * 3
+    k = 1 - smooth(3, 13, ds)
+    depth = 2.4 - 2.0 * (1 - smooth(3, 10, road_d))
+    return h * (1 - k) - depth * k
+
+
+def swamp_height(gx, gz):
+    q = interior(gx, gz, -1, 1, 8, 40)
+    mud = (vnoise(gx / 9, gz / 9, SEED + 5) - 0.5) * 1.6
+    pits = smooth(0.55, 0.72, vnoise(gx / 14, gz / 14, SEED + 6))
+    h = (-4.2 + mud - 1.6 * pits) * q
+    hx, hz, r, lift = GRAVE_HILL
+    hill = 1 - smooth(r * 0.4, r, np.hypot(gx - hx, gz - hz))
+    return h + lift * hill * q - mud * q * hill
+
+
+def highland_height(gx, gz):
+    q = interior(gx, gz, 1, 1)
+    h = (0.8 + vnoise(gx / 10, gz / 10, SEED + 7) * 1.5) * q
+    wobble = (vnoise(gx / 9, gz / 9, SEED + 8) - 0.5) * 6
+    for cx, cz, r, top in TIERS:
+        d = np.hypot(gx - cx, gz - cz) - r + wobble
+        h = np.maximum(h, top * (1 - smooth(0, 2.2, d)))
+    return h
+
+
+def apply_ramps(h, gx, gz):
+    for x0, z0, dx, dz, length, width, top, bottom in RAMPS:
+        u = (gx - x0) * dx + (gz - z0) * dz
+        v = np.abs((gx - x0) * -dz + (gz - z0) * dx)
+        side = 1 - smooth(width / 2, width / 2 + 1.5, v)
+        along = np.clip(u / length, 0, 1)
+        ramp = bottom + (top - bottom) * (1 - along)
+        inside = (u > -3) & (u < length + 2)
+        # cut the plateau lip inside the corridor so the slope starts right at u = 0
+        lip = (u >= 0) & (u <= length) & (h > ramp) & (h > (top + bottom) / 2)
+        h = np.where(inside & lip, ramp * side + h * (1 - side), h)
+        h = np.where(inside, np.maximum(h, ramp * side + h * (1 - side)), h)
+    return h
 
 
 def heights():
     gx, gz = grid()
-    n = vnoise(gx / 26, gz / 26, SEED) * 0.6 + vnoise(gx / 11, gz / 11, SEED + 1) * 0.28 + vnoise(gx / 5, gz / 5, SEED + 2) * 0.12
-    h = np.maximum(0, n - 0.42) * 24
-    north = smooth(-30, -48, gz)
-    h += north * (5 + vnoise(gx / 9, gz / 9, SEED + 3) * 4)
-    h += smooth(38, 55, gx) * np.maximum(0, vnoise(gx / 7, gz / 7, SEED + 4) - 0.35) * 18
-    h = np.floor(h / 1.5) * 1.5 + (h % 1.5) * 0.3
-    for cx, cz, r in AREAS.values():
-        k = smooth(r, r + 7, np.hypot(gx - cx, gz - cz))
-        h = h * k
-    pd = path_distance(gx, gz)
-    k = smooth(2.0, 6.0, pd)
-    h = h * k + np.minimum(h, 1.5 + north * 5) * (1 - k)
+    pd = shapes.roads_distance(gx, gz, ROADS, SEED)
+    west, north = gx < 0, gz < 0
+    h = np.where(north, np.where(west, castle_height(gx, gz), forest_height(gx, gz, pd)),
+                 np.where(west, swamp_height(gx, gz), highland_height(gx, gz)))
+    h = apply_ramps(h, gx, gz)
+    h *= smooth(PLAZA_R, PLAZA_R + 9, np.hypot(gx, gz))
     edge = HALF - np.maximum(np.abs(gx), np.abs(gz))
-    h += np.where(edge < 9, (9 - edge) * 1.7 + vnoise(gx / 4, gz / 4, SEED + 5) * 2, 0)
-    return np.maximum(h, 0).astype(np.float32), pd < 2.2
+    h += np.where(edge < 10, (10 - edge) * 1.8 + vnoise(gx / 4, gz / 4, SEED + 9) * 2, 0)
+    return h.astype(np.float32), pd < 2.4
 
 
 def ground(h, x, z):
@@ -83,65 +133,12 @@ def ground(h, x, z):
     return float(a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v)
 
 
-def quad_colors(h, pathmask):
-    C = lambda x: np.array(lib.hexcol(x)[:3], np.float32)
-    h00, h10, h01, h11 = h[:-1, :-1], h[:-1, 1:], h[1:, :-1], h[1:, 1:]
-    avg = (h00 + h10 + h01 + h11) / 4
-    slope = np.max([h00, h10, h01, h11], 0) - np.min([h00, h10, h01, h11], 0)
-    I, J = np.meshgrid(np.arange(SIZE), np.arange(SIZE))
-    cx, cz = I + 0.5 - HALF, J + 0.5 - HALF
-    chk = ((I + J) & 1).astype(bool)[..., None]
-    pick = lambda a, b: np.where(chk, C(a), C(b))
-
-    col = pick(0x5fb043, 0x52a03a)
-    col = np.where(((cz < -40)[..., None]) & chk, C(0x4f9c42), col)
-    col = np.where((avg > 9)[..., None], pick(0xc0935a, 0x7a7d92), col)
-    col = np.where((avg > 16)[..., None], C(0xeef4fb), col)
-    col = np.where((slope > 2.0)[..., None], pick(0x8c8fa3, 0x7a7d92), col)
-    on_path = pathmask[:-1, :-1] | pathmask[1:, 1:]
-    col = np.where(on_path[..., None], pick(0xc0935a, 0xb08450), col)
-    d = np.hypot(cx, cz)
-    col = np.where(((d < 12.5) & (d > 3))[..., None], pick(0x9a96a8, 0x8a8698), col)
-    col = np.where((d <= 3)[..., None], C(0x7d7990), col)
-    col = np.where((np.hypot(cx + 44, cz - 40) < 13)[..., None], pick(0xa07a4a, 0x8e6a40), col)
-    col = np.where((np.hypot(cx - 44, cz - 42) < 12)[..., None], pick(0x4a7a44, 0x43703e), col)
-    return col
+def region_at(x, z):
+    if np.hypot(x, z) < PLAZA_R + 3:
+        return "plaza"
+    return ("castle" if x < 0 else "forest") if z < 0 else ("swamp" if x < 0 else "highlands")
 
 
-def chunk_mesh(name, h, col, ci, cj):
-    i0, j0 = ci * CHUNK, cj * CHUNK
-    n = CHUNK + 1
-    ii, jj = np.meshgrid(np.arange(i0, i0 + n), np.arange(j0, j0 + n))
-    verts = np.stack([ii - HALF, -(jj - HALF), h[jj, ii]], -1).reshape(-1, 3).astype(np.float32)
-    I, J = np.meshgrid(np.arange(CHUNK), np.arange(CHUNK))
-    v00 = (J * n + I).ravel()
-    faces = np.stack([v00, v00 + n, v00 + n + 1, v00 + 1], 1)
-    me = bpy.data.meshes.new(name)
-    me.vertices.add(len(verts))
-    me.vertices.foreach_set("co", verts.ravel())
-    me.loops.add(faces.size)
-    me.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
-    me.polygons.add(len(faces))
-    me.polygons.foreach_set("loop_start", np.arange(0, faces.size, 4, dtype=np.int32))
-    me.polygons.foreach_set("loop_total", np.full(len(faces), 4, np.int32))
-    me.update(calc_edges=True)
-    c = col[j0:j0 + CHUNK, i0:i0 + CHUNK].reshape(-1, 3)
-    rgba = np.concatenate([c, np.ones((len(c), 1), np.float32)], 1)
-    ca = me.color_attributes.new("Color", 'FLOAT_COLOR', 'CORNER')
-    ca.data.foreach_set("color", np.repeat(rgba, 4, axis=0).ravel())
-    me.polygons.foreach_set("use_smooth", np.zeros(len(faces), bool))
-    me.materials.append(lib.palette_mat("Palette"))
-    return me
-
-
-def build(coll):
-    h, pathmask = heights()
-    col = quad_colors(h, pathmask)
-    objs = []
-    for ci in range(SIZE // CHUNK):
-        for cj in range(SIZE // CHUNK):
-            name = f"Terrain_{ci}_{cj}"
-            ob = bpy.data.objects.new(name, chunk_mesh(name, h, col, ci, cj))
-            coll.objects.link(ob)
-            objs.append(ob)
-    return h, pathmask, objs
+def water_level(x, z):
+    r = region_at(x, z)
+    return WATER["swamp"] if r == "swamp" else WATER["stream"] if r == "forest" else None

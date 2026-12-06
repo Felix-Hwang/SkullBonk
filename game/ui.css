@@ -80,3 +80,7 @@ body.touch #inv{bottom:120px}
 .cx.unseen span{filter:brightness(0) opacity(.5)}
 .cx.unseen{border-color:#4a3a5a;color:#6a5a78}
 #codex,#altar{overflow-y:auto;justify-content:flex-start}
+#minimap{position:absolute;left:10px;top:76px;padding:4px;line-height:0}
+#mm{width:120px;height:120px;image-rendering:pixelated;display:block}
+#mmName{font-family:'Do Hyeon',sans-serif;font-size:13px;line-height:1.2;text-align:center;padding-top:3px;color:var(--cream)}
+body.touch #minimap{top:70px;transform:scale(.8);transform-origin:top left}

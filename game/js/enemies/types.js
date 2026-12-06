@@ -6,7 +6,7 @@ export const TYPES = [
   { id: 'bat', name: '박쥐', hp: 8, spd: 5.0, dmg: 5, scale: 0.6, xp: 1, mass: 0.5, behavior: 'fly', flying: true,
     region: 'forest', tint: [0.7, 0.45, 1.1], debris: [0.3, 0.22, 0.35], glow: [1.2, 0.5, 2], death: 'bone' },
   { id: 'goblin', name: '고블린', hp: 18, spd: 3.5, dmg: 7, scale: 0.95, xp: 1, mass: 1, behavior: 'chase',
-    region: 'highland', tint: [1, 1, 1], debris: [0.45, 0.65, 0.3], glow: [1.6, 1.5, 1.3], death: 'bone' },
+    region: 'highlands', tint: [1, 1, 1], debris: [0.45, 0.65, 0.3], glow: [1.6, 1.5, 1.3], death: 'bone' },
   { id: 'mushroom', name: '버섯병사', hp: 30, spd: 2.8, dmg: 8, scale: 1.0, xp: 2, mass: 1.2, behavior: 'chase', deathCloud: true,
     region: 'forest', tint: [1.4, 0.55, 0.5], debris: [0.85, 0.3, 0.3], glow: [2, 0.6, 0.5], death: 'jelly' },
   { id: 'troll', name: '트롤', hp: 80, spd: 2.6, dmg: 12, scale: 1.45, xp: 3, mass: 2.2, behavior: 'chase', regen: 0.03,
@@ -18,7 +18,7 @@ export const TYPES = [
   { id: 'orc', name: '오크', hp: 140, spd: 2.4, dmg: 16, scale: 1.35, xp: 5, mass: 3.3, behavior: 'chase',
     region: 'castle', tint: [0.55, 0.75, 0.4], debris: [0.35, 0.45, 0.25], glow: [1, 1.8, 0.6], death: 'bone' },
   { id: 'golem', name: '골램', hp: 260, spd: 1.8, dmg: 22, scale: 1.8, xp: 8, mass: 8, behavior: 'slam',
-    region: 'highland', tint: [0.75, 0.72, 0.7], debris: [0.5, 0.48, 0.46], glow: [1.8, 1.4, 0.8], death: 'stone' },
+    region: 'highlands', tint: [0.75, 0.72, 0.7], debris: [0.5, 0.48, 0.46], glow: [1.8, 1.4, 0.8], death: 'stone' },
   { id: 'dullahan', name: '듀라한', hp: 400, spd: 3.2, dmg: 25, scale: 1.3, xp: 12, mass: 4, behavior: 'knight',
     region: 'castle', tint: [0.4, 0.38, 0.55], debris: [0.25, 0.25, 0.3], glow: [1.4, 0.5, 2.2], death: 'soul' },
 ];

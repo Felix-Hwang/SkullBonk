@@ -24,11 +24,13 @@ export async function loadMapData(metaUrl) {
     if (i >= 0 && j >= 0 && i < GW && j < GW) cells[j * GW + i].push(o);
   }
 
-  function pushOut(pos, radius) {
+  // Obstacles with a 'top' (cliff faces) only block things standing below that height.
+  function pushOut(pos, radius, y = -Infinity) {
     const ci = Math.floor((pos.x + half) / CELL), cj = Math.floor((pos.z + half) / CELL);
     for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
       if (i < 0 || j < 0 || i >= GW || j >= GW) continue;
       for (const o of cells[j * GW + i]) {
+        if (o.top !== undefined && y >= o.top - 0.5) continue;
         const dx = pos.x - o.x, dz = pos.z - o.z, min = o.r + radius, d2 = dx * dx + dz * dz;
         if (d2 < min * min && d2 > 1e-6) { const d = Math.sqrt(d2); pos.x = o.x + dx / d * min; pos.z = o.z + dz / d * min; }
       }
@@ -39,5 +41,17 @@ export async function loadMapData(metaUrl) {
     return pos;
   }
 
-  return { meta, groundAt, pushOut };
+  const regions = meta.regions ?? [];
+  function regionAt(x, z) {
+    if (!regions.length || Math.hypot(x, z) < (meta.plazaRadius ?? 0)) return null;
+    return regions.find(r => Math.sign(x || 1) === r.sx && Math.sign(z || 1) === r.sz) ?? null;
+  }
+
+  // Water surface height under (x, z), or null when the ground there is dry.
+  function waterAt(x, z) {
+    const level = regionAt(x, z)?.water;
+    return level !== undefined && groundAt(x, z) < level ? level : null;
+  }
+
+  return { meta, groundAt, pushOut, regionAt, waterAt };
 }

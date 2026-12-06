@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
-import { landing } from './fx/presets.js';
+import { landing, splash } from './fx/presets.js';
 
 // glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
 const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
-const JUMP_VY = [11, 10, 9.5];
+const JUMP_VY = [11, 10, 9.5], WADE = 0.62;
 
 function createAnimator(gltf) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -73,12 +73,13 @@ export function createPlayer(gltf, scene) {
     },
 
     move(dt, S, U, [ix, iy], yaw, map) {
-      const vx = (-Math.sin(yaw) * iy + Math.cos(yaw) * ix) * U.speed;
-      const vz = (-Math.cos(yaw) * iy - Math.sin(yaw) * ix) * U.speed;
+      const wade = S.grounded && map.waterAt(S.x, S.z) !== null ? WADE : 1;
+      const vx = (-Math.sin(yaw) * iy + Math.cos(yaw) * ix) * U.speed * wade;
+      const vz = (-Math.cos(yaw) * iy - Math.sin(yaw) * ix) * U.speed * wade;
       pos.x = S.x + (vx + S.kbx) * dt; pos.z = S.z + (vz + S.kbz) * dt;
       const decay = Math.exp(-8 * dt);
       S.kbx *= decay; S.kbz *= decay;
-      map.pushOut(pos, 0.45);
+      map.pushOut(pos, 0.45, S.y);
       S.x = pos.x; S.z = pos.z;
       const g = map.groundAt(S.x, S.z);
       S.vy -= 30 * dt; S.y += S.vy * dt;
@@ -87,6 +88,7 @@ export function createPlayer(gltf, scene) {
         S.y = g; S.vy = 0; S.grounded = true; S.jumps = 0;
       } else if (S.y - g > 0.05) S.grounded = false;
       moving = Math.hypot(vx, vz) > 0.1;
+      if (wade < 1 && moving && Math.random() < dt * 12) splash(S.x, map.waterAt(S.x, S.z) ?? S.y, S.z);
       if (moving) this.turnTo(S, Math.atan2(vx, vz), Math.min(1, dt * 12));
       S.inv = Math.max(0, S.inv - dt);
     },

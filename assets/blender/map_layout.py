@@ -1,26 +1,58 @@
-"""Decides where every prop goes. Returns (prop, x, z, rotY, scale) in game coordinates.
+"""Decides where every prop goes. Items are (prop, x, z, rotY, scale) in game coordinates.
 
-rotY follows three.js: the prop's front (Blender -Y, glTF +Z) points along (sin rotY, cos rotY).
+rotY follows three.js: the prop's front (Blender -Y, glTF +Z) points along (sin rotY, cos rotY),
+and its local X axis along (cos rotY, -sin rotY).
 """
 import math
 import random
 
-from map_terrain import AREAS, HALF, ground
+from map_terrain import HALF, ROADS, WATER, ground, region_at
+from map_shapes import seg_distance
 
-# Blocking radius (m) at scale 1, exported for collision. Props missing here are walk-through.
-BLOCK = {"tree_round": 0.6, "tree_pine": 0.5, "tree_dead": 0.4, "rock_big": 1.3, "rock_small": 0.6,
-         "pillar_broken": 0.8, "goblin_tent": 1.5, "goblin_totem": 0.5, "campfire": 0.9,
-         "grave_cross": 0.35, "grave_stone": 0.4, "crystal": 0.7}
-SPACING = dict(BLOCK, bush=0.8, mushrooms=0.5, bone_pile=0.6)
-PATH_DIRS = [math.atan2(-22, 24), math.atan2(24, 26), math.atan2(4, -30)]
+# Collision circles (local x, local z, r) at scale 1. Props missing here are walk-through.
+SHAPES = {
+    "tree_round": [(0, 0, 0.6)], "tree_pine": [(0, 0, 0.5)], "tree_dead": [(0, 0, 0.4)],
+    "rock_big": [(0, 0, 1.3)], "rock_small": [(0, 0, 0.6)], "pillar_broken": [(0, 0, 0.8)],
+    "goblin_tent": [(0, 0, 1.5)], "goblin_totem": [(0, 0, 0.5)], "campfire": [(0, 0, 0.9)],
+    "grave_cross": [(0, 0, 0.35)], "grave_stone": [(0, 0, 0.4)], "crystal": [(0, 0, 0.7)],
+    "castle_wall": [(x, 0, 0.95) for x in (-2.25, -0.75, 0.75, 2.25)],
+    "castle_tower": [(0, 0, 2.1)], "castle_gate": [(-2.9, 0, 1.2), (2.9, 0, 1.2)],
+    "castle_keep": [(x, z, 1.35) for x in (-3.4, -1.2, 1.2, 3.4) for z in (-3.4, -1.2, 1.2, 3.4)],
+    "house_a": [(-1.1, 0, 1.6), (1.1, 0, 1.6)], "house_b": [(0, 0, 1.8)], "market_stall": [(0, 0, 1.3)],
+    "well": [(0, 0, 1.1)], "banner": [(0, 0, 0.3)], "lantern": [(0, 0, 0.25)],
+    "giant_mushroom": [(0, 0, 0.7)], "glow_mushroom": [(0, 0, 0.5)], "crystal_blue": [(0, 0, 0.7)],
+    "menhir": [(0, 0, 0.6)],
+    "chapel_ruin": [(x, -y, 0.85) for x, y in ((-2.9, -3.3), (-2.9, -1.2), (-2.9, 1.6), (2.9, -3.0), (2.9, 0.8), (2.9, 3.4))]
+    + [(x, -4.4, 0.8) for x in (-2.4, -0.8, 0.8, 2.4)] + [(-1.9, 4.5, 0.9), (2.3, 4.5, 0.7)],
+    "palisade": [(x, 0, 0.45) for x in (-2.1, -0.7, 0.7, 2.1)],
+    "watchtower": [(0, 0, 1.7)], "rock_arch": [(-2.8, 0, 1.3), (2.8, 0, 1.3)], "rock_spire": [(0, 0, 1.3)],
+}
+# Footprint radius used to keep props apart while placing them.
+SPACING = {"bush": 0.8, "mushrooms": 0.5, "bone_pile": 0.6, "reeds": 0.5, "castle_keep": 7.0, "chapel_ruin": 5.5,
+           "house_a": 2.9, "house_b": 2.5, "market_stall": 2.0, "castle_wall": 3.0, "castle_gate": 4.0,
+           "castle_tower": 2.3, "palisade": 2.8, "watchtower": 2.2, "rock_arch": 3.8}
+CELL = 6
+LIMIT = HALF - 10
 
 
-def angle_gap(a, b):
-    return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
+def spacing(name):
+    if name in SPACING:
+        return SPACING[name]
+    return max(r + math.hypot(x, z) for x, z, r in SHAPES.get(name, [(0, 0, 0.5)]))
+
+
+def world_circles(name, x, z, rot, s):
+    c, sn = math.cos(rot), math.sin(rot)
+    return [(x + (lx * c + lz * sn) * s, z + (-lx * sn + lz * c) * s, r * s) for lx, lz, r in SHAPES.get(name, [])]
 
 
 def facing(x, z, tx, tz):
     return math.atan2(tx - x, tz - z)
+
+
+def along(dx, dz):
+    """rotY that lays a prop's local X axis along the direction (dx, dz)."""
+    return math.atan2(-dz, dx)
 
 
 class Layout:
@@ -28,123 +60,83 @@ class Layout:
         self.h, self.pathmask = h, pathmask
         self.rnd = random.Random(seed)
         self.items = []
+        self.cells = {}
+        self.reserved = []
+
+    def reserve(self, x, z, r):
+        self.reserved.append((x, z, r))
 
     def free(self, x, z, r):
-        return all(math.hypot(x - p[1], z - p[2]) > r + SPACING[p[0]] * p[4] for p in self.items)
+        ci, cj = int(x // CELL), int(z // CELL)
+        reach = int(r // CELL) + 2
+        for i in range(ci - reach, ci + reach + 1):
+            for j in range(cj - reach, cj + reach + 1):
+                for p in self.cells.get((i, j), ()):
+                    if math.hypot(x - p[1], z - p[2]) < r + spacing(p[0]) * p[4]:
+                        return False
+        return all(math.hypot(x - rx, z - rz) > r + rr for rx, rz, rr in self.reserved)
 
-    def put(self, prop, x, z, rot=None, s=1.0):
-        if not self.free(x, z, SPACING[prop] * s):
+    def put(self, prop, x, z, rot=None, s=1.0, force=False):
+        if abs(x) > LIMIT or abs(z) > LIMIT:
+            return False
+        if not force and not self.free(x, z, spacing(prop) * s):
             return False
         rot = self.rnd.random() * math.tau if rot is None else rot
-        self.items.append((prop, x, z, rot, s))
+        item = (prop, x, z, rot, s)
+        self.items.append(item)
+        self.cells.setdefault((int(x // CELL), int(z // CELL)), []).append(item)
         return True
 
+    def ground(self, x, z):
+        return ground(self.h, x, z)
+
     def slope(self, x, z):
-        g = ground(self.h, x, z)
-        return sum(abs(ground(self.h, x + dx, z + dz) - g) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        g = self.ground(x, z)
+        return max(abs(self.ground(x + dx, z + dz) - g) for dx, dz in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)))
+
+    def wet(self, x, z, margin=0.1):
+        r = region_at(x, z)
+        level = WATER["swamp"] if r == "swamp" else WATER["stream"] if r == "forest" else None
+        return level is not None and self.ground(x, z) < level + margin
 
     def near_path(self, x, z, r=3):
         i, j = int(x + HALF), int(z + HALF)
         return self.pathmask[max(0, j - r):j + r + 1, max(0, i - r):i + r + 1].any()
 
-    def ring_point(self, cx, cz, r0, r1):
-        a = self.rnd.random() * math.tau
-        r = self.rnd.uniform(r0, r1)
-        return a, cx + math.sin(a) * r, cz + math.cos(a) * r
+    def open_ground(self, x, z, max_slope=1.2):
+        return not self.near_path(x, z) and not self.wet(x, z) and self.slope(x, z) <= max_slope
 
-
-def plaza(L):
-    rnd = L.rnd
-    for k in range(10):
-        a = k / 10 * math.tau
-        if min(angle_gap(a, p) for p in PATH_DIRS) < 0.35:
-            continue
-        L.put("pillar_broken", math.sin(a) * 12.5, math.cos(a) * 12.5, rot=-a + rnd.uniform(-.3, .3), s=rnd.uniform(0.85, 1.1))
-    graves = 0
-    for _ in range(80):
-        if graves >= 12:
-            break
-        a, x, z = L.ring_point(0, 0, 6, 10)
-        if min(angle_gap(a, p) for p in PATH_DIRS) < 0.4:
-            continue
-        graves += L.put(rnd.choice(["grave_cross", "grave_stone"]), x, z, rot=facing(x, z, 0, 0) + rnd.uniform(-.25, .25))
-    for _ in range(5):
-        _, x, z = L.ring_point(0, 0, 4, 11)
-        L.put("bone_pile", x, z)
-    for a in (1.2, 4.3):
-        L.put("crystal", math.sin(a) * 14.5, math.cos(a) * 14.5, s=1.2)
-
-
-def camp(L):
-    rnd = L.rnd
-    cx, cz, _ = AREAS["camp"]
-    to_plaza = math.atan2(-cx, -cz)
-    L.put("campfire", cx, cz, rot=0)
-    for k in range(6):
-        a = k / 6 * math.tau + 0.4
-        if angle_gap(a, to_plaza) < 0.5:
-            continue
-        x, z = cx + math.sin(a) * 8.5, cz + math.cos(a) * 8.5
-        L.put("goblin_tent", x, z, rot=facing(x, z, cx, cz), s=rnd.uniform(0.95, 1.15))
-    for off in (-0.35, 0.35):
-        x, z = cx + math.sin(to_plaza + off) * 12, cz + math.cos(to_plaza + off) * 12
-        L.put("goblin_totem", x, z, rot=facing(x, z, 0, 0))
-    for _ in range(10):
-        _, x, z = L.ring_point(cx, cz, 3, 12)
-        L.put(rnd.choice(["bone_pile", "rock_small", "bone_pile"]), x, z)
-
-
-def graveyard(L):
-    rnd = L.rnd
-    cx, cz, _ = AREAS["graveyard"]
-    for row in range(4):
-        for col in range(5):
-            if rnd.random() < 0.85:
-                x = cx - 6.4 + col * 3.2 + rnd.uniform(-.4, .4)
-                z = cz - 5 + row * 3.3 + rnd.uniform(-.4, .4)
-                L.put(rnd.choice(["grave_cross", "grave_stone", "grave_stone"]), x, z, rot=rnd.uniform(-.3, .3))
-    for k in range(7):
-        a = k / 7 * math.tau + 0.2
-        L.put("tree_dead", cx + math.sin(a) * 11, cz + math.cos(a) * 11, s=rnd.uniform(1.0, 1.4))
-    for _ in range(10):
-        _, x, z = L.ring_point(cx, cz, 2, 11)
-        L.put(rnd.choice(["mushrooms", "bone_pile", "mushrooms"]), x, z)
-    L.put("pillar_broken", cx - 8, cz - 8, s=1.2)
-    L.put("crystal", cx + 8, cz - 7, s=1.4)
-
-
-def biome(x, z):
-    if z < -35:
-        return (("tree_pine", .62), ("rock_small", .12), ("rock_big", .08), ("bush", .1), ("mushrooms", .08))
-    if x > 38:
-        return (("rock_big", .3), ("rock_small", .22), ("crystal", .12), ("tree_dead", .12), ("tree_pine", .12), ("bush", .12))
-    return (("tree_round", .46), ("bush", .2), ("rock_small", .1), ("rock_big", .06), ("tree_pine", .08),
-            ("mushrooms", .06), ("tree_dead", .04))
-
-
-def wilderness(L, total=560, tries=9000):
-    rnd = L.rnd
-    keep_out = [(cx, cz, r + 4) for cx, cz, r in AREAS.values()]
-    for _ in range(tries):
-        if len(L.items) >= total:
-            break
-        x, z = rnd.uniform(-70, 70), rnd.uniform(-70, 70)
-        if any(math.hypot(x - cx, z - cz) < r for cx, cz, r in keep_out):
-            continue
-        if L.near_path(x, z) or L.slope(x, z) > 2.4:
-            continue
-        t, acc = rnd.random(), 0
-        for name, p in biome(x, z):
-            acc += p
-            if t <= acc:
+    def scatter(self, region, table, count, bounds, max_slope=1.2, scale=(0.8, 1.25), tries_per=12):
+        rnd, placed = self.rnd, 0
+        names = [n for n, _ in table]
+        weights = [w for _, w in table]
+        (x0, x1), (z0, z1) = bounds
+        for _ in range(count * tries_per):
+            if placed >= count:
                 break
-        L.put(name, x, z, s=rnd.uniform(0.8, 1.25))
+            x, z = rnd.uniform(x0, x1), rnd.uniform(z0, z1)
+            if region_at(x, z) != region or not self.open_ground(x, z, max_slope):
+                continue
+            placed += self.put(rnd.choices(names, weights)[0], x, z, s=rnd.uniform(*scale))
+        return placed
+
+    def along_roads(self, road_ids, step, fn):
+        for ri in road_ids:
+            pts = ROADS[ri]
+            for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+                n = max(1, int(math.hypot(bx - ax, bz - az) / step))
+                for k in range(n):
+                    t = (k + 0.5) / n
+                    x, z = ax + (bx - ax) * t, az + (bz - az) * t
+                    fn(x, z, bx - ax, bz - az)
+
+
+def road_distance(x, z):
+    return min(seg_distance(x, z, a, b) for r in ROADS for a, b in zip(r, r[1:]))
 
 
 def build(h, pathmask):
+    import map_regions
     L = Layout(h, pathmask)
-    plaza(L)
-    camp(L)
-    graveyard(L)
-    wilderness(L)
+    map_regions.place_all(L)
     return L.items

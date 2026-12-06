@@ -32,15 +32,27 @@ export function createEnemies(vats, scene, map) {
 
   E.clear = () => { E.count = 0; clouds.length = 0; };
 
+  // A point off-screen around the player, preferring ground at about the player's height
+  // so plateaus and pits get their share of enemies.
+  const ringPoint = S => {
+    const lim = map.meta.playableBounds - 2;
+    let best = null, bestDy = Infinity;
+    for (let i = 0; i < 6; i++) {
+      const a = Math.random() * 6.283, r = 38 + Math.random() * 10;
+      const x = Math.max(-lim, Math.min(lim, S.x + Math.cos(a) * r)), z = Math.max(-lim, Math.min(lim, S.z + Math.sin(a) * r));
+      const dy = Math.abs(map.groundAt(x, z) - S.y);
+      if (dy < bestDy) { best = [x, z]; bestDy = dy; }
+      if (dy < 3) break;
+    }
+    return best;
+  };
+
   // Spawns one enemy of type tp (random by time when undefined) at a point or on a ring around the player.
   E.spawn = (S, atx, atz, tp, elite) => {
     if (E.count >= EMAX) return -1;
     const k = E.count++;
     let px = atx, pz = atz;
-    if (px === undefined) {
-      const a = Math.random() * 6.283, r = 38 + Math.random() * 10;
-      px = S.x + Math.cos(a) * r; pz = S.z + Math.sin(a) * r;
-    }
+    if (px === undefined) [px, pz] = ringPoint(S);
     const lim = map.meta.playableBounds - 2;
     E.x[k] = Math.max(-lim, Math.min(lim, px)); E.z[k] = Math.max(-lim, Math.min(lim, pz));
     const type = tp ?? pickType(S.t, S.region), T = TYPES[type];
@@ -117,6 +129,7 @@ export function createEnemies(vats, scene, map) {
     if (E.slow[k] > 0) E.slow[k] -= dt;
     c.dx = S.x - E.x[k]; c.dz = S.z - E.z[k]; c.d = Math.hypot(c.dx, c.dz) || 1;
     c.speed = E.spd[k] * (E.slow[k] > 0 ? 0.8 : 1) * (E.atk[k] >= 0 ? 0.35 : 1);
+    if (!T.flying && map.waterAt(E.x[k], E.z[k]) !== null) c.speed *= 0.7;
     if (E.freeze[k] > 0) { E.freeze[k] -= dt; move.x = move.z = 0; }
     else if (E.tag[k] === TAG_TREASURE) flee(k, c);
     else {
@@ -129,7 +142,7 @@ export function createEnemies(vats, scene, map) {
     const decay = Math.exp(-7 * dt);
     pos.x = E.x[k] + (move.x + E.kx[k]) * dt; pos.z = E.z[k] + (move.z + E.kz[k]) * dt;
     E.kx[k] *= decay; E.kz[k] *= decay;
-    if (!T.flying) map.pushOut(pos, 0.35 * E.scale[k]);
+    if (!T.flying) map.pushOut(pos, 0.35 * E.scale[k], E.y[k]);
     else { const lim = map.meta.playableBounds; pos.x = Math.max(-lim, Math.min(lim, pos.x)); pos.z = Math.max(-lim, Math.min(lim, pos.z)); }
     E.x[k] = pos.x; E.z[k] = pos.z;
     E.y[k] = map.groundAt(E.x[k], E.z[k]) + E.yoff[k];

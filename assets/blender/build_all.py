@@ -18,7 +18,8 @@ import bpy  # noqa: E402
 
 import lib  # noqa: E402
 
-MODULES = ["lib", "props", "pickups", "goblin_king", "goblin_king_anims", "map_terrain", "map_layout", "map_build", "bake_vat"]
+MODULES = ["lib", "props", "props_town", "props_wild", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
+           "map_terrain", "map_mesh", "map_layout", "map_regions", "map_build", "bake_vat"]
 
 
 def reload_all():
@@ -36,6 +37,8 @@ def setup_view():
 
 def step_props():
     import props
+    import props_town  # noqa: F401  (registers props)
+    import props_wild  # noqa: F401
     objs = props.build()
     lib.export_glb(list(objs.values()), os.path.join(MODELS, "props.glb"), export_animations=False)
     lib.hide_coll("Props")

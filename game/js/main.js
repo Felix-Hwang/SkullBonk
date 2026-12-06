@@ -14,11 +14,12 @@ import { createPost } from './fx/post.js';
 import { initFireworkBurst, resetFrameBudgets } from './fx/presets.js';
 import { resetShake } from './fx/shake.js';
 import { resetTime, tickTime } from './fx/time.js';
-import { $, hideBossBar, tickBanner, updateCombo, updateHud } from './hud.js';
+import { $, hideBossBar, showBanner, tickBanner, updateCombo, updateHud } from './hud.js';
 import { initInput, input, isTouch, readMove } from './input.js';
 import { renderInventory } from './inventory.js';
 import { applyMeta, bankSouls, soulsFor } from './meta.js';
 import { initMetaUi, refreshSouls } from './metaui.js';
+import { createMinimap } from './minimap.js';
 import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
 import { showResults } from './results.js';
@@ -26,6 +27,7 @@ import { createView, followCamera, snapCamera } from './scene.js';
 import { initSettingsUi } from './settingsui.js';
 import { qualityPreset } from './settings.js';
 import { resetState, S, U } from './state.js';
+import { applyWater } from './water.js';
 import { createArsenal } from './weapons/index.js';
 
 if (isTouch) {
@@ -41,6 +43,7 @@ initDmgNums($('dmgs'));
 const A = await loadAssets(p => { $('startBtn').textContent = `불러오는 중… ${Math.round(p * 100)}%`; });
 const map = A.mapData, groundAt = map.groundAt;
 view.scene.add(A.map.scene);
+const tickWater = applyWater(A.map.scene);
 
 initFx(view.scene, view.camera, groundAt, quality.fx);
 initFireworkBurst();
@@ -67,6 +70,7 @@ w.events = createEvents(view.scene, map, w.enemies, {
   challengeDone: s => { w.chests.drop(s.x + 1.5, s.z); w.chests.drop(s.x - 1.5, s.z); },
 });
 input.onJump = () => w.player.jump(S, U);
+const minimap = createMinimap($('mm'), $('mmName'), map);
 initBench({ S, U, w, view, flow });
 initSettingsUi(view, isTouch);
 initMetaUi();
@@ -93,8 +97,17 @@ function endRun(won) {
   showResults(S, won, souls);
 }
 
+function trackRegion() {
+  const region = map.regionAt(S.x, S.z);
+  const id = region?.id ?? null;
+  if (id === S.region) return;
+  S.region = id;
+  if (region) showBanner(region.name);
+}
+
 function update(dt) {
   S.t += dt;
+  trackRegion();
   w.player.move(dt, S, U, readMove(dt), input.camYaw, map);
   w.enemies.spawnTick(dt, S);
   w.enemies.update(dt, S, flow.enemyHurt, w.shots);
@@ -122,6 +135,7 @@ function sync(gameDt, realDt, now) {
   w.chests.sync(time);
   w.events.sync(time);
   w.weapons.sync(animDt, time);
+  tickWater(time);
   followCamera(view.camera, S, input.camYaw, input.zoom, realDt, groundAt);
 }
 
@@ -155,6 +169,7 @@ function frame(now) {
   view.post.render();
   updateDmgNums(S.paused ? 0 : realDt, view.camera);
   updateChestArrows(w.chests.list, view.camera);
+  minimap.update(realDt, S, w);
   showStats(realDt, performance.now() - t0);
 }
 
