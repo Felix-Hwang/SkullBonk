@@ -38,7 +38,7 @@ export default {
   prepare: { title: 'Get ready', sub: 'Choose your starting weapon' },
   pause: { title: 'Paused', abandonTitle: 'Give up this run?', abandonDesc: "You'll still keep the soul shards earned so far." },
   settings: {
-    title: 'Settings', lang: 'Language', quality: 'Graphics', low: 'Low', mid: 'Medium', high: 'High',
+    title: 'Settings', lang: 'Language', quality: 'Graphics', low: 'Low', mid: 'Medium', high: 'High', auto: 'Auto',
     shake: 'Screen shake', off: 'Off',
     resetTitle: 'Reset all progress?', resetDesc: 'Soul shards, altar upgrades, codex and best records will be erased. This cannot be undone.',
   },
@@ -47,7 +47,7 @@ export default {
     lines: [
       'Game and 3D models: the SKULL BONK team (scripted in Blender)',
       'Engine: three.js (MIT License)',
-      'Fonts: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
+      'Font: Do Hyeon (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'LV {n}', combo: 'COMBO', kills: 'Defeated' },
@@ -60,6 +60,8 @@ export default {
     win: 'Victory!', lose: 'Game over', abandon: 'Run abandoned', record: 'New record!',
     time: 'Survived', level: 'Level', kills: 'Defeated', combo: 'Best combo', souls: 'Soul shards',
     damage: 'Damage by weapon', items: 'Items collected',
+    cause: 'Cause of death', causeLine: 'Hit for {dmg} at {time}.', causeIn: 'In {region}.', spores: 'Poison spores', unknown: 'Unknown', danger: 'Danger timeline', noDamage: 'You took no damage this run.', closeCallLine: 'Closest call: {pct}% HP at {time}, hit by {src}.', highlights: 'Highlights', bigHit: 'Biggest hit', bigHitCrit: 'Biggest hit (crit)', peakKills: 'Most kills in 10 s', bosses: 'Bosses defeated', chests: 'Chests opened', topWeapon: 'Top weapon',
+    hint: { boss: 'The Goblin King slams after a red ring. Leave the circle as soon as it appears.', ghost: 'Ghost wisps fly straight. Keep moving sideways.', orc: 'Orcs and trolls charge after a red ring. Step aside when it appears.', troll: 'Orcs and trolls charge after a red ring. Step aside when it appears.', golem: 'Golems slam after a red ring. Step out of it.', dullahan: 'Dullahans throw their heads and charge. Keep your distance.', spores: 'Mushrooms leave poison clouds when they die. Do not stand in them.', default: 'Level up your weapons and keep moving. Healing items help in long runs.' },
   },
   altar: {
     max: 'MAX',
@@ -77,6 +79,7 @@ export default {
     boss: 'Boss incoming!', bossFinal: 'Final boss!', bossDown: 'Boss defeated!', bossFinalDown: 'Final boss defeated!',
     kills: '{n} defeated!', revive: 'Revived!', treasureGot: 'Treasure!', treasureGoblin: 'A treasure goblin appeared!', vortex: 'Soul vortex!',
     shrine: '{name}!',
+    ring: 'Surrounded!',
   },
   boss: { name: 'Goblin King', nameN: 'Goblin King #{n}', final: 'Furious Goblin King' },
   region: { plaza: 'Crossroads Plaza', castle: 'Castle Town', forest: 'Enchanted Forest', swamp: 'Cursed Swamp', highlands: 'Rocky Highlands' },

@@ -27,9 +27,13 @@ class DevHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8767
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 8767))
     root = sys.argv[2] if len(sys.argv) > 2 else "."
-    ThreadingHTTPServer(("", port), partial(DevHandler, directory=root)).serve_forever()
+    try:
+        server = ThreadingHTTPServer(("", port), partial(DevHandler, directory=root))
+    except OSError as err:
+        sys.exit(f"port {port} is unavailable ({err}); stop the process using it or pass another port")
+    server.serve_forever()
 
 
 if __name__ == "__main__":

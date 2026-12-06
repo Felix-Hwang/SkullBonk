@@ -3,23 +3,15 @@ import { PALETTE, SPRITES } from './iconset/index.js';
 const debug = typeof location !== 'undefined' && location.search.includes('debug');
 let mounted = false;
 
-function pathsByColor(rows) {
-  const paths = {};
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length;) {
-      const ch = row[x];
-      let end = x;
-      while (end < row.length && row[end] === ch) end++;
-      if (ch !== '.') paths[ch] = (paths[ch] ?? '') + `M${x} ${y}h${end - x}v1h-${end - x}z`;
-      x = end;
-    }
-  });
-  return paths;
-}
+const flatten = shapes => shapes.flat(Infinity);
 
-function symbol(id, rows) {
-  const body = Object.entries(pathsByColor(rows)).map(([ch, d]) => `<path fill="${PALETTE[ch]}" d="${d}"/>`).join('');
-  return `<symbol id="i-${id}" viewBox="0 0 16 16" shape-rendering="crispEdges">${body}</symbol>`;
+function symbol(id, shapes) {
+  const body = flatten(shapes).map(({ c, pts }) => {
+    const pairs = [];
+    for (let i = 0; i < pts.length; i += 2) pairs.push(`${pts[i]},${pts[i + 1]}`);
+    return `<polygon fill="${PALETTE[c]}" points="${pairs.join(' ')}"/>`;
+  }).join('');
+  return `<symbol id="i-${id}" viewBox="0 0 32 32">${body}</symbol>`;
 }
 
 export function mountIcons() {
@@ -32,10 +24,10 @@ export function mountIcons() {
   document.body.prepend(sheet);
 }
 
-// size: 1 = 16px, 2 = 32px, 3 = 48px; larger multiples stay crisp.
+// size: 1 = 20px, 2 = 32px, 3 = 48px, 4 = 64px.
 export function icon(id, size = 1, cls = '') {
   if (debug && !SPRITES[id]) console.warn('[icons] unknown icon', id);
-  return `<svg class="i i${size}${cls ? ' ' + cls : ''}" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  return `<svg class="i i${size}${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 }
 
 export function hydrateIcons(root = document) {

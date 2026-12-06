@@ -38,7 +38,7 @@ export default {
   prepare: { title: '출전 준비', sub: '시작 무기를 골라 주세요' },
   pause: { title: '일시정지', abandonTitle: '정말 포기할까요?', abandonDesc: '지금까지 모은 영혼 조각은 받을 수 있어요.' },
   settings: {
-    title: '설정', lang: '언어', quality: '그래픽', low: '낮음', mid: '중간', high: '높음',
+    title: '설정', lang: '언어', quality: '그래픽', low: '낮음', mid: '중간', high: '높음', auto: '자동',
     shake: '화면 흔들림', off: '끔',
     resetTitle: '진행 데이터를 지울까요?', resetDesc: '영혼 조각, 제단 강화, 도감, 최고 기록이 모두 사라져요. 되돌릴 수 없어요.',
   },
@@ -47,7 +47,7 @@ export default {
     lines: [
       '게임과 3D 모델: SKULL BONK 팀 (Blender에서 스크립트로 제작)',
       '엔진: three.js (MIT License)',
-      '글꼴: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
+      '글꼴: Do Hyeon (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'LV {n}', combo: '콤보', kills: '처치' },
@@ -60,6 +60,8 @@ export default {
     win: '승리!', lose: '게임 오버', abandon: '모험 포기', record: '새 기록!',
     time: '생존 시간', level: '레벨', kills: '처치', combo: '최고 콤보', souls: '영혼 조각',
     damage: '무기별 피해', items: '모은 아이템',
+    cause: '사망 원인', causeLine: '{time}에 {dmg} 피해를 입었어요.', causeIn: '{region}에서.', spores: '독 포자', unknown: '알 수 없음', danger: '위험 타임라인', noDamage: '이번 판에서는 피해를 입지 않았어요.', closeCallLine: '가장 아슬아슬했던 순간: {time}, 체력 {pct}% ({src}에게 피격)', highlights: '이번 판 하이라이트', bigHit: '최대 한 방', bigHitCrit: '최대 한 방 (치명타)', peakKills: '10초 최다 처치', bosses: '처치한 보스', chests: '연 상자', topWeapon: '최고 딜 무기',
+    hint: { boss: '고블린 킹은 붉은 원이 보이면 내려찍어요. 원이 나타나면 바로 벗어나세요.', ghost: '유령의 불꽃은 직선으로 날아와요. 옆으로 계속 움직이세요.', orc: '오크와 트롤은 붉은 원 뒤에 돌진해요. 원이 보이면 옆으로 피하세요.', troll: '오크와 트롤은 붉은 원 뒤에 돌진해요. 원이 보이면 옆으로 피하세요.', golem: '골렘은 붉은 원 뒤에 내려찍어요. 원 밖으로 나가세요.', dullahan: '듀라한은 머리를 던지고 돌진해요. 거리를 유지하세요.', spores: '버섯은 죽으면 독구름을 남겨요. 그 안에 서 있지 마세요.', default: '무기를 키우고 계속 움직이세요. 긴 판에는 회복 아이템이 도움이 돼요.' },
   },
   altar: {
     max: 'MAX',
@@ -77,6 +79,7 @@ export default {
     boss: '보스 등장!', bossFinal: '최종 보스 등장!', bossDown: '보스 처치!', bossFinalDown: '최종 보스 처치!',
     kills: '{n}마리 처치!', revive: '부활!', treasureGot: '보물 획득!', treasureGoblin: '보물 고블린 출현!', vortex: '영혼 소용돌이!',
     shrine: '{name}!',
+    ring: '포위당했다!',
   },
   boss: { name: '고블린 킹', nameN: '고블린 킹 #{n}', final: '광폭한 고블린 킹' },
   region: { plaza: '십자로 광장', castle: '왕국 성채 마을', forest: '마법의 숲', swamp: '저주받은 늪', highlands: '바위 고원' },

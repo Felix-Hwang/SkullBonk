@@ -1,13 +1,7 @@
+// Brand ramps only: ink #16115E, indigo #3730AA, coral #FF653F, gold #FFC85C and their tints.
 export const PALETTE = {
-  k: '#0a0e1e', w: '#ffffff',
-  i: '#f0e8d0', I: '#b5a782',
-  g: '#d4dcf0', G: '#8c98be', D: '#4c5880',
-  r: '#ff5252', R: '#a82c3c',
-  o: '#ff9a2e', O: '#b85a1a',
-  y: '#ffd43f', Y: '#c48a18',
-  l: '#92e63c', L: '#4a9a1c',
-  c: '#48d6f2', C: '#2a8ab8',
-  v: '#a870ff', V: '#6538c0',
-  p: '#ff90c4', P: '#c8508a',
-  n: '#b8794c', N: '#6a4128',
+  k: '#16115E', w: '#FFFFFF', i: '#FFF3DC', I: '#D8D3F0',
+  g: '#C9C6EE', G: '#8F8AD6', v: '#6C65D1', D: '#3730AA', d: '#241C8A',
+  r: '#FF653F', R: '#B33A4B', h: '#FF9A7A', o: '#FF8247',
+  y: '#FFC85C', Y: '#F29A48', q: '#FFE3A6',
 };

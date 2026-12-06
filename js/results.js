@@ -3,6 +3,7 @@ import { $, fmt } from './hud.js';
 import { icon } from './icons.js';
 import { t } from './i18n/index.js';
 import { itemSlots } from './inventory.js';
+import { renderDetail } from './resultsdetail.js';
 import { openScreen } from './screens.js';
 import { WEAPON_BY_ID } from './weapons/index.js';
 
@@ -46,6 +47,7 @@ export function showResults(S, outcome, souls) {
   $('overStats').innerHTML = statTiles(S, souls);
   $('overDmg').innerHTML = damageBars();
   $('overItems').innerHTML = itemSlots(S) || '<p class="sub">—</p>';
+  renderDetail(S, outcome, { cause: $('overCause'), chart: $('overChart'), callText: $('overCall'), highlights: $('overHighlights'), hint: $('overHint') });
   $('continueBtn').classList.toggle('hidden', outcome !== 'win');
   $('overAltarBtn').classList.toggle('hidden', outcome === 'win');
   openScreen('over');

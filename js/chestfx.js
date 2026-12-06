@@ -7,7 +7,7 @@ const PIXEL = 3, MIN_QUALITY = 0.5, SPIN_MS = 14000;
 const BURST = [30, 50, 80, 120], RAIN_SECONDS = [0, 0.6, 1.2, 2], RAIN_RATE = 40, SPARKLE_RATE = [4, 7, 11, 16];
 const RAY_ALPHA = [0.18, 0.26, 0.36, 0.48], RAY_PERIOD = [30, 24, 18, 14];
 const LAYER_STYLE = 'position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden';
-const CANVAS_STYLE = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated';
+const CANVAS_STYLE = 'position:absolute;inset:0;width:100%;height:100%';
 
 let layer = null, rays = null, confetti = null, run = null;
 
@@ -71,7 +71,7 @@ export function startChestCelebration(rarity, slotEl) {
   const box = slotEl.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
   const rgb = hexToRgb(RARITY[rarity].color);
   confetti.resize(Math.ceil(innerWidth / PIXEL), Math.ceil(innerHeight / PIXEL));
-  const colors = [RARITY[rarity].color, '#ffffff', '#ffd23f', '#' + rgb.map(v => Math.min(255, v + 90).toString(16).padStart(2, '0')).join('')];
+  const colors = [RARITY[rarity].color, '#ffffff', '#FFC85C', '#' + rgb.map(v => Math.min(255, v + 90).toString(16).padStart(2, '0')).join('')];
   run = { rarity, modal, colors, cx: cx / PIXEL, cy: cy / PIXEL, radius: box.width / 2 / PIXEL + 6, age: 0, rainDebt: 0, sparkleDebt: 0, last: performance.now(), raf: 0 };
   layer.style.display = 'block';
   showRays(cx, cy, rarity, rgb);

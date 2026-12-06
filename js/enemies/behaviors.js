@@ -59,7 +59,7 @@ function knight(E, k, T, c, m) {
     E.st[k] -= c.dt;
     if (E.st[k] > 0) return;
     if (c.d > 7 && c.d < 22) {
-      if (!c.shots.fire(E.x[k], E.y[k] + 1.8 * E.scale[k], E.z[k], c.S, T.dmg * 0.8)) { E.st[k] = 0.3 + Math.random() * 0.6; return; }
+      if (!c.shots.fire(E.x[k], E.y[k] + 1.8 * E.scale[k], E.z[k], c.S, T.dmg * 0.8, { src: T.id })) { E.st[k] = 0.3 + Math.random() * 0.6; return; }
       E.atk[k] = c.S.t;
       E.st[k] = 2.6 + Math.random();
     } else if (c.d <= 7 && c.d > 2.5) {
@@ -79,4 +79,41 @@ function knight(E, k, T, c, m) {
   if ((E.st[k] -= c.dt) <= 0) { E.mode[k] = 0; E.st[k] = 1.5; }
 }
 
-export const BEHAVIORS = { chase, hop, fly, phase, slam, knight };
+const WINDUP = 0.6, RUSH_TIME = 0.55, RUSH_SPEED = 14;
+
+// Orc and elite trolls: stop, flash a warning ring, then dash in a straight line.
+function charge(E, k, T, c, m) {
+  if (E.mode[k] === 0) {
+    toward(m, c);
+    E.st[k] -= c.dt;
+    if (E.st[k] <= 0 && c.d < 12 && c.d > 3) {
+      E.mode[k] = 1; E.st[k] = WINDUP;
+      E.sv[k] = Math.atan2(c.dx, c.dz);
+      fx.rings.telegraph(E.x[k], E.y[k], E.z[k], 2.4 * E.scale[k], [1, 0.35, 0.15], WINDUP);
+    }
+    return;
+  }
+  if (E.mode[k] === 1) {
+    m.x = 0; m.z = 0;
+    if ((E.st[k] -= c.dt) <= 0) { E.mode[k] = 2; E.st[k] = RUSH_TIME; E.atk[k] = c.S.t; }
+    return;
+  }
+  m.x = Math.sin(E.sv[k]) * RUSH_SPEED; m.z = Math.cos(E.sv[k]) * RUSH_SPEED;
+  fx.glow.emit(E.x[k], E.y[k] + 1, E.z[k], 0, 0.5, 0, 0.35, 0.9, 0, COLORS.orange);
+  if ((E.st[k] -= c.dt) <= 0) { E.mode[k] = 0; E.st[k] = 2.5 + Math.random() * 2; }
+}
+
+const HAUNT_NEAR = 8, HAUNT_FAR = 14, WISP = { speed: 7, scale: 0.55 };
+
+// Ghost: floats at mid range and spits slow wisps instead of closing in.
+function haunt(E, k, T, c, m) {
+  phase(E, k, T, c, m);
+  const pull = c.d > HAUNT_FAR ? 1 : c.d < HAUNT_NEAR ? -0.8 : 0.1;
+  m.x *= pull; m.z *= pull;
+  if ((E.st[k] -= c.dt) > 0 || c.d < HAUNT_NEAR || c.d > 20) return;
+  if (!c.shots.fire(E.x[k], E.y[k] + 1.2 * E.scale[k], E.z[k], c.S, T.dmg * 0.7, { ...WISP, color: COLORS.cyan, src: T.id })) { E.st[k] = 0.3 + Math.random() * 0.5; return; }
+  E.atk[k] = c.S.t;
+  E.st[k] = 3.2 + Math.random() * 1.5;
+}
+
+export const BEHAVIORS = { chase, hop, fly, phase, slam, knight, charge, haunt };

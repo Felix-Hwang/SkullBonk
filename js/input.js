@@ -2,7 +2,24 @@ export const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart'
 
 export const input = { keys: {}, camYaw: 0, zoom: 18, joyId: null, joyX: 0, joyY: 0, dragId: null, dragX: 0, onJump: () => {} };
 
+const DOUBLE_TAP_MS = 300;
+
+// iOS Safari ignores user-scalable=no: block pinch, two-finger drags and double-tap zoom explicitly.
+function blockZoom() {
+  const stop = e => e.preventDefault();
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, stop, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', stop, { passive: false });
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = performance.now();
+    if (now - lastEnd < DOUBLE_TAP_MS && !e.target.closest('button, input, textarea, a')) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+}
+
 export function initInput(canvas, joyEl, knob, jumpBtn) {
+  blockZoom();
   addEventListener('keydown', e => {
     input.keys[e.code] = true;
     if (e.code === 'Space') { if (!e.repeat) input.onJump(); e.preventDefault(); }

@@ -1,6 +1,7 @@
 import { critBurst, frostBurst, hitSpark } from './fx/presets.js';
 import { hitstop } from './fx/time.js';
 import { dmgNum } from './dmgnums.js';
+import { logHit } from './runlog.js';
 import { S, U } from './state.js';
 
 const KNOCK = 7;
@@ -20,7 +21,10 @@ function roll(base) {
   return { dmg: base * U.might * (crit ? U.critDmg : 1), crit };
 }
 
-function track(src, dmg) { damageBySource[src] = (damageBySource[src] || 0) + dmg; }
+function track(src, dmg, crit) {
+  damageBySource[src] = (damageBySource[src] || 0) + dmg;
+  logHit(dmg, src, crit);
+}
 
 function critFeedback(x, y, z) {
   critBurst(x, y, z);
@@ -40,7 +44,7 @@ export function hitEnemy(enemies, k, base, opts) {
   if (!opts.noNumber || crit) dmgNum(x, y + 0.5, z, dmg, crit ? 'crit' : 'n');
   hitSpark(x, y, z, opts.fx, crit);
   if (crit) critFeedback(x, y, z);
-  track(opts.src, dmg);
+  track(opts.src, dmg, crit);
   return dead;
 }
 
@@ -52,5 +56,5 @@ export function hitBoss(boss, base, src, color) {
   dmgNum(boss.x, y + 0.6, boss.z, dmg, crit ? 'crit' : 'boss', true);
   hitSpark(boss.x, y, boss.z, color, true);
   if (crit) critFeedback(boss.x, y, boss.z);
-  track(src, dmg);
+  track(src, dmg, crit);
 }

@@ -38,9 +38,9 @@ export function createEvents(scene, map, enemies, hooks) {
   ];
   const shrines = spots.map(s => {
     const p = map.pushOut({ x: s.x, z: s.z }, 2);
-    return { ...s, x: p.x, z: p.z, y: map.groundAt(p.x, p.z), used: false, charge: 0, ...shrineMesh(scene, KINDS[s.kind].color) };
+    return { ...s, x: p.x, z: p.z, y: map.groundAt(p.x, p.z), used: false, charge: 0, left: 0, ...shrineMesh(scene, KINDS[s.kind].color) };
   });
-  let treasureT = TREASURE_EVERY, challengeLeft = 0;
+  let treasureT = TREASURE_EVERY;
 
   const use = (s, S) => {
     s.used = true;
@@ -51,26 +51,28 @@ export function createEvents(scene, map, enemies, hooks) {
     if (s.kind === 'bless') hooks.bless(s);
     if (s.kind === 'challenge') {
       const tier = unlockedTiers(S.t) - 1;
+      s.left = 0;
       for (let i = 0; i < CHALLENGE_ELITES; i++) {
         const a = i / CHALLENGE_ELITES * Math.PI * 2;
         const k = enemies.spawn(S, s.x + Math.cos(a) * 9, s.z + Math.sin(a) * 9, Math.max(0, tier - (i % 2)), true);
-        if (k >= 0) enemies.tag[k] = TAG_CHALLENGE;
+        if (k < 0) continue;
+        enemies.tag[k] = TAG_CHALLENGE;
+        enemies.grp[k] = shrines.indexOf(s) + 1;
+        s.left++;
       }
-      challengeLeft += CHALLENGE_ELITES;
-      s.reward = { x: s.x, z: s.z };
-      hooks.lastChallenge = s;
+      if (s.left === 0) hooks.challengeDone(s);
     }
   };
 
   return {
     shrines,
     clear() {
-      treasureT = TREASURE_EVERY; challengeLeft = 0;
-      for (const s of shrines) { s.used = false; s.charge = 0; s.g.visible = true; }
+      treasureT = TREASURE_EVERY;
+      for (const s of shrines) { s.used = false; s.charge = 0; s.left = 0; s.g.visible = true; }
     },
-    onTaggedDeath(tag) {
-      if (tag !== TAG_CHALLENGE || challengeLeft <= 0) return;
-      if (--challengeLeft === 0) hooks.challengeDone(hooks.lastChallenge);
+    onTaggedDeath(tag, grp) {
+      const s = tag === TAG_CHALLENGE ? shrines[grp - 1] : null;
+      if (s && s.left > 0 && --s.left === 0) hooks.challengeDone(s);
     },
     update(dt, S) {
       if ((treasureT -= dt) <= 0) { treasureT = TREASURE_EVERY; enemies.spawnTreasure(S); showBanner(t('banner.treasureGoblin')); }

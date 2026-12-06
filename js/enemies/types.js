@@ -11,13 +11,13 @@ export const TYPES = [
     region: 'highlands', tint: [1, 1, 1], debris: [0.45, 0.65, 0.3], glow: [1.6, 1.5, 1.3], death: 'bone' },
   { id: 'mushroom', icon: 'shroom', hp: 30, spd: 2.8, dmg: 8, scale: 1.0, xp: 2, mass: 1.2, behavior: 'chase', deathCloud: true,
     region: 'forest', tint: [1.4, 0.55, 0.5], debris: [0.85, 0.3, 0.3], glow: [2, 0.6, 0.5], death: 'jelly' },
-  { id: 'troll', icon: 'troll', hp: 80, spd: 2.6, dmg: 12, scale: 1.45, xp: 3, mass: 2.2, behavior: 'chase', regen: 0.03,
+  { id: 'troll', icon: 'troll', hp: 80, spd: 2.6, dmg: 12, scale: 1.45, xp: 3, mass: 2.2, behavior: 'chase', eliteBehavior: 'charge', regen: 0.03,
     region: 'swamp', tint: [0.55, 0.95, 0.9], debris: [0.4, 0.6, 0.55], glow: [0.6, 2, 1.6], death: 'stone' },
   { id: 'zombie', icon: 'zombie', hp: 50, spd: 2.2, dmg: 10, scale: 1.1, xp: 2, mass: 1.1, behavior: 'chase', horde: [5, 8], revive: 0.3,
     region: 'swamp', tint: [0.6, 0.85, 0.55], debris: [0.4, 0.5, 0.35], glow: [0.8, 1.8, 0.6], death: 'smoke' },
-  { id: 'ghost', icon: 'ghost', hp: 45, spd: 3.8, dmg: 10, scale: 1.2, xp: 3, mass: 0.7, behavior: 'phase', flying: true,
+  { id: 'ghost', icon: 'ghost', hp: 45, spd: 3.8, dmg: 10, scale: 1.2, xp: 3, mass: 0.7, behavior: 'haunt', flying: true,
     region: 'swamp', tint: [1.2, 1.4, 1.8], debris: [0.7, 0.8, 1], glow: [1.2, 1.6, 2.4], death: 'soul' },
-  { id: 'orc', icon: 'orc', hp: 140, spd: 2.4, dmg: 16, scale: 1.35, xp: 5, mass: 3.3, behavior: 'chase',
+  { id: 'orc', icon: 'orc', hp: 140, spd: 2.4, dmg: 16, scale: 1.35, xp: 5, mass: 3.3, behavior: 'charge',
     region: 'castle', tint: [0.55, 0.75, 0.4], debris: [0.35, 0.45, 0.25], glow: [1, 1.8, 0.6], death: 'bone' },
   { id: 'golem', icon: 'golem', hp: 260, spd: 1.8, dmg: 22, scale: 1.8, xp: 8, mass: 8, behavior: 'slam',
     region: 'highlands', tint: [0.75, 0.72, 0.7], debris: [0.5, 0.48, 0.46], glow: [1.8, 1.4, 0.8], death: 'stone' },
@@ -32,6 +32,8 @@ export const TYPE_INDEX = Object.fromEntries(TYPES.map((t, i) => [t.id, i]));
 export const ELITE_CHANCE = 0.03;
 export const ELITE = { hp: 4, scale: 1.3, tint: [1.9, 1.5, 0.5] };
 export const TIER_SECONDS = 60;
+// Spawn speed grows from 1x to 1.35x over the first ten minutes.
+export const SPEED_GROWTH = 0.35, SPEED_RAMP = 600;
 
 export function unlockedTiers(t) {
   return Math.min(TYPES.length, 1 + Math.floor(t / TIER_SECONDS));

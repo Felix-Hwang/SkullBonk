@@ -38,7 +38,7 @@ export default {
   prepare: { title: '出战准备', sub: '选择你的初始武器' },
   pause: { title: '已暂停', abandonTitle: '确定要放弃吗？', abandonDesc: '目前获得的灵魂碎片仍会保留。' },
   settings: {
-    title: '设置', lang: '语言', quality: '画质', low: '低', mid: '中', high: '高',
+    title: '设置', lang: '语言', quality: '画质', low: '低', mid: '中', high: '高', auto: '自动',
     shake: '画面震动', off: '关',
     resetTitle: '要重置所有进度吗？', resetDesc: '灵魂碎片、祭坛强化、图鉴和最佳纪录都会被清除，且无法恢复。',
   },
@@ -47,7 +47,7 @@ export default {
     lines: [
       '游戏与 3D 模型：SKULL BONK 团队（以 Blender 脚本制作）',
       '引擎：three.js（MIT 许可证）',
-      '字体：Galmuri、Press Start 2P（SIL 开放字体许可证 1.1）',
+      '字体：Do Hyeon（SIL 开放字体许可证 1.1）',
     ],
   },
   hud: { lv: 'LV {n}', combo: '连击', kills: '击败' },
@@ -60,6 +60,8 @@ export default {
     win: '胜利！', lose: '游戏结束', abandon: '已放弃', record: '新纪录！',
     time: '生存时间', level: '等级', kills: '击败', combo: '最高连击', souls: '灵魂碎片',
     damage: '各武器伤害', items: '获得的道具',
+    cause: '死因', causeLine: '在 {time} 受到 {dmg} 点伤害。', causeIn: '地点：{region}。', spores: '毒孢子', unknown: '未知', danger: '危险时间线', noDamage: '本局没有受到伤害。', closeCallLine: '最危险的时刻：{time}，生命 {pct}%（被 {src} 击中）', highlights: '本局亮点', bigHit: '最高单次伤害', bigHitCrit: '最高单次伤害（暴击）', peakKills: '10 秒内最多击败', bosses: '击败的首领', chests: '开启的宝箱', topWeapon: '最强武器',
+    hint: { boss: '哥布林王会在红圈出现后砸地。圈一出现就离开。', ghost: '幽灵的火球直线飞行。请不断横向移动。', orc: '兽人和巨魔会在红圈后冲锋。圈出现时向旁边躲开。', troll: '兽人和巨魔会在红圈后冲锋。圈出现时向旁边躲开。', golem: '石像怪会在红圈后砸地。请走出圈外。', dullahan: '无头骑士会扔头并冲锋。请保持距离。', spores: '蘑菇死后会留下毒云。不要站在里面。', default: '升级武器并保持移动。回复道具对长时间的对局很有帮助。' },
   },
   altar: {
     max: 'MAX',
@@ -77,6 +79,7 @@ export default {
     boss: '首领来袭！', bossFinal: '最终首领！', bossDown: '击败首领！', bossFinalDown: '击败最终首领！',
     kills: '击败 {n} 个！', revive: '复活！', treasureGot: '获得宝藏！', treasureGoblin: '宝藏哥布林出现了！', vortex: '灵魂漩涡！',
     shrine: '{name}！',
+    ring: '被包围了！',
   },
   boss: { name: '哥布林王', nameN: '哥布林王 #{n}', final: '狂暴哥布林王' },
   region: { plaza: '十字路口广场', castle: '王国城镇', forest: '魔法森林', swamp: '诅咒沼泽', highlands: '岩石高地' },

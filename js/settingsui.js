@@ -1,28 +1,19 @@
 import { confirmDialog } from './confirm.js';
-import { fx } from './fx/index.js';
 import { $ } from './hud.js';
 import { LANGS, setLang, t } from './i18n/index.js';
 import { resetMeta } from './meta.js';
 import { openScreen } from './screens.js';
-import { qualityId, qualityPreset, saveSettings, settings } from './settings.js';
+import { qualityId, saveSettings, settings } from './settings.js';
 import { openTutorial } from './tutorial.js';
 
 const BEST_KEY = 'skullbonk.best';
 
-function markSettings(isTouch) {
+function markSettings() {
   const mark = (attr, val) => document.querySelectorAll(`#settings [data-${attr}]`)
     .forEach(b => b.classList.toggle('on', b.dataset[attr] === String(val)));
   mark('shake', settings.shake);
-  mark('quality', qualityId(isTouch));
+  mark('quality', qualityId());
   mark('lang', settings.lang);
-}
-
-export function applyQuality(view, isTouch) {
-  const q = qualityPreset(isTouch);
-  fx.q = q.fx;
-  view.post?.setBloom(q.bloom);
-  view.scale = q.res;
-  view.resize();
 }
 
 function renderCredits() {
@@ -47,17 +38,17 @@ function selectTab(name) {
 export const openSettings = () => openScreen('settings');
 
 // Settings modal, reachable from the title and the pause menu.
-export function initSettingsUi(view, isTouch) {
+export function initSettingsUi(autoQuality) {
   $('langSeg').innerHTML = LANGS.map(l => `<button type="button" data-lang="${l.id}">${l.label}</button>`).join('');
-  const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => { b.onclick = () => { fn(b); saveSettings(); markSettings(isTouch); }; });
+  const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => { b.onclick = () => { fn(b); saveSettings(); markSettings(); }; });
   on('#settings [data-shake]', b => { settings.shake = +b.dataset.shake; });
-  on('#settings [data-quality]', b => { settings.quality = b.dataset.quality; applyQuality(view, isTouch); });
+  on('#settings [data-quality]', b => { settings.quality = b.dataset.quality === 'auto' ? null : b.dataset.quality; autoQuality.configure(); });
   on('#settings [data-lang]', b => { settings.lang = b.dataset.lang; setLang(settings.lang); });
   document.querySelectorAll('#settings [data-tab]').forEach(b => { b.onclick = () => selectTab(b.dataset.tab); });
   selectTab('game');
   $('howBtn').onclick = openTutorial;
   $('creditsBtn').onclick = () => { renderCredits(); openScreen('credits'); };
   $('resetBtn').onclick = resetProgress;
-  markSettings(isTouch);
-  applyQuality(view, isTouch);
+  markSettings();
+  autoQuality.configure();
 }

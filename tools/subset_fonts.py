@@ -2,10 +2,10 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools", "brotli"]
 # ///
-"""Builds fonts from the OFL fonts Galmuri (Hangul + Latin pixel font) and Press Start 2P.
+"""Builds the UI font from Do Hyeon (SIL OFL 1.1, fontsource build on jsDelivr).
 
-Galmuri is subset to the glyphs the game text uses (i18n dictionaries, both HTML pages, ASCII) minus CJK
-ideographs, so Chinese text falls back to a system font for every Han character.
+The Hangul and Latin files are subset to the glyphs the game text uses (i18n dictionaries, index.html, ASCII)
+minus CJK ideographs, so Chinese text falls back to a system font for every Han character.
 Usage: uv run tools/subset_fonts.py
 """
 import re
@@ -18,12 +18,11 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "fonts"
-CDN = "https://cdn.jsdelivr.net/npm"
-GALMURI = f"{CDN}/galmuri@2.40.3/dist/"
-PRESS_START = f"{CDN}/@fontsource/press-start-2p@5.1.0/files/press-start-2p-latin-400-normal.woff2"
+PACKAGE = "https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon@5.3.1"
+FILES = {"korean": "DoHyeon-korean.sub.woff2", "latin": "DoHyeon-latin.sub.woff2"}
 TEXT_SOURCES = [*(ROOT / "js" / "i18n").glob("*.js"), ROOT / "index.html"]
-EXTRA = "×·…←→↑↓▲▼■□●○★☆✓✕"
-HAN = re.compile("[⺀-⿟　-〿㐀-䶿一-鿿豈-﫿＀-￯]")
+EXTRA = "×·…←→↑↓▲▼■□●○★☆✓✕%+-/:"
+HAN = re.compile(r"[⺀-⿟　-〿㐀-䶿一-鿿豈-﫿＀-￯]")
 
 
 def fetch(url: str) -> bytes:
@@ -37,18 +36,17 @@ def used_text() -> str:
     return "".join(sorted(c for c in chars if not HAN.match(c)))
 
 
-def subset_galmuri(name: str, text: str) -> None:
-    src = Path(tempfile.gettempdir()) / "skullbonk-fonts" / f"{name}.woff2"
+def build(script: str, text: str) -> None:
+    src = Path(tempfile.gettempdir()) / "skullbonk-fonts" / f"do-hyeon-{script}.woff2"
     src.parent.mkdir(exist_ok=True)
     if not src.exists():
-        src.write_bytes(fetch(GALMURI + f"{name}.woff2"))
-    opts = subset.Options(flavor="woff2", layout_features=[], hinting=False, notdef_outline=True)
+        src.write_bytes(fetch(f"{PACKAGE}/files/do-hyeon-{script}-400-normal.woff2"))
     font = TTFont(src)
-    sub = subset.Subsetter(opts)
+    sub = subset.Subsetter(subset.Options(flavor="woff2", layout_features=["kern"], hinting=False, notdef_outline=True))
     sub.populate(text=text)
     sub.subset(font)
     font.flavor = "woff2"
-    target = OUT / f"{name}.sub.woff2"
+    target = OUT / FILES[script]
     font.save(target)
     print(f"{target.name}: {target.stat().st_size / 1024:.0f} KB")
 
@@ -57,10 +55,9 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     text = used_text()
     print(f"{len(text)} glyphs")
-    for name in ("Galmuri11", "Galmuri14"):
-        subset_galmuri(name, text)
-    (OUT / "PressStart2P.woff2").write_bytes(fetch(PRESS_START))
-    print("PressStart2P.woff2 copied")
+    for script in FILES:
+        build(script, text)
+    (OUT / "OFL-DoHyeon.txt").write_bytes(fetch(f"{PACKAGE}/LICENSE"))
 
 
 if __name__ == "__main__":

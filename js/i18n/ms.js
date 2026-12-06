@@ -38,7 +38,7 @@ export default {
   prepare: { title: 'Bersedia', sub: 'Pilih senjata permulaan anda' },
   pause: { title: 'Dijeda', abandonTitle: 'Menyerah pusingan ini?', abandonDesc: 'Serpihan roh yang dikumpul setakat ini tetap milik anda.' },
   settings: {
-    title: 'Tetapan', lang: 'Bahasa', quality: 'Grafik', low: 'Rendah', mid: 'Sederhana', high: 'Tinggi',
+    title: 'Tetapan', lang: 'Bahasa', quality: 'Grafik', low: 'Rendah', mid: 'Sederhana', high: 'Tinggi', auto: 'Auto',
     shake: 'Gegaran skrin', off: 'Tutup',
     resetTitle: 'Set semula semua kemajuan?', resetDesc: 'Serpihan roh, peningkatan altar, koleksi dan rekod terbaik akan dipadam. Tindakan ini tidak boleh dibatalkan.',
   },
@@ -47,7 +47,7 @@ export default {
     lines: [
       'Permainan dan model 3D: pasukan SKULL BONK (dibina dengan skrip Blender)',
       'Enjin: three.js (Lesen MIT)',
-      'Fon: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
+      'Fon: Do Hyeon (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'TP {n}', combo: 'KOMBO', kills: 'Ditewaskan' },
@@ -60,6 +60,8 @@ export default {
     win: 'Menang!', lose: 'Permainan tamat', abandon: 'Pusingan ditinggalkan', record: 'Rekod baharu!',
     time: 'Masa bertahan', level: 'Tahap', kills: 'Ditewaskan', combo: 'Kombo terbaik', souls: 'Serpihan roh',
     damage: 'Kerosakan mengikut senjata', items: 'Item dikumpul',
+    cause: 'Punca kematian', causeLine: 'Terkena {dmg} pada {time}.', causeIn: 'Di {region}.', spores: 'Spora racun', unknown: 'Tidak diketahui', danger: 'Garis masa bahaya', noDamage: 'Anda tidak cedera dalam larian ini.', closeCallLine: 'Hampir mati: HP {pct}% pada {time}, dilanggar {src}.', highlights: 'Sorotan', bigHit: 'Pukulan terkuat', bigHitCrit: 'Pukulan terkuat (kritikal)', peakKills: 'Paling banyak dalam 10 s', bosses: 'Bos ditewaskan', chests: 'Peti dibuka', topWeapon: 'Senjata terbaik',
+    hint: { boss: 'Raja Goblin menghentam selepas bulatan merah. Keluar dari bulatan sebaik ia muncul.', ghost: 'Api hantu terbang lurus. Terus bergerak ke tepi.', orc: 'Orc dan troll menyerbu selepas bulatan merah. Elak ke tepi apabila ia muncul.', troll: 'Orc dan troll menyerbu selepas bulatan merah. Elak ke tepi apabila ia muncul.', golem: 'Golem menghentam selepas bulatan merah. Keluar dari bulatan.', dullahan: 'Dullahan melempar kepala dan menyerbu. Jaga jarak.', spores: 'Cendawan meninggalkan awan racun apabila mati. Jangan berdiri di dalamnya.', default: 'Naikkan tahap senjata dan terus bergerak. Item penyembuh membantu dalam larian panjang.' },
   },
   altar: {
     max: 'MAKS',
@@ -77,6 +79,7 @@ export default {
     boss: 'Bos datang!', bossFinal: 'Bos terakhir!', bossDown: 'Bos ditewaskan!', bossFinalDown: 'Bos terakhir ditewaskan!',
     kills: '{n} ditewaskan!', revive: 'Hidup semula!', treasureGot: 'Harta karun!', treasureGoblin: 'Goblin harta muncul!', vortex: 'Pusaran roh!',
     shrine: '{name}!',
+    ring: 'Dikepung!',
   },
   boss: { name: 'Raja Goblin', nameN: 'Raja Goblin #{n}', final: 'Raja Goblin Mengamuk' },
   region: { plaza: 'Dataran Simpang', castle: 'Pekan Istana', forest: 'Hutan Ajaib', swamp: 'Paya Terkutuk', highlands: 'Tanah Tinggi Berbatu' },

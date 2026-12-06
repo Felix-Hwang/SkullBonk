@@ -10,6 +10,7 @@ import { addShake } from './fx/shake.js';
 import { hitstop, slowmo } from './fx/time.js';
 import { bumpCombo, flashXp, hideBossBar, setBossHp, showBanner, showBossBar } from './hud.js';
 import { renderInventory } from './inventory.js';
+import { logChest, logHurt, logKill, logMark } from './runlog.js';
 import { t } from './i18n/index.js';
 import { grantItem, rollItem, RARITY } from './items.js';
 import { discover } from './meta.js';
@@ -27,7 +28,7 @@ export function createFlow(w, onRunEnd) {
   const chests = { drop: (x, z) => w.chests.drop(x, z) };
   const groundAt = map.groundAt;
 
-  function hurtPlayer(dmg, inv, sx, sz, k = -1) {
+  function hurtPlayer(dmg, inv, sx, sz, k = -1, src = 'unknown') {
     if (S.inv > 0 || S.god || S.dead) return;
     if (S.shield > 0) {
       S.shield = 0; S.inv = 0.5;
@@ -37,6 +38,7 @@ export function createFlow(w, onRunEnd) {
     dmg *= 1 - U.armor;
     S.hp -= dmg;
     S.inv = inv;
+    logHurt(S, src, dmg);
     S.combo = 0; S.comboT = 0;
     player.playOverlay('Hit', 0.3);
     const dx = S.x - sx, dz = S.z - sz, d = Math.hypot(dx, dz) || 1;
@@ -47,8 +49,9 @@ export function createFlow(w, onRunEnd) {
     if (k >= 0 && U.thorns) hitEnemy(enemies, k, U.thorns, { src: 'thorns', fx: COLORS.green });
   }
 
-  const enemyHurt = (dmg, k) => hurtPlayer(dmg, 0.45, k >= 0 ? enemies.x[k] : S.x + 1, k >= 0 ? enemies.z[k] : S.z, k);
-  const bossHurt = (dmg, x, z) => hurtPlayer(dmg, 0.8, x, z);
+  const enemyHurt = (dmg, k, src = k >= 0 ? TYPES[enemies.type[k]].id : 'unknown') =>
+    hurtPlayer(dmg, 0.45, k >= 0 ? enemies.x[k] : S.x + 1, k >= 0 ? enemies.z[k] : S.z, k, src);
+  const bossHurt = (dmg, x, z) => hurtPlayer(dmg, 0.8, x, z, -1, 'boss');
 
   function heal(amount) {
     S.hp = Math.min(S.maxHp, S.hp + amount);
@@ -64,6 +67,7 @@ export function createFlow(w, onRunEnd) {
   function onEnemyDeath(k) {
     const T = TYPES[enemies.type[k]], x = enemies.x[k], y = enemies.y[k], z = enemies.z[k], elite = enemies.elite[k];
     S.kills++;
+    logKill(S.t);
     bumpCombo(S);
     discover('m', T.id);
     deathBurst(x, y, z, T.debris, enemies.scale[k], T.death, elite ? COLORS.gold : T.glow);
@@ -73,7 +77,7 @@ export function createFlow(w, onRunEnd) {
       if (enemies.tag[k] !== TAG_CHALLENGE) chests.drop(x, z);
     }
     else dropGems(x, z, T.xp);
-    w.events.onTaggedDeath(enemies.tag[k]);
+    w.events.onTaggedDeath(enemies.tag[k], enemies.grp[k]);
     if (T.deathCloud) enemies.addCloud(x, z);
     const luck = 1 + U.luck * 0.5;
     if (Math.random() < MEAT_CHANCE) pickups.dropMeat(x, z, groundAt);
@@ -96,10 +100,12 @@ export function createFlow(w, onRunEnd) {
     if (!S.finalBoss && S.t >= FINAL_AT && boss.state === 'gone') {
       S.finalBoss = true;
       boss.spawn(S, map.meta.playableBounds - 8, true);
+      logMark('boss', S.t);
       showBossBar(t('boss.final'));
       showBanner(t('banner.bossFinal'), true);
     } else if (S.t >= S.nextBoss && boss.state === 'gone' && (S.t < FINAL_AT - 30 || S.endless)) {
       boss.spawn(S, map.meta.playableBounds - 8);
+      logMark('boss', S.t);
       S.nextBoss += S.endless ? 90 : 120;
       showBossBar(boss.n > 1 ? t('boss.nameN', { n: boss.n }) : t('boss.name'));
       showBanner(t('banner.boss'), true);
@@ -135,6 +141,7 @@ export function createFlow(w, onRunEnd) {
     if (S.xp < S.next || S.dead) return;
     S.xp -= S.next; S.lvl++; S.next = Math.floor(6 + S.lvl * 4.5 + Math.max(0, S.lvl - 25) ** 2 * 1.2);
     S.levelPending = LEVEL_DELAY;
+    logMark('level', S.t);
     slowmo(0.3, LEVEL_DELAY);
     levelUp(S.x, S.y, S.z);
     eachInRadius(enemies, S.x, S.z, 7, k => {
@@ -162,6 +169,7 @@ export function createFlow(w, onRunEnd) {
 
   function openChest(c) {
     S.paused = true;
+    logChest();
     const reward = chestReward();
     chestBurst(c.x, c.y, c.z, reward.rarity, RARITY[reward.rarity].fx);
     after(CHEST_UI_DELAY, () => {

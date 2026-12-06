@@ -1,7 +1,7 @@
 import { getLang, t } from './i18n/index.js';
 
 const SIZE = 120, REDRAW = 0.1;
-const SHRINE_COLORS = { bless: '#ffd34a', challenge: '#ff5a4a', spring: '#5fd0ff' };
+const SHRINE_COLORS = { bless: '#FFC85C', challenge: '#FF653F', spring: '#C9C6EE' };
 
 function hexRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -49,12 +49,12 @@ export function createMinimap(canvas, label, map) {
       timer = REDRAW;
       g.drawImage(base, 0, 0);
       for (const s of w.events.shrines) if (!s.used) dot(s.x, s.z, 2.5, SHRINE_COLORS[s.kind]);
-      for (const c of w.chests.list) dot(c.x, c.z, 2.5, '#ffb52e');
-      if (w.boss.on) dot(w.boss.x, w.boss.z, 4, '#ff3048');
+      for (const c of w.chests.list) dot(c.x, c.z, 2.5, '#FFC85C');
+      if (w.boss.on) dot(w.boss.x, w.boss.z, 4, '#FF653F');
       const [px, py] = toPx(S.x, S.z);
       g.save();
       g.translate(px, py); g.rotate(-S.face + Math.PI);
-      g.fillStyle = '#fff'; g.strokeStyle = '#3b2d4f'; g.lineWidth = 1.5;
+      g.fillStyle = '#fff'; g.strokeStyle = '#16115E'; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(0, -5); g.lineTo(3.6, 4); g.lineTo(-3.6, 4); g.closePath(); g.stroke(); g.fill();
       g.restore();
       const id = map.regionAt(S.x, S.z)?.id ?? 'plaza';

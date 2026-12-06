@@ -1,81 +1,84 @@
-/* Design tokens shared by the game and the landing page. Unit 4px, layout grid 8px. */
-@font-face { font-family: 'Galmuri14'; src: url(../fonts/Galmuri14.sub.woff2) format('woff2'); font-display: block; }
-@font-face { font-family: 'Galmuri11'; src: url(../fonts/Galmuri11.sub.woff2) format('woff2'); font-display: block; }
-@font-face { font-family: 'Press Start 2P'; src: url(../fonts/PressStart2P.woff2) format('woff2'); font-display: block; }
+/* Design tokens shared by every screen. Four brand colors; every other tone below is a tint or shade of them. */
+@font-face { font-family: 'Do Hyeon'; src: url(../fonts/DoHyeon-korean.sub.woff2) format('woff2'); font-display: block; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
+@font-face { font-family: 'Do Hyeon'; src: url(../fonts/DoHyeon-latin.sub.woff2) format('woff2'); font-display: block; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+25A0-25FF, U+2605-2606, U+2713, U+2715; }
 
 :root {
-  --ink-0: #070b18;
-  --navy-1: #0d1430;
-  --navy-2: #152046;
-  --navy-3: #1e2c5e;
-  --navy-4: #2b3c7c;
-  --hi: #3f55a8;
-  --text: #f2ecdc;
-  --text-2: #b6bfe2;
-  --text-3: #7482b6;
+  --ink: #16115E;
+  --indigo: #3730AA;
+  --coral: #FF653F;
+  --gold: #FFC85C;
 
-  --lime: #92e63c; --lime-dk: #4a9a1c; --lime-hi: #c4f57c;
-  --red: #ff5252; --red-dk: #a82c3c; --red-hi: #ff8a8a;
-  --amber: #ffc83d; --amber-dk: #c48a18; --amber-hi: #ffe38a;
-  --cyan: #48d6f2; --cyan-dk: #2a8ab8; --cyan-hi: #9aebfa;
-  --violet: #a870ff; --violet-dk: #6538c0; --violet-hi: #cfb0ff;
+  --ink-dk: #0E0A42;
+  --ink-lt: #1D186F;
+  --indigo-dk: #241C8A;
+  --indigo-hi: #6C65D1;
+  --indigo-lt: #8F8AD6;
+  --indigo-pale: #C9C6EE;
+  --coral-hi: #FF9A7A;
+  --coral-mid: #FF8247;
+  --coral-dk: #B33A4B;
+  --gold-hi: #FFE3A6;
+  --gold-dk: #F29A48;
 
-  --r0: #b4aa9c; --r1: #4fb4ff; --r2: #a774ff; --r3: #ffb020;
+  --text: #FFF3DC;
+  --text-2: #D8D3F0;
+  --text-3: #9A95DB;
 
-  --u: 4px;
+  --r0: #C9C6EE; --r1: #8F8AD6; --r2: #FF653F; --r3: #FFC85C;
+
+  --cut: 10px;
+  --edge: 3px;
+  --lift: 6px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
 
-  --ol: var(--ink-0);
-  --lift: 8px;
-  --backdrop: rgba(5, 8, 20, .72);
-  --focus: #ffffff;
+  --backdrop: rgba(14, 10, 66, .78);
+  --focus: #FFF3DC;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 
-  --cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --ff: 'Galmuri14', var(--cjk);
-  --ff-sm: 'Galmuri11', var(--cjk);
-  --ff-num: 'Press Start 2P', 'Galmuri11', var(--cjk);
+  --cjk: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --ff: 'Do Hyeon', var(--cjk);
+  --ff-sm: system-ui, -apple-system, 'Segoe UI', var(--cjk);
+  --ff-num: 'Do Hyeon', var(--cjk);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
+
+  /* Faceted outline: top-left and bottom-right corners cut. Used by the ::before/::after pair in components.css. */
+  --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --shape-out: polygon(calc(var(--cut) + var(--edge)) 0, 100% 0, 100% calc(100% - var(--cut) - var(--edge)), calc(100% - var(--cut) - var(--edge)) 100%, 0 100%, 0 calc(var(--cut) + var(--edge)));
 }
 
-*, *::before, *::after {
-  box-sizing: border-box; -webkit-tap-highlight-color: transparent;
-  --px: 0 -4px 0 0 var(--ol), 0 4px 0 0 var(--ol), -4px 0 0 0 var(--ol), 4px 0 0 0 var(--ol);
-  --px2: 0 -2px 0 0 var(--ol), 0 2px 0 0 var(--ol), -2px 0 0 0 var(--ol), 2px 0 0 0 var(--ol);
-}
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
 body {
-  font: 14px/20px var(--ff);
-  font-synthesis: none;
+  font: 15px/22px var(--ff-sm);
   color: var(--text);
-  background: var(--navy-1);
-  -webkit-font-smoothing: none;
-  text-rendering: optimizeSpeed;
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
-h1, h2, h3, p { margin: 0; font-weight: 400; }
+h1, h2, h3, h4, p { margin: 0; font-weight: 400; }
 .hidden { display: none !important; }
 :focus { outline: none; }
-:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-.cap { font: 11px/16px var(--ff-sm); color: var(--text-3); }
+.cap { font: 13px/18px var(--ff-sm); color: var(--text-3); }
 .num { font-family: var(--ff-num); font-variant-numeric: tabular-nums; }
 
-svg.i { display: inline-block; flex: none; vertical-align: middle; width: 16px; height: 16px; shape-rendering: crispEdges; }
+svg.i { display: inline-block; flex: none; vertical-align: middle; width: 20px; height: 20px; }
 svg.i2 { width: 32px; height: 32px; }
 svg.i3 { width: 48px; height: 48px; }
 svg.i4 { width: 64px; height: 64px; }
 
 .wordmark {
   display: flex; flex-direction: column; align-items: center;
-  font: 48px/1 var(--ff-num); letter-spacing: 0; color: var(--text);
-  text-shadow: 4px 0 var(--ink-0), -4px 0 var(--ink-0), 0 4px var(--ink-0), 0 -4px var(--ink-0), 4px 4px var(--ink-0), -4px 4px var(--ink-0), 4px -4px var(--ink-0), -4px -4px var(--ink-0), 8px 8px 0 var(--navy-4), 4px 8px 0 var(--navy-4), 8px 4px 0 var(--navy-4);
+  font: 56px/1 var(--ff-num); letter-spacing: 2px; color: var(--text);
+  text-shadow: 0 5px 0 var(--indigo), 0 9px 0 var(--ink-dk), 3px 0 0 var(--ink-dk), -3px 0 0 var(--ink-dk), 0 -3px 0 var(--ink-dk);
 }
-.wordmark span + span { color: var(--amber); margin-top: 12px; }
-@media (max-width: 640px), (max-height: 520px) { .wordmark { font-size: 32px; } }
+.wordmark span + span { color: var(--gold); margin-top: 8px; text-shadow: 0 5px 0 var(--gold-dk), 0 9px 0 var(--ink-dk), 3px 0 0 var(--ink-dk), -3px 0 0 var(--ink-dk), 0 -3px 0 var(--ink-dk); }
+@media (max-width: 640px), (max-height: 520px) { .wordmark { font-size: 40px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

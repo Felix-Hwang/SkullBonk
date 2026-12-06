@@ -1,8 +1,10 @@
 import { loadAssets } from './assets.js';
 import { bootDone, bootFail, bootProgress, hasWebGL } from './boot.js';
 import { initBench } from './bench.js';
+import { createAutoQuality } from './autoquality.js';
 import { createBoss } from './boss.js';
 import { createChests } from './chests.js';
+import { createCountdown } from './countdown.js';
 import { updateChestArrows } from './chestui.js';
 import { resetCombat, tickCombat } from './combat.js';
 import { clearDmgNums, initDmgNums, resetDmgBudget, updateDmgNums } from './dmgnums.js';
@@ -26,6 +28,7 @@ import { createMinimap } from './minimap.js';
 import { initPause } from './pause.js';
 import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
+import { resetRunlog, logSample } from './runlog.js';
 import { showResults } from './results.js';
 import { createView, followCamera, prewarm, snapCamera } from './scene.js';
 import { anyOpen, armBack, closeAll, closeScreen, initScreens, onStackChange, registerScreen } from './screens.js';
@@ -35,6 +38,7 @@ import { hideTitle, initTitle, showTitle } from './title.js';
 import { wipe } from './transition.js';
 import { initTutorial } from './tutorial.js';
 import { resetState, S, U } from './state.js';
+import { createWaves } from './waves.js';
 import { applyWater } from './water.js';
 import { hideGroundCover } from './cover.js';
 import { createArsenal } from './weapons/index.js';
@@ -85,10 +89,12 @@ w.events = createEvents(view.scene, map, w.enemies, {
   bless: s => flow.openChest({ x: s.x, y: s.y, z: s.z }),
   challengeDone: s => { w.chests.drop(s.x + 1.5, s.z); w.chests.drop(s.x - 1.5, s.z); },
 });
+w.waves = createWaves(w.enemies);
 input.onJump = () => w.player.jump(S, U);
 const minimap = createMinimap($('mm'), $('mmName'), map);
 const ambient = createAmbient(view, quality.ambient);
-initSettingsUi(view, isTouch);
+const autoQuality = createAutoQuality(view, isTouch);
+initSettingsUi(autoQuality);
 initMetaUi();
 initTutorial();
 if (DEBUG) {
@@ -103,16 +109,27 @@ const isPlaying = () => phase === 'play' && !S.dead;
 for (const id of ['altar', 'codex', 'settings', 'credits']) registerScreen(id);
 for (const id of ['levelup', 'chest', 'over']) registerScreen(id, { closable: false });
 initScreens();
-onStackChange(stack => { if (phase === 'play') S.paused = stack.length > 0; });
+const countdown = createCountdown($('countdown'), () => { S.paused = anyOpen(); });
+let stackWasPause = false;
+onStackChange(stack => {
+  const leftPause = stackWasPause && !stack.includes('pause');
+  stackWasPause = stack.includes('pause');
+  if (phase !== 'play') return;
+  S.paused = stack.length > 0;
+  if (stack.length > 0) countdown.cancel();
+  else if (leftPause) { S.paused = true; countdown.start(); }
+});
 initPause({ isPlaying, onAbandon: () => { closeAll(); endRun('abandon'); } });
 initTitle(() => wipe(startRun));
 addEventListener('langchange', () => { refreshHudText(S); renderInventory(S); });
 
 function reset() {
+  countdown.cancel();
+  autoQuality.restart();
   resetState();
   applyMeta(S, U);
-  resetCombat(); resetTime(); resetShake(); clearFx(); clearDmgNums();
-  for (const k of ['enemies', 'pickups', 'weapons', 'boss', 'shots', 'chests', 'events']) w[k].clear();
+  resetRunlog(); resetCombat(); resetTime(); resetShake(); clearFx(); clearDmgNums();
+  for (const k of ['enemies', 'pickups', 'weapons', 'boss', 'shots', 'chests', 'events', 'waves']) w[k].clear();
   hideBossBar();
   input.camYaw = 0;
   snapCamera(S);
@@ -123,6 +140,7 @@ function reset() {
 
 function endRun(outcome) {
   phase = 'over';
+  countdown.cancel();
   S.paused = true;
   const souls = soulsFor(S);
   bankSouls(souls);
@@ -143,6 +161,7 @@ function update(dt) {
   trackRegion();
   w.player.move(dt, S, U, readMove(dt), input.camYaw, map);
   w.enemies.spawnTick(dt, S);
+  w.waves.update(S);
   w.enemies.update(dt, S, flow.enemyHurt, w.shots);
   w.shots.update(dt, S, groundAt, flow.enemyHurt);
   const thrown = w.weapons.update(dt, groundAt);
@@ -155,6 +174,7 @@ function update(dt) {
   w.chests.update(dt, S);
   w.events.update(dt, S);
   flow.update(dt);
+  logSample(dt, S);
   tickCombat(dt);
 }
 
@@ -192,6 +212,8 @@ function frame(now) {
   const t0 = performance.now();
   const T = tickTime(realDt);
   resetFrameBudgets(); resetDmgBudget();
+  countdown.tick(realDt);
+  autoQuality.update(realDt, phase === 'play' && !S.paused);
   if (!S.paused) { update(T.game); updateHud(S); }
   if (!S.dead && !anyOpen()) flow.checkLevel(realDt);
   updateCombo(S, S.paused ? 0 : realDt);

@@ -2,10 +2,10 @@ import { localize, t } from './i18n/index.js';
 
 // Chest items. rarity: 0 common, 1 rare, 2 epic, 3 legendary.
 export const RARITY = [
-  { id: 'common', color: '#b4aa9c', fx: [1.6, 1.5, 1.3], weight: 60 },
-  { id: 'rare', color: '#4fb4ff', fx: [0.5, 1.2, 2.4], weight: 28 },
-  { id: 'epic', color: '#a774ff', fx: [1.4, 0.5, 2.2], weight: 10 },
-  { id: 'legendary', color: '#ffb020', fx: [2.2, 1.5, 0.35], weight: 2 },
+  { id: 'common', color: '#C9C6EE', fx: [1.6, 1.5, 1.3], weight: 60 },
+  { id: 'rare', color: '#8F8AD6', fx: [0.5, 1.2, 2.4], weight: 28 },
+  { id: 'epic', color: '#FF653F', fx: [1.4, 0.5, 2.2], weight: 10 },
+  { id: 'legendary', color: '#FFC85C', fx: [2.2, 1.5, 0.35], weight: 2 },
 ];
 
 export const ITEMS = [

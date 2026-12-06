@@ -22,11 +22,25 @@ export const settings = {
 
 export const DEBUG = new URLSearchParams(location.search).has('debug');
 
-export const qualityId = isTouch => settings.quality ?? (isTouch ? 'low' : 'high');
+export const qualityId = () => settings.quality ?? 'auto';
+
+// Without a pinned choice the device class picks the starting preset and autoquality.js adapts from there.
+export const startQuality = isTouch => settings.quality ?? (isTouch ? 'low' : 'high');
 
 export function qualityPreset(isTouch) {
-  return QUALITY[qualityId(isTouch)];
+  return QUALITY[startQuality(isTouch)];
 }
+
+// Render steps from cheapest to richest; auto quality walks this ladder. `low`, `mid`, `high` sit on 1, 3 and 5.
+export const LADDER = [
+  { fx: 0.3, bloom: false, res: 0.6 },
+  { fx: 0.3, bloom: false, res: 0.75 },
+  { fx: 0.6, bloom: false, res: 0.85 },
+  { fx: 0.6, bloom: false, res: 1 },
+  { fx: 1, bloom: true, res: 1 },
+  { fx: 1, bloom: true, res: 1.5 },
+];
+export const LADDER_AT = { low: 1, mid: 3, high: 5 };
 
 export function saveSettings() {
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode: settings last for this visit */ }

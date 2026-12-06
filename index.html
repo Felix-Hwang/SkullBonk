@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#070b18">
+<meta name="theme-color" content="#16115E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -19,9 +19,8 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/Galmuri14.sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Galmuri11.sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/DoHyeon-korean.sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/DoHyeon-latin.sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/layout.css">
@@ -35,11 +34,11 @@
   <main id="viewport">
     <canvas id="c"></canvas>
     <div id="hud">
-      <div id="xpbar" class="meter lime"><div id="xpfill" class="fill"></div></div>
+      <div id="xpbar" class="meter gold"><div id="xpfill" class="fill"></div></div>
       <div class="hud-tl">
         <div id="lvl" class="lvbadge">LV 1</div>
         <div class="hpbar">
-          <div class="meter red"><div id="hpfill" class="fill"></div></div>
+          <div class="meter coral"><div id="hpfill" class="fill"></div></div>
           <div id="hptext"><span data-icon="heart"></span><span id="hpnum">100 / 100</span><span id="shieldIc" data-icon="shield"></span></div>
         </div>
       </div>
@@ -49,8 +48,9 @@
       </div>
       <button id="pauseBtn" class="icon-btn" type="button" data-i18n-aria="ui.pause"><span data-icon="pause" data-size="2"></span></button>
       <div id="minimap"><canvas id="mm" width="120" height="120"></canvas><div id="mmName"></div></div>
-      <div id="boss"><div id="bossname"></div><div id="bossbar" class="meter violet"><div id="bossfill" class="fill"></div></div></div>
+      <div id="boss"><div id="bossname"></div><div class="meter-wrap boss"><div id="bossbar" class="meter coral"><div id="bossfill" class="fill"></div></div></div></div>
       <div id="banner"></div>
+      <div id="countdown" class="hidden" aria-live="assertive"></div>
       <div id="combo"></div>
       <div id="stats" class="debug-only"></div>
       <div id="arrows"></div>
@@ -83,8 +83,8 @@
     <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
     <p class="tagline" data-i18n="ui.tagline"></p>
     <nav class="menu">
-      <button id="playBtn" data-autofocus class="btn amber lg" type="button"><span data-icon="play" data-size="2"></span><span class="grow" data-i18n="ui.play"></span></button>
-      <button id="altarBtn" class="btn cyan lg" type="button"><span data-icon="soul" data-size="2"></span><span class="grow" data-i18n="ui.altar"></span><b id="souls" class="count">0</b><i id="altarDot" class="dot hidden"></i></button>
+      <button id="playBtn" data-autofocus class="btn gold lg" type="button"><span data-icon="play" data-size="2"></span><span class="grow" data-i18n="ui.play"></span></button>
+      <button id="altarBtn" class="btn bright lg" type="button"><span data-icon="soul" data-size="2"></span><span class="grow" data-i18n="ui.altar"></span><b id="souls" class="count">0</b><i id="altarDot" class="dot hidden"></i></button>
       <button id="codexBtn" class="btn lg" type="button"><span data-icon="book" data-size="2"></span><span class="grow" data-i18n="ui.codex"></span><b id="codexMini" class="count"></b></button>
       <button id="titleSettings" class="btn lg" type="button"><span data-icon="gear" data-size="2"></span><span class="grow" data-i18n="ui.settings"></span></button>
     </nav>
@@ -132,7 +132,7 @@
       </div>
       <div class="tabpanel hidden" data-panel="video">
         <div class="field"><label data-i18n="settings.quality"></label><div class="seg">
-          <button type="button" data-quality="low" data-i18n="settings.low"></button><button type="button" data-quality="mid" data-i18n="settings.mid"></button><button type="button" data-quality="high" data-i18n="settings.high"></button>
+          <button type="button" data-quality="auto" data-i18n="settings.auto"></button><button type="button" data-quality="low" data-i18n="settings.low"></button><button type="button" data-quality="mid" data-i18n="settings.mid"></button><button type="button" data-quality="high" data-i18n="settings.high"></button>
         </div></div>
       </div>
       <div class="tabpanel stack hidden" data-panel="help">
@@ -164,7 +164,7 @@
         <li><span data-icon="crown" data-size="2"></span><span data-i18n="tutorial.tip3"></span></li>
       </ul>
     </div>
-    <footer><button id="tutorialOk" data-autofocus class="btn lime lg" type="button" data-i18n="tutorial.ok"></button></footer>
+    <footer><button id="tutorialOk" data-autofocus class="btn gold lg" type="button" data-i18n="tutorial.ok"></button></footer>
   </div>
 </div>
 
@@ -172,7 +172,7 @@
   <div class="sheet wide">
     <header><h2 data-i18n="prepare.title"></h2><button class="x" type="button" data-close data-i18n-aria="ui.close"><span data-icon="close"></span></button></header>
     <div class="body"><p class="sub" data-i18n="prepare.sub"></p><div id="prepareList" class="pickgrid"></div></div>
-    <footer><button id="prepareGo" class="btn lime lg" type="button" data-i18n="ui.go"></button></footer>
+    <footer><button id="prepareGo" class="btn gold lg" type="button" data-i18n="ui.go"></button></footer>
   </div>
 </div>
 
@@ -183,7 +183,7 @@
       <div id="pauseStats" class="snap"></div>
       <div id="pauseLoadout" class="loadout"></div>
       <div class="stack menu-stack">
-        <button id="resumeBtn" data-autofocus class="btn lime lg block" type="button"><span data-icon="play"></span><span data-i18n="ui.resume"></span></button>
+        <button id="resumeBtn" data-autofocus class="btn gold lg block" type="button"><span data-icon="play"></span><span data-i18n="ui.resume"></span></button>
         <button id="pauseSettings" class="btn block" type="button"><span data-icon="gear"></span><span data-i18n="ui.settings"></span></button>
         <button id="pauseHow" class="btn block" type="button"><span data-icon="book"></span><span data-i18n="ui.howToPlay"></span></button>
         <button id="abandonBtn" class="btn danger block" type="button"><span data-icon="back"></span><span data-i18n="menu.quit"></span></button>
@@ -197,7 +197,7 @@
   <div class="sheet narrow">
     <header><h2 id="confirmTitle"></h2></header>
     <div class="body"><p id="confirmDesc" class="sub"></p></div>
-    <footer class="split"><button id="confirmNo" data-autofocus class="btn" type="button" data-i18n="ui.no"></button><button id="confirmYes" class="btn red" type="button" data-i18n="ui.yes"></button></footer>
+    <footer class="split"><button id="confirmNo" data-autofocus class="btn" type="button" data-i18n="ui.no"></button><button id="confirmYes" class="btn coral" type="button" data-i18n="ui.yes"></button></footer>
   </div>
 </div>
 
@@ -214,7 +214,7 @@
   <div class="sheet bare center">
     <div id="chestSlot"></div>
     <div id="chestCard" class="hidden"><div id="chestRarity"></div><div id="chestName"></div><div id="chestDesc"></div></div>
-    <button id="chestBtn" class="btn lime lg hidden" type="button" data-i18n="chest.claim"></button>
+    <button id="chestBtn" class="btn gold lg hidden" type="button" data-i18n="chest.claim"></button>
   </div>
 </div>
 
@@ -222,15 +222,19 @@
   <div class="sheet wide">
     <div class="over-head"><div id="overRecord" class="ribbon hidden" data-i18n="results.record"></div><h2 id="overTitle"></h2></div>
     <div class="body">
+      <section id="overCause" class="cause hidden"></section>
       <div id="overStats" class="tiles"></div>
+      <h3 data-i18n="results.danger"></h3><div id="overChart" class="chart"></div><p id="overCall" class="sub call-text"></p>
+      <h3 data-i18n="results.highlights"></h3><div id="overHighlights" class="tiles"></div>
       <h3 data-i18n="results.damage"></h3><div id="overDmg"></div>
       <h3 data-i18n="results.items"></h3><div id="overItems"></div>
+      <p id="overHint" class="hint hidden"></p>
     </div>
     <footer class="over-foot">
       <div class="over-actions">
-        <button id="retryBtn" data-autofocus class="btn lime lg primary" type="button"><span data-icon="play"></span><span data-i18n="ui.retry"></span></button>
-        <button id="continueBtn" class="btn amber" type="button" data-i18n="ui.endless"></button>
-        <button id="overAltarBtn" class="btn cyan" type="button"><span data-icon="soul"></span><span data-i18n="ui.toAltar"></span></button>
+        <button id="retryBtn" data-autofocus class="btn gold lg primary" type="button"><span data-icon="play"></span><span data-i18n="ui.retry"></span></button>
+        <button id="continueBtn" class="btn gold" type="button" data-i18n="ui.endless"></button>
+        <button id="overAltarBtn" class="btn bright" type="button"><span data-icon="soul"></span><span data-i18n="ui.toAltar"></span></button>
         <button id="menuBtn" class="btn" type="button" data-i18n="ui.menu"></button>
       </div>
     </footer>
@@ -240,13 +244,13 @@
 <div id="boot">
   <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
   <div class="boot-skull" data-icon="skull" data-size="4"></div>
-  <div class="boot-bar"><div id="bootTrack" class="meter lime"><div id="bootFill" class="fill"></div></div></div>
+  <div class="boot-bar"><div id="bootTrack" class="meter gold"><div id="bootFill" class="fill"></div></div></div>
   <p id="bootText" class="boot-text"></p>
   <p id="bootTip" class="boot-tip"></p>
-  <div id="bootError" class="boot-error hidden"><p id="bootErrorText"></p><button id="bootRetry" class="btn amber" type="button" data-i18n="boot.retry"></button></div>
+  <div id="bootError" class="boot-error hidden"><p id="bootErrorText"></p><button id="bootRetry" class="btn gold" type="button" data-i18n="boot.retry"></button></div>
   <div id="bootStall" class="boot-error">
     <p>The game couldn't load. Please check your connection.<br>게임을 불러오지 못했어요. 연결을 확인해 주세요.</p>
-    <button class="btn amber" type="button" onclick="location.reload()">Retry · 다시 시도</button>
+    <button class="btn gold" type="button" onclick="location.reload()">Retry · 다시 시도</button>
   </div>
 </div>
 

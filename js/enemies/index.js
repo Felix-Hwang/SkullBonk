@@ -2,13 +2,13 @@ import { fx } from '../fx/index.js';
 import { shockSpark, spawnPuff } from '../fx/presets.js';
 import { BEHAVIORS } from './behaviors.js';
 import { createEnemyRender } from './render.js';
-import { ELITE, ELITE_CHANCE, pickType, TYPES } from './types.js';
+import { ELITE, ELITE_CHANCE, pickType, SPEED_GROWTH, SPEED_RAMP, TYPES } from './types.js';
 
 export const EMAX = 3000;
 const CELL = 2, DIE_TIME = 0.12, RISE_TIME = 0.3;
 const FLOATS = ['x', 'z', 'y', 'yoff', 'hp', 'maxHp', 'spd', 'scale', 'flash', 'phase', 'atk', 'kx', 'kz',
   'st', 'sv', 'dieT', 'rise', 'freeze', 'slow', 'shock'];
-const BYTES = ['type', 'mode', 'elite', 'revived', 'dying', 'tag'];
+const BYTES = ['type', 'mode', 'elite', 'revived', 'dying', 'tag', 'grp'];
 export const TAG_TREASURE = 1, TAG_CHALLENGE = 2;
 const TREASURE_LIFE = 10;
 
@@ -63,10 +63,10 @@ export function createEnemies(vats, scene, map) {
     const isElite = elite ?? Math.random() < ELITE_CHANCE;
     E.type[k] = type; E.elite[k] = isElite ? 1 : 0;
     E.maxHp[k] = E.hp[k] = T.hp * (1 + S.t / 240) * (isElite ? ELITE.hp : 1);
-    E.spd[k] = T.spd * (0.92 + Math.random() * 0.16);
+    E.spd[k] = T.spd * (0.92 + Math.random() * 0.16) * (1 + SPEED_GROWTH * Math.min(1, S.t / SPEED_RAMP));
     E.scale[k] = T.scale * (0.92 + Math.random() * 0.16) * (isElite ? ELITE.scale : 1);
     for (const f of ['flash', 'kx', 'kz', 'st', 'sv', 'freeze', 'slow', 'shock', 'yoff']) E[f][k] = 0;
-    E.mode[k] = 0; E.revived[k] = 0; E.dying[k] = 0; E.tag[k] = 0; E.atk[k] = -1;
+    E.mode[k] = 0; E.revived[k] = 0; E.dying[k] = 0; E.tag[k] = 0; E.grp[k] = 0; E.atk[k] = -1;
     E.phase[k] = Math.random() * 2; E.rise[k] = 1;
     E.y[k] = map.groundAt(E.x[k], E.z[k]);
     if (puffBudget-- > 0) spawnPuff(E.x[k], E.y[k], E.z[k], T.flying);
@@ -85,6 +85,15 @@ export function createEnemies(vats, scene, map) {
         const extra = T.horde[0] + Math.floor(Math.random() * (T.horde[1] - T.horde[0]));
         for (let i = 1; i < extra && E.count < E.cap; i++) E.spawn(S, E.x[k] + (Math.random() - 0.5) * 5, E.z[k] + (Math.random() - 0.5) * 5, type, false);
       }
+    }
+  };
+
+  // A closed circle of weakened enemies around (cx, cz): cuts off the escape routes without being a wall of health.
+  E.spawnRing = (S, cx, cz, count, radius, type, hpScale) => {
+    for (let i = 0; i < count && E.count < E.cap; i++) {
+      const a = i / count * Math.PI * 2;
+      const k = E.spawn(S, cx + Math.cos(a) * radius, cz + Math.sin(a) * radius, type, false);
+      if (k >= 0) E.hp[k] = E.maxHp[k] = E.maxHp[k] * hpScale;
     }
   };
 
@@ -140,7 +149,7 @@ export function createEnemies(vats, scene, map) {
     else {
       if (E.atk[k] >= 0 && S.t - E.atk[k] > render.attackTime[E.type[k]]) E.atk[k] = -1;
       if (E.atk[k] < 0 && c.d < 1.6 * E.scale[k] + 0.4) E.atk[k] = S.t;
-      BEHAVIORS[T.behavior](E, k, T, c, move);
+      BEHAVIORS[(E.elite[k] && T.eliteBehavior) || T.behavior](E, k, T, c, move);
     }
     if (E.shock[k] > 0) { move.x *= 0.2; move.z *= 0.2; }
     separate(k);
@@ -184,7 +193,7 @@ export function createEnemies(vats, scene, map) {
       const y = map.groundAt(cl.x, cl.z);
       if (Math.random() < dt * 25) fx.smoke.emit(cl.x + (Math.random() - 0.5) * 2.4, y + 0.4, cl.z + (Math.random() - 0.5) * 2.4,
         0, 0.6, 0, 0.9, 1, 2, [0.55, 0.85, 0.3], { alpha: 0.5 });
-      if (Math.hypot(S.x - cl.x, S.z - cl.z) < 1.8 && S.y - y < 1.5) hurtPlayer(4, -1);
+      if (Math.hypot(S.x - cl.x, S.z - cl.z) < 1.8 && S.y - y < 1.5) hurtPlayer(4, -1, 'spores');
     }
   }
 
