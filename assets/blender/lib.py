@@ -441,6 +441,7 @@ def export_glb(objs, path, **kw):
             if c.hide_viewport:
                 c.hide_viewport = False
                 unhidden.append(c)
+        o.hide_viewport = False
         o.hide_set(False)
         o.select_set(True)
     view.objects.active = objs[0]

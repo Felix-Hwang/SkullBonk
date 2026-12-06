@@ -2,7 +2,7 @@
 import math
 
 from lib import animate
-from enemy_rig import ATTACK_FRAMES, RUN_FRAMES, biped_spec, face, limbs, on_ball, r, run_cycle
+from enemy_rig import ATTACK_FRAMES, RUN_FRAMES, biped_spec, face, limbs, on_ball, r, run_cycle, swing_attack
 
 
 # ---- slime -------------------------------------------------------------------------------
@@ -135,7 +135,38 @@ def ghost_anims(arm):
     return run, attack
 
 
+# ---- goblin ------------------------------------------------------------------------------
+
+GOBLIN_DIM = dict(leg=0.3, torso=0.36, shoulder=0.2, arm=0.36, hip=0.1, head=0.36)
+GOBLIN = {"spec": biped_spec(**GOBLIN_DIM),
+          "colors": {"skin": 0x74cc52, "ear": 0xf08a9a, "cloth": 0x9a6a3e, "belt": 0x5a3e2c, "pupil": 0x3a2414,
+                     "eye": 0xfff0a0, "tooth": 0xfff8ea, "wood": 0x8a5a44}}
+
+
+def goblin_parts(B, M):
+    d, hr = GOBLIN_DIM, 0.3
+    c = (0, -0.02, d['leg'] + d['torso'] + hr * 0.72)
+    B.ball(0.2, (0, 0, 0.5), M['cloth'], "spine", scale=(1.0, 0.8, 1.0), segs=8, rings=5)
+    B.cyl(0.2, 0.2, 0.06, (0, 0, 0.36), M['belt'], "hips", segs=8, soft=True)
+    B.ball(hr, c, M['skin'], "head", scale=(1.1, 1, 0.95), segs=8, rings=6)
+    face(B, M, c, hr, "head", eye=0.32, gap=0.4, height=0.08)
+    for s in (1, -1):
+        B.cyl(0.11, 0.0, 0.34, (s * (hr + 0.12), c[1] + 0.02, c[2] + 0.05), M['skin'], "head", rot=(0, s * 1.25, 0), segs=4)
+        B.disc(0.06, (s * (hr + 0.1), c[1] - 0.05, c[2] + 0.04), M['ear'], "head", (0, -1, 0), scale=(2.2, 0.8), segs=4)
+        B.cyl(0.025, 0.0, 0.06, (s * 0.07, c[1] - hr * 0.9, c[2] - hr * 0.5), M['tooth'], "head", rot=(math.pi, 0, 0), segs=3)
+    limbs(B, M, d, 0.15, 'skin')
+    B.seg((-0.27, -0.06, 0.18), (-0.27, -0.3, 0.9), 0.03, 0.07, M['wood'], "forearm.R", segs=5, soft=True)
+
+
+def goblin_anims(arm):
+    run = run_cycle(arm, "EN_goblin_Run", stride=0.75, bounce=0.06, lean=0.18, swing=0.5,
+                    arms={"upperarm.R": r(-0.5, 0, 0.1), "forearm.R": r(-0.5)})
+    attack = swing_attack(arm, "EN_goblin_Attack", lean=0.18)
+    return run, attack
+
+
 MONSTERS = {
+    "goblin": (GOBLIN, goblin_parts, goblin_anims),
     "slime": (SLIME, slime_parts, slime_anims),
     "bat": (BAT, bat_parts, bat_anims),
     "mushroom": (MUSHROOM, mushroom_parts, mushroom_anims),

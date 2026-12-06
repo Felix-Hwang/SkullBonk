@@ -15,14 +15,20 @@ class Scaled:
     def __init__(self, builder):
         self.b = builder
 
-    def box(self, size, loc, mat, bone, rot=(0, 0, 0), bevel=0.0, taper=None):
-        self.b.box(s3(size), s3(loc), mat, bone, rot=rot, bevel=bevel * K, taper=taper)
+    def box(self, size, loc, mat, bone, rot=(0, 0, 0), bevel=0.0, taper=None, **shade):
+        self.b.box(s3(size), s3(loc), mat, bone, rot=rot, bevel=bevel * K, taper=taper, **shade)
 
-    def seg(self, a, b, r1, r2, mat, bone, segs=6):
-        self.b.seg(s3(a), s3(b), r1 * K, r2 * K, mat, bone, segs=segs)
+    def seg(self, a, b, r1, r2, mat, bone, segs=8):
+        self.b.seg(s3(a), s3(b), r1 * K, r2 * K, mat, bone, segs=segs, soft=True)
 
-    def ball(self, r, loc, mat, bone, segs=8, rings=5):
+    def ball(self, r, loc, mat, bone, segs=10, rings=7):
         self.b.ball(r * K, s3(loc), mat, bone, segs=segs, rings=rings)
+
+    def eyes(self, loc, gap, size, cols, bone):
+        lib.eyes(self.b, s3(loc), gap * K, size * K, cols, bone, look=(0.05, -0.1), segs=10)
+
+    def blush(self, loc, gap, size, mat, bone):
+        lib.blush(self.b, s3(loc), gap * K, size * K, mat, bone)
 
     def cyl(self, r1, r2, d, loc, mat, bone, rot=(0, 0, 0), segs=6):
         self.b.cyl(r1 * K, r2 * K, d * K, s3(loc), mat, bone, rot=rot, segs=segs)
@@ -35,6 +41,7 @@ def materials():
         gold=m("GK_Gold", 0xf2b84b, 0.35), gem=m("GK_Gem", 0xe8506b, 0.3, emit=1.5),
         cape=m("GK_Cape", 0xb8304a), cape2=m("GK_CapeInner", 0x6a2a6e), fur=m("GK_Fur", 0xe8dcc0, 0.95),
         eye=m("GK_Eye", 0xff5a6e, 0.4, emit=2.5), dark=m("GB_Dark", 0x241a2c), tooth=m("GB_Tooth", 0xfff1d6, 0.6),
+        sclera=m("GK_Sclera", 0xffffff, 0.5), shine=m("GK_Shine", 0xffffff, 0.3, emit=1.0), blush=m("GK_Blush", 0xff8aa6),
         wood=m("GB_Wood", 0x7a4a3a), belt=m("GB_Belt", 0x4a3226, 0.7), metal=m("GB_Metal", 0x9ea1b4, 0.4),
         ear=m("GB_EarInner", 0xd9707a),
     )
@@ -81,10 +88,10 @@ def body(B, M):
 def head(B, M):
     B.box((0.6, 0.52, 0.46), (0, -0.05, 1.27), M['skin'], "head", bevel=0.1, taper=(0.9, 0.9))
     B.box((0.6, 0.1, 0.08), (0, -0.31, 1.37), M['skin2'], "head", bevel=0.03)
+    B.eyes((0.14, -0.322, 1.28), 0.14, 0.1, (M['sclera'], M['eye'], M['shine']), "head")
+    B.blush((0.24, -0.322, 1.19), 0.24, 0.045, M['blush'], "head")
     for s in (1, -1):
-        B.box((0.15, 0.05, 0.11), (s * 0.13, -0.31, 1.28), M['eye'], "head", bevel=0.015)
-        B.box((0.05, 0.03, 0.07), (s * 0.12, -0.34, 1.28), M['dark'], "head")
-        B.box((0.18, 0.05, 0.05), (s * 0.13, -0.33, 1.37), M['skin2'], "head", rot=(0, s * -0.4, 0))
+        B.box((0.18, 0.05, 0.05), (s * 0.14, -0.33, 1.41), M['skin2'], "head", rot=(0, s * -0.4, 0), bevel=0.02)
     B.box((0.16, 0.22, 0.16), (0, -0.37, 1.19), M['skin2'], "head", bevel=0.05, taper=(0.7, 0.7))
     B.box((0.42, 0.06, 0.04), (0, -0.3, 1.11), M['dark'], "head")
     B.box((0.52, 0.36, 0.16), (0, -0.14, 1.06), M['skin'], "jaw", bevel=0.05)

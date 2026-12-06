@@ -19,38 +19,38 @@ def prop(fn):
 
 @prop
 def tree_round(b):
-    b.box((0.45, 0.45, 1.5), (0, 0, 0.75), TRUNK, None, bevel=0.05)
-    b.box((0.25, 0.2, 0.5), (0.3, 0, 1.2), TRUNK, None, rot=(0, 0.8, 0))
-    b.box((2.3, 2.3, 1.2), (0, 0, 2.1), 0x3f8a3a, None, bevel=0.15)
-    b.box((1.6, 1.6, 1.0), (0.1, -0.1, 2.95), 0x4f9c42, None, bevel=0.12, rot=(0, 0, 0.3))
-    b.box((0.9, 0.9, 0.7), (-0.1, 0.05, 3.65), 0x5fb043, None, bevel=0.1, rot=(0, 0, 0.7))
-    b.box((0.9, 0.9, 0.6), (0.95, 0.4, 2.4), 0x4f9c42, None, bevel=0.1, rot=(0, 0, 0.4))
+    b.cyl(0.24, 0.18, 1.7, (0, 0, 0.85), TRUNK, None, segs=7, soft=True)
+    b.seg((0.05, 0, 1.2), (0.45, 0.05, 1.65), 0.09, 0.06, TRUNK, None, segs=5, soft=True)
+    b.ball(1.2, (0, 0, 2.35), 0x48a046, None, scale=(1, 1, 0.82), segs=10, rings=7)
+    b.ball(0.8, (0.15, -0.15, 3.15), 0x5cb44c, None, scale=(1, 1, 0.85), segs=8, rings=6)
+    b.ball(0.62, (0.95, 0.35, 2.55), 0x56ac48, None, segs=8, rings=5)
+    b.ball(0.55, (-0.85, -0.3, 2.65), 0x52a646, None, segs=8, rings=5)
 
 
 @prop
 def tree_pine(b):
-    b.box((0.4, 0.4, 1.0), (0, 0, 0.5), TRUNK_DARK, None, bevel=0.04)
-    tiers = ((2.2, 1.25, 0x2f7a4a), (1.7, 2.15, 0x3a8c55), (1.2, 2.95, 0x2f7a4a), (0.6, 3.6, 0x3a8c55))
-    for i, (w, z, c) in enumerate(tiers):
-        b.box((w, w, 1.0), (0, 0, z), c, None, rot=(0, 0, i * 0.4), taper=(0.45, 0.45), bevel=0.05)
+    b.cyl(0.2, 0.16, 1.1, (0, 0, 0.55), TRUNK_DARK, None, segs=7, soft=True)
+    tiers = ((1.15, 1.25, 0x358a52), (0.9, 2.05, 0x40985c), (0.65, 2.8, 0x358a52), (0.38, 3.45, 0x40985c))
+    for i, (r, z, c) in enumerate(tiers):
+        b.cyl(r, 0.06, 1.05, (0, 0, z), c, None, segs=9, rot=(0, 0, i * 0.4))
 
 
 @prop
 def tree_dead(b):
-    b.box((0.5, 0.5, 2.4), (0, 0, 1.2), 0x6b5a6e, None, taper=(0.55, 0.55), bevel=0.05)
-    b.seg((0, 0, 1.5), (0.8, 0.1, 2.3), 0.1, 0.05, 0x6b5a6e, None, segs=5)
-    b.seg((0, 0, 1.9), (-0.6, -0.3, 2.7), 0.09, 0.04, 0x6b5a6e, None, segs=5)
-    b.seg((0.4, 0.05, 1.9), (0.5, 0.5, 2.5), 0.06, 0.03, 0x5a4a5e, None, segs=5)
-    b.box((0.8, 0.8, 0.15), (0, 0, 0.07), 0x5a4a5e, None, bevel=0.04, rot=(0, 0, 0.5))
+    b.cyl(0.26, 0.12, 2.4, (0, 0, 1.2), 0x6b5a6e, None, segs=7, soft=True)
+    b.seg((0, 0, 1.5), (0.8, 0.1, 2.3), 0.1, 0.05, 0x6b5a6e, None, segs=5, soft=True)
+    b.seg((0, 0, 1.9), (-0.6, -0.3, 2.7), 0.09, 0.04, 0x6b5a6e, None, segs=5, soft=True)
+    b.seg((0.4, 0.05, 1.9), (0.5, 0.5, 2.5), 0.06, 0.03, 0x5a4a5e, None, segs=5, soft=True)
+    b.cyl(0.42, 0.3, 0.16, (0, 0, 0.07), 0x5a4a5e, None, segs=7)
 
 
 @prop
 def bush(b):
-    b.rock(0.6, (0, 0, 0.45), 0x4a9a3c, scale=(1, 1, 0.8), seed=1, jitter=0.12)
-    b.rock(0.45, (0.55, 0.2, 0.35), 0x5fb043, scale=(1, 1, 0.8), seed=2, jitter=0.12)
-    b.rock(0.4, (-0.45, -0.25, 0.3), 0x3f8a3a, scale=(1, 1, 0.8), seed=3, jitter=0.12)
-    for x, y, z in ((0.2, -0.45, 0.6), (-0.2, 0.3, 0.8), (0.6, -0.1, 0.6)):
-        b.box((0.1, 0.1, 0.1), (x, y, z), 0xe8506b, None)
+    b.ball(0.6, (0, 0, 0.42), 0x4ea440, None, scale=(1, 1, 0.8), segs=8, rings=6)
+    b.ball(0.45, (0.55, 0.2, 0.33), 0x62b44a, None, scale=(1, 1, 0.8), segs=7, rings=5)
+    b.ball(0.4, (-0.45, -0.25, 0.3), 0x46963e, None, scale=(1, 1, 0.8), segs=7, rings=5)
+    for x, y, z in ((0.2, -0.5, 0.62), (-0.2, 0.3, 0.86), (0.6, -0.15, 0.62)):
+        b.ball(0.07, (x, y, z), 0xf06a84, None, segs=5, rings=3)
 
 
 @prop
@@ -97,14 +97,14 @@ def pillar_broken(b):
 
 @prop
 def bone_pile(b):
-    b.box((0.4, 0.36, 0.34), (0, 0, 0.2), BONE, None, bevel=0.05, rot=(0.2, 0, 0.4))
+    b.ball(0.2, (0, 0, 0.2), BONE, None, scale=(1, 0.95, 0.9), rot=(0.2, 0, 0.4), segs=7, rings=5)
     for s in (1, -1):
         b.box((0.1, 0.04, 0.09), (s * 0.08 + 0.06, -0.17, 0.24), 0x241a2c, None, rot=(0.2, 0, 0.4))
     bones = (((0.5, 0.2, 0.06), (-0.3, 0.6, 0.08)), ((-0.6, -0.1, 0.05), (0.2, 0.45, 0.15)), ((0.4, -0.5, 0.05), (0.7, 0.1, 0.07)))
     for a, c in bones:
-        b.seg(a, c, 0.045, 0.045, BONE, None, segs=5)
-        b.box((0.1, 0.1, 0.08), a, BONE, None)
-        b.box((0.1, 0.1, 0.08), c, BONE, None)
+        b.seg(a, c, 0.045, 0.045, BONE, None, segs=5, soft=True)
+        b.ball(0.065, a, BONE, None, segs=5, rings=3)
+        b.ball(0.065, c, BONE, None, segs=5, rings=3)
 
 
 @prop

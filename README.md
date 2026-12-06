@@ -40,15 +40,17 @@ Blender 5.3에서 `assets/skull_bonk_assets.blend`를 열고 Python 콘솔에서
 
 ```python
 exec(open(r"C:/Source/SkullBonk/assets/blender/build_all.py", encoding="utf-8").read())
-run(["props", "pickups", "boss", "map", "vat", "enemies"])
+run(["characters", "props", "pickups", "boss", "map", "vat", "enemies"])
+renders.build(r"C:/Source/SkullBonk/game/img")  # 도감 초상화 + og.png
 ```
 
-결과물은 `assets/models/`에 저장됩니다. 해골과 고블린은 `.blend` 안에만 있습니다(스크립트 없음).
-몬스터 9종은 `enemy_rig.py`, `enemy_small.py`, `enemy_big.py`가 만들고 `enemies` 단계가 VAT로 굽습니다.
+결과물은 `assets/models/`에 저장됩니다. 해골과 고블린 원본은 `.blend` 안에만 있고(스크립트 없음),
+`characters` 단계가 모서리를 둥글리고 눈을 키운 사본(`*_Cute`)을 만들어 `skeleton.glb`, `goblin.glb`로 내보냅니다.
+몬스터 10종은 `enemy_rig.py`, `enemy_small.py`, `enemy_big.py`가 만들고 `enemies` 단계가 VAT(위치 + 법선)로 굽습니다.
 
 ## 에셋 규격
 
 - 1 유닛 = 1 m, 원점은 발밑, 정면은 +Z (three.js 기준)
 - `map.json`: 장애물(x, z, r, 절벽은 top), 지역 4곳, 성소 / `map_height.bin`: 321×321 float32 높이 (1 m 간격)
-- `goblin_lod_vat.*`: 군중용 고블린(504 삼각형). `assets/js/vat.js`로 InstancedMesh에서 재생
-- `enemy_<id>_vat.*`: 몬스터 9종(정점 120–216개), Run 12프레임 반복 + Attack 20프레임. 굽힌 목록은 `enemies.json`
+- `goblin_lod_vat.*`: 데모용 군중 고블린(423 삼각형). `assets/js/vat.js`로 InstancedMesh에서 재생
+- `enemy_<id>_vat.*`: 몬스터 10종(정점 136–313개, 삼각형 400개 이하), Run 12프레임 반복 + Attack 20프레임. `_vat_nrm.bin`은 프레임별 법선, `_EMIT` 속성은 발광 마스크. 굽힌 목록은 `enemies.json`
