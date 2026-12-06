@@ -70,6 +70,7 @@ def setup_scene(w, h, transparent):
     sc.render.line_thickness = 1.4
     for ls in sc.view_layers[0].freestyle_settings.linesets:
         ls.linestyle.color = OUTLINE
+        ls.select_crease = False
     world = sc.world or bpy.data.worlds.new("World")
     sc.world = world
     world.use_nodes = True

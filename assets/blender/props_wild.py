@@ -9,37 +9,6 @@ REED, REED_DARK, CATTAIL = 0x7a9a4a, 0x5f7a3a, 0x6b4a2a
 
 
 @prop
-def giant_mushroom(b):
-    b.cyl(0.45, 0.6, 3.0, (0, 0, 1.5), 0xf1e2c4, None, segs=8)
-    b.cyl(0.75, 0.75, 0.15, (0, 0, 2.2), 0xe6d2ae, None, segs=8)
-    b.cyl(2.3, 0.9, 1.1, (0, 0, 3.45), 0xd0484a, None, segs=10)
-    b.cyl(0.9, 0.3, 0.4, (0, 0, 4.15), 0xd0484a, None, segs=10)
-    for i in range(7):
-        a = i / 7 * math.tau + 0.3
-        r = 1.35 + (i % 2) * 0.5
-        b.box((0.32, 0.32, 0.1), (math.cos(a) * r, math.sin(a) * r, 3.65 + (2.3 - r) * 0.35), 0xfff1d6, None, rot=(0, 0, a))
-
-
-@prop
-def glow_mushroom(b):
-    b.cyl(0.35, 0.45, 2.2, (0, 0, 1.1), 0xd8e4f0, None, segs=6)
-    b.cyl(1.6, 0.6, 0.8, (0, 0, 2.5), 0x4a5fb0, None, segs=8)
-    for i in range(6):
-        a = i / 6 * math.tau
-        b.box((0.22, 0.22, 0.1), (math.cos(a) * 1.0, math.sin(a) * 1.0, 2.85), CYAN, None, rot=(0, 0, a))
-    b.cyl(0.08, 0.08, 0.5, (0.9, 0.4, 0.25), 0xd8e4f0, None, segs=4)
-    b.cyl(0.3, 0.1, 0.2, (0.9, 0.4, 0.55), CYAN, None, segs=5)
-
-
-@prop
-def crystal_blue(b):
-    b.rock(0.55, (0, 0, 0.15), STONE_DARK, scale=(1.3, 1.3, 0.6), seed=61)
-    shards = ((0, 0, 2.0, 0, 0), (0.4, 0.1, 1.2, 0, 0.4), (-0.35, 0.25, 1.1, 0.25, -0.4), (0.05, -0.4, 0.9, -0.45, 0))
-    for x, y, h, rx, ry in shards:
-        b.cyl(0.25, 0.0, h, (x, y, h / 2), CYAN, None, segs=5, rot=(rx, ry, 0))
-
-
-@prop
 def menhir(b):
     b.box((0.9, 0.6, 2.8), (0, 0, 1.4), STONE, None, taper=(0.7, 0.8), bevel=0.08, rot=(0.04, 0.05, 0))
     b.box((0.95, 0.65, 0.5), (0, 0, 0.25), MOSS, None, bevel=0.06)

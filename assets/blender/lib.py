@@ -1,10 +1,5 @@
-import math
-import random
-
-import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector
 
 
 def srgb_to_linear(c):
@@ -13,9 +8,6 @@ def srgb_to_linear(c):
 
 LOW_POLY = True
 PASTEL = 0.0 if LOW_POLY else 0.08
-SMOOTH_ANGLE = math.radians(50)
-BEVEL_SEGS = 2
-BALL_SEGS, BALL_RINGS, CYL_SEGS, LIMB_SEGS = 6, 4, 6, 5
 
 
 def pastel(c):
@@ -24,16 +16,6 @@ def pastel(c):
 
 def hexcol(h):
     return tuple(srgb_to_linear(pastel(((h >> s) & 255) / 255)) for s in (16, 8, 0)) + (1.0,)
-
-
-def split_hard_edges(bm, sharp=False, soft=False):
-    """Smooth shading everywhere; edges sharper than SMOOTH_ANGLE (or all of them with sharp) get split vertices.
-    Low poly keeps every face flat, so nothing needs splitting."""
-    if soft or LOW_POLY:
-        return
-    edges = [e for e in bm.edges if sharp or len(e.link_faces) != 2 or e.calc_face_angle(0) > SMOOTH_ANGLE]
-    if edges:
-        bmesh.ops.split_edges(bm, edges=edges)
 
 
 def principled(mat):
@@ -95,194 +77,6 @@ def hide_coll(name, hidden=True):
     if c:
         c.hide_viewport = hidden
         c.hide_render = hidden
-
-
-class Builder:
-    """Low-poly part builder. Each part is rigidly bound to one bone and uses one material."""
-
-    def __init__(self, bones, mats):
-        self.bm = bmesh.new()
-        self.dl = self.bm.verts.layers.deform.verify()
-        self.bones = bones
-        self.mats = mats
-
-    def _merge(self, tmp, matrix, mat, bone, sharp=False, soft=False):
-        split_hard_edges(tmp, sharp, soft)
-        tmp.transform(matrix)
-        mi = self.mats.index(mat)
-        gi = self.bones.index(bone)
-        vmap = {}
-        for v in tmp.verts:
-            nv = self.bm.verts.new(v.co)
-            nv[self.dl][gi] = 1.0
-            vmap[v] = nv
-        for f in tmp.faces:
-            try:
-                nf = self.bm.faces.new([vmap[v] for v in f.verts])
-            except ValueError:
-                continue
-            nf.material_index = mi
-            nf.smooth = not LOW_POLY
-        tmp.free()
-
-    @staticmethod
-    def _bevel(tmp, bevel, segs=BEVEL_SEGS):
-        if bevel > 0 and not LOW_POLY:
-            bmesh.ops.bevel(tmp, geom=list(tmp.edges), offset=bevel, segments=segs, affect='EDGES', profile=0.5)
-
-    @staticmethod
-    def _scale(tmp, scale):
-        for v in tmp.verts:
-            v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
-
-    def box(self, size, loc, mat, bone, rot=(0, 0, 0), bevel=0.0, taper=None, bevel_segs=BEVEL_SEGS, **shade):
-        tmp = bmesh.new()
-        bmesh.ops.create_cube(tmp, size=1.0)
-        if taper:
-            for v in tmp.verts:
-                if v.co.z > 0:
-                    v.co.x *= taper[0]
-                    v.co.y *= taper[1]
-        self._scale(tmp, size)
-        self._bevel(tmp, bevel, bevel_segs)
-        self._merge(tmp, Matrix.LocRotScale(Vector(loc), Euler(rot), None), mat, bone, **shade)
-
-    def cyl(self, r1, r2, depth, loc, mat, bone, rot=(0, 0, 0), segs=10, bevel=0.0, **shade):
-        tmp = bmesh.new()
-        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=min(segs, CYL_SEGS) if LOW_POLY else segs, radius1=r1, radius2=r2, depth=depth)
-        self._bevel(tmp, bevel)
-        self._merge(tmp, Matrix.LocRotScale(Vector(loc), Euler(rot), None), mat, bone, **shade)
-
-    def seg(self, a, b, r1, r2, mat, bone, segs=8, **shade):
-        a, b = Vector(a), Vector(b)
-        d = b - a
-        q = Vector((0, 0, 1)).rotation_difference(d.normalized())
-        tmp = bmesh.new()
-        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=min(segs, LIMB_SEGS) if LOW_POLY else segs,
-                              radius1=r1, radius2=r2, depth=d.length)
-        self._merge(tmp, Matrix.LocRotScale((a + b) / 2, q, None), mat, bone, **shade)
-
-    def ball(self, r, loc, mat, bone, scale=(1, 1, 1), rot=(0, 0, 0), segs=12, rings=8, **shade):
-        tmp = bmesh.new()
-        if LOW_POLY:
-            segs, rings = min(segs, BALL_SEGS), min(rings, BALL_RINGS)
-        bmesh.ops.create_uvsphere(tmp, u_segments=segs, v_segments=rings, radius=r)
-        self._scale(tmp, scale)
-        sharp = shade.get('sharp', False)
-        self._merge(tmp, Matrix.LocRotScale(Vector(loc), Euler(rot), None), mat, bone, sharp=sharp, soft=not sharp)
-
-    def disc(self, r, loc, mat, bone, normal=(0, -1, 0), scale=(1, 1), segs=8):
-        """One-sided flat n-gon facing 'normal': eyes, highlights, blush."""
-        tmp = bmesh.new()
-        bmesh.ops.create_circle(tmp, cap_ends=True, segments=segs, radius=r)
-        for v in tmp.verts:
-            v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], 0))
-        q = Vector((0, 0, 1)).rotation_difference(Vector(normal).normalized())
-        self._merge(tmp, Matrix.LocRotScale(Vector(loc), q, None), mat, bone, soft=True)
-
-    def rock(self, r, loc, mat, bone=None, scale=(1, 1, 1), rot=(0, 0, 0), seed=0, jitter=0.25, **shade):
-        rng = random.Random(seed)
-        tmp = bmesh.new()
-        bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=r)
-        floor = -r * scale[2] * 0.35
-        for v in tmp.verts:
-            k = 1 + (rng.random() - 0.5) * 2 * jitter
-            v.co = Vector((v.co.x * scale[0] * k, v.co.y * scale[1] * k, max(floor, v.co.z * scale[2] * k)))
-        sharp = shade.get('sharp', False)
-        self._merge(tmp, Matrix.LocRotScale(Vector(loc), Euler(rot), None), mat, bone, sharp=sharp, soft=not sharp)
-
-    def to_object(self, name, coll):
-        me = bpy.data.meshes.new(name)
-        self.bm.to_mesh(me)
-        self.bm.free()
-        for m in self.mats:
-            me.materials.append(m)
-        ob = bpy.data.objects.new(name, me)
-        coll.objects.link(ob)
-        for b in self.bones:
-            ob.vertex_groups.new(name=b)
-        return ob
-
-
-class ColorBuilder(Builder):
-    """Same primitives, but 'mat' is a hex color stored as a face-corner color on one palette material."""
-
-    def __init__(self, emissive=()):
-        self.bm = bmesh.new()
-        self.cl = self.bm.loops.layers.float_color.new("Color")
-        self.emissive = set(emissive)
-        self.bones = [None]
-        self.mats = [palette_mat("Palette")]
-
-    def _material_index(self, col):
-        # glTF has no per-vertex emission, so each glowing color gets its own small material
-        if col not in self.emissive:
-            return 0
-        mat = make_mat(f"Glow_{col:06x}", col, 0.4, emit=1.0)
-        if mat not in self.mats:
-            self.mats.append(mat)
-        return self.mats.index(mat)
-
-    def _merge(self, tmp, matrix, col, bone=None, sharp=False, soft=False):
-        split_hard_edges(tmp, sharp, soft)
-        tmp.transform(matrix)
-        c = hexcol(col)
-        mi = self._material_index(col)
-        vmap = {v: self.bm.verts.new(v.co) for v in tmp.verts}
-        for f in tmp.faces:
-            try:
-                nf = self.bm.faces.new([vmap[v] for v in f.verts])
-            except ValueError:
-                continue
-            nf.material_index = mi
-            nf.smooth = not LOW_POLY
-            for lp in nf.loops:
-                lp[self.cl] = c
-        tmp.free()
-
-    def to_object(self, name, coll):
-        me = bpy.data.meshes.new(name)
-        self.bm.to_mesh(me)
-        self.bm.free()
-        for m in self.mats:
-            me.materials.append(m)
-        ob = bpy.data.objects.new(name, me)
-        coll.objects.link(ob)
-        return ob
-
-
-def _surface(center, loc, normal):
-    if center is None:
-        return Vector(normal).normalized()
-    return (Vector(loc) - Vector(center)).normalized()
-
-
-def eyes(B, loc, gap, size, cols, bone, center=None, normal=(0, -1, 0), look=(0.0, -0.12), segs=8):
-    """Big cartoon eyes: sclera, pupil and a highlight, mirrored across x.
-    cols = (sclera, pupil, shine) as materials (Builder) or hex colors (ColorBuilder).
-    center: the head's centre, so each eye faces out of a round head."""
-    sclera, pupil, shine = cols
-    x, y, z = loc
-    for s in (1, -1):
-        p = Vector((s * gap, y, z))
-        n = _surface(center, p, normal)
-        side = n.cross(Vector((0, 0, 1))).normalized() if abs(n.z) < 0.99 else Vector((1, 0, 0))
-        up = side.cross(n).normalized()
-        B.disc(size, p, sclera, bone, n, scale=(1, 1.12), segs=segs)
-        pp = p + n * size * 0.06 + side * (s * look[0] * size) + up * (look[1] * size)
-        B.disc(size * 0.62, pp, pupil, bone, n, segs=max(5, segs - 2))
-        hp = pp + n * size * 0.06 - side * (s * size * 0.22) + up * (size * 0.24)
-        if not LOW_POLY:
-            B.disc(size * 0.2, hp, shine, bone, n, segs=4)
-
-
-def blush(B, loc, gap, size, col, bone, center=None, normal=(0, -1, 0)):
-    if LOW_POLY:
-        return
-    x, y, z = loc
-    for s in (1, -1):
-        p = Vector((s * gap, y, z))
-        B.disc(size, p, col, bone, _surface(center, p, normal), scale=(1.35, 0.8), segs=6)
 
 
 def make_armature(name, spec, coll):

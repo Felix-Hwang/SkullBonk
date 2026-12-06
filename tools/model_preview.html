@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Model preview</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0b8;font-family:sans-serif}
+#c{position:fixed;inset:0;width:100vw;height:100vh}
+#hud{position:fixed;left:8px;top:8px;font-size:12px;color:#1d1424;background:#fff8;padding:4px 8px;border-radius:4px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.min.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+<script type="module">
+// ?u=.snaps/rest_goblin.glb (path from repo root)  or  ?f=models/skeleton.glb,models/props.glb (under assets/)  &cols=6  &spacing=3  &yaw=0.6  &spin=1  &pick=tree_round,bush  &zoom=1
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const q = new URLSearchParams(location.search);
+const files = (q.get('u') ? q.get('u').split(',').map(u => '../' + u) : (q.get('f') || 'models/skeleton.glb').split(',').map(f => '../assets/' + f));
+const pick = q.get('pick')?.split(',');
+const cols = +(q.get('cols') || 0);
+const spacing = +(q.get('spacing') || 0);
+const clipName = q.get('clip');
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe0b8);
+scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x6a5a48, 1.25));
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.9);
+sun.position.set(-6, 10, 8);
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshLambertMaterial({ color: 0xa9c47c, flatShading: true }));
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.01;
+scene.add(ground);
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const group = new THREE.Group();
+scene.add(group);
+const mixers = [];
+
+function toon(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const s = o.material;
+    o.material = new THREE.MeshLambertMaterial({ flatShading: true, color: s.color, vertexColors: s.vertexColors, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity });
+  });
+}
+
+const items = [];
+for (const f of files) {
+  const gltf = await loader.loadAsync(f);
+  toon(gltf.scene);
+  if (f.includes('props') || f.includes('pickups')) {
+    for (const o of [...gltf.scene.children]) if (!pick || pick.includes(o.name)) items.push(o);
+  } else {
+    const root = SkeletonUtils.clone(gltf.scene);
+    items.push(root);
+    if (gltf.animations.length) {
+      const m = new THREE.AnimationMixer(root);
+      const clip = gltf.animations.find(c => c.name === clipName) || gltf.animations[0];
+      m.clipAction(clip).play();
+      mixers.push(m);
+    }
+  }
+}
+
+const boxes = items.map(o => new THREE.Box3().setFromObject(o, true));
+const size = Math.max(...boxes.map(b => Math.max(b.max.x - b.min.x, b.max.z - b.min.z)), 1);
+const step = spacing || size * 1.15;
+const c = cols || Math.ceil(Math.sqrt(items.length));
+items.forEach((o, i) => {
+  o.position.x = (i % c - (c - 1) / 2) * step;
+  o.position.z = Math.floor(i / c) * step;
+  group.add(o);
+});
+const bounds = new THREE.Box3().setFromObject(group, true);
+const centre = bounds.getCenter(new THREE.Vector3());
+const radius = bounds.getSize(new THREE.Vector3()).length() / 2;
+const zoom = +(q.get('zoom') || 1);
+const yaw = +(q.get('yaw') ?? 0.6);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+const dist = radius * 3.3 / zoom;
+camera.position.set(centre.x + Math.sin(yaw) * dist, centre.y + dist * 0.35, centre.z + Math.cos(yaw) * dist);
+camera.lookAt(centre);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+let tris = 0;
+group.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+document.getElementById('hud').textContent = `${items.length} items · ${Math.round(tris)} tris`;
+
+const spin = +(q.get('spin') || 0);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  mixers.forEach(m => m.update(dt));
+  if (spin) group.rotation.y += dt * 0.5;
+  renderer.render(scene, camera);
+});
+window.__items = items;
+</script>
+</body>
+</html>

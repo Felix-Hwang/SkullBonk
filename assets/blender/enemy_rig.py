@@ -7,7 +7,9 @@ Front is Blender -Y. Leg and arm bones point down: negative X rotation swings th
 import math
 import os
 
+import builders
 import lib
+from anatomy import limbs  # noqa: F401  (re-exported for the monster modules)
 from lib import animate, mirror
 
 RUN_FRAMES, ATTACK_FRAMES = 12, 20
@@ -73,7 +75,7 @@ def swing_attack(arm, name, both=False, lean=0.15):
     return animate(arm, name, {0: rest, 8: wind, 12: hit, 15: hit, ATTACK_FRAMES: rest}, loop=False)
 
 
-def on_ball(center, radius, x, dz, lift=0.03):
+def on_ball(center, radius, x, dz, lift=0.09):
     """Point on the front (-Y) of a ball at sideways offset x and height dz from its centre."""
     cx, cy, cz = center
     depth = math.sqrt(max(radius ** 2 - x ** 2 - dz ** 2, 0.0))
@@ -83,26 +85,13 @@ def on_ball(center, radius, x, dz, lift=0.03):
 def face(B, M, center, radius, bone, eye=0.3, gap=0.42, height=0.05, blush=False, look=(0.0, -0.12), brow=True):
     """Small angry eyes under a heavy brow on the front of a round head. Sizes are fractions of the head radius."""
     size, x = eye * radius * EYE_SCALE, gap * radius
-    lib.eyes(B, on_ball(center, radius, x, height * radius), x, size, (M['eye'], M['pupil'], M['shine']), bone,
+    builders.eyes(B, on_ball(center, radius, x, height * radius), x, size, (M['eye'], M['pupil'], M['shine']), bone,
              center=center, look=look, segs=8)
     if not brow:
         return
     for s in (1, -1):
-        p = on_ball(center, radius, s * x, height * radius + size * 1.35, lift=0.045)
+        p = on_ball(center, radius, s * x, height * radius + size * 1.35, lift=0.1)
         B.box((size * 2.2, size * 0.4, size * 0.5), (s * x, p[1], p[2]), M['brow'], bone, rot=(0, -s * 0.42, 0))
-
-
-def limbs(B, M, d, thick, skin, boots=None, gloves=None):
-    """Chibi limbs: two soft tapered segments per arm and leg, ending in a rounded foot or mitten."""
-    leg, top, lean = d['leg'], d['leg'] + d['torso'], d.get('lean', 0.0)
-    for s, n in ((1, "L"), (-1, "R")):
-        hip, sh = s * d['hip'], s * d['shoulder']
-        B.seg((hip, 0, leg), (hip, 0, leg / 2), thick * 0.5, thick * 0.45, M[skin], f"thigh.{n}", segs=5, soft=True)
-        B.seg((hip, 0, leg / 2), (hip, -0.04, 0.05), thick * 0.45, thick * 0.6, M[boots or skin], f"shin.{n}", segs=5, soft=True)
-        elbow = (sh + s * 0.05, -lean, top - 0.06 - d['arm'] / 2)
-        B.seg((sh, -lean, top - 0.06), elbow, thick * 0.45, thick * 0.4, M[skin], f"upperarm.{n}", segs=5, soft=True)
-        B.seg(elbow, (sh + s * 0.07, -lean - 0.03, top - 0.06 - d['arm']), thick * 0.4, thick * 0.62, M[gloves or skin],
-              f"forearm.{n}", segs=5, soft=True)
 
 
 def materials(uid, colors):
@@ -119,7 +108,7 @@ def make_rig(uid, spec, parts, colors):
     coll = lib.get_coll(f"Enemy_{uid}", clear=True)
     arm = lib.make_armature(f"EN_{uid}", spec, coll)
     M = materials(uid, {**FACE, **colors})
-    B = lib.Builder([b[0] for b in spec], list(M.values()))
+    B = builders.Builder([b[0] for b in spec], list(M.values()))
     parts(B, M)
     mesh = B.to_object(f"EN_{uid}_Mesh", coll)
     lib.bind(mesh, arm)

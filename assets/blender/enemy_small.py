@@ -2,6 +2,7 @@
 import math
 
 from lib import animate
+from anatomy import ear, fang
 from enemy_rig import ATTACK_FRAMES, RUN_FRAMES, biped_spec, face, limbs, on_ball, r, run_cycle, swing_attack
 
 
@@ -13,12 +14,17 @@ SLIME = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0), (0
 
 def slime_parts(B, M):
     c = (0, 0, 0.44)
-    B.ball(0.56, c, M['jelly'], "body", scale=(1, 1, 0.84), segs=10, rings=7)
-    B.ball(0.16, (0.18, 0.12, 0.66), M['core'], "body", segs=6, rings=4)
+    B.ball(0.56, c, M['jelly'], "body", scale=(1, 1, 0.84), detail=2, rough=0.1)
+    B.ball(0.3, (0, 0, 0.2), M['jelly'], "body", scale=(1.55, 1.55, 0.35), detail=1, rough=0.12)
+    for i in range(7):
+        a = i / 7 * math.tau + 0.3
+        B.ball(0.12 + (i % 3) * 0.02, (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.07), M['jelly'], "body", scale=(1.2, 1, 0.55), detail=0, rough=0.12)
+    B.ball(0.2, (0.16, 0.1, 0.62), M['core'], "body", detail=1, rough=0.1)
+    B.ball(0.07, (-0.22, 0.05, 0.4), M['core'], "body", detail=0, rough=0.1)
     face(B, M, c, 0.52, "body", eye=0.32, gap=0.36, height=0.12)
-    B.disc(0.07, on_ball(c, 0.5, 0, -0.06), M['mouth'], "body", (0, -1, -0.1), scale=(1.2, 0.6), segs=6)
-    for x, y, h in ((0, 0.08, 0.3), (0.22, 0.02, 0.22), (-0.22, 0.02, 0.22)):
-        B.cyl(0.09, 0.0, h, (x, y, 0.8 + h * 0.15), M['spike'], "body", segs=4, rot=(0, x * 0.8, 0))
+    B.prism([(-0.075, 0.03), (0.075, 0.03), (0.04, -0.03), (-0.04, -0.03)], 0.02, on_ball(c, 0.52, 0, -0.1), M['mouth'], "body", rot=(-0.1, 0, 0))
+    for x, y, h, tilt in ((0, 0.1, 0.3, 0), (0.24, 0.04, 0.22, 0.45), (-0.24, 0.04, 0.22, -0.45), (0.1, 0.22, 0.17, 0.2)):
+        B.gem(0.085, h, (x, y, 0.78 + h * 0.2), M['spike'], "body", rot=(0, tilt, 0), sides=4)
 
 
 def slime_anims(arm):
@@ -42,16 +48,26 @@ BAT = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0.6), (0
 
 def bat_parts(B, M):
     c = (0, 0, 0.84)
-    B.ball(0.3, c, M['fur'], "body", scale=(1, 0.95, 1.0), segs=8, rings=6)
+    B.ball(0.3, c, M['fur'], "body", scale=(1, 0.95, 1.05), detail=1, rough=0.12)
+    B.ball(0.22, (0, 0.05, 0.62), M['fur'], "body", scale=(0.95, 0.9, 1.1), detail=1, rough=0.12)
+    B.ball(0.16, (0, -0.1, 0.66), M['wing'], "body", scale=(0.9, 0.7, 1.0), detail=0, rough=0.1)
     face(B, M, c, 0.29, "body", eye=0.34, gap=0.4, height=0.1)
+    B.tube([(0, -0.27, 0.82), (0, -0.33, 0.8)], [0.04, 0.0], M['ear'], "body", sides=3, rough=0.05)
     for s in (1, -1):
-        B.cyl(0.11, 0.0, 0.26, (s * 0.15, 0, 1.12), M['fur'], "body", rot=(0, s * -0.35, 0), segs=4)
-        B.disc(0.05, (s * 0.16, -0.06, 1.1), M['ear'], "body", (s * 0.3, -1, 0.1), scale=(0.8, 1.6), segs=4)
-        B.cyl(0.025, 0.0, 0.07, (s * 0.05, -0.27, 0.72), M['fang'], "body", rot=(math.pi, 0, 0), segs=3, sharp=True)
         side = "L" if s > 0 else "R"
-        B.box((0.8, 0.36, 0.03), (s * 0.55, 0.06, 0.86), M['wing'], f"wing.{side}", taper=(1.0, 0.4), sharp=True)
-        B.seg((s * 0.15, 0, 0.9), (s * 0.95, -0.02, 0.92), 0.03, 0.02, M['bone'], f"wing.{side}", segs=4, soft=True)
-        B.ball(0.06, (s * 0.1, 0.02, 0.56), M['fur'], "body", segs=5, rings=3)
+        B.prism([(0, 0), (s * 0.1, 0.06), (s * 0.15, 0.3), (s * 0.04, 0.2), (0, 0.14)], 0.05, (s * 0.12, 0.0, 1.06), M['fur'], "body", taper=0.4)
+        B.prism([(0, 0.02), (s * 0.06, 0.07), (s * 0.095, 0.24), (s * 0.03, 0.15)], 0.03, (s * 0.125, -0.03, 1.07), M['ear'], "body", taper=0.4)
+        for dx in (-0.045, 0.045):
+            B.tube([(s * 0.1 + dx, -0.26, 0.74), (s * 0.1 + dx, -0.275, 0.67)], [0.022, 0.0], M['fang'], "body", sides=3, rough=0.0)
+        arm = [(s * 0.15, 0.0, 0.9), (s * 0.45, -0.02, 0.97), (s * 0.95, -0.03, 0.92)]
+        B.tube(arm, [0.04, 0.032, 0.012], M['bone'], f"wing.{side}", sides=4)
+        tips = [(s * 0.95, -0.03, 0.92), (s * 0.86, 0.02, 0.62), (s * 0.55, 0.08, 0.5), (s * 0.22, 0.06, 0.56)]
+        for tip in tips[1:]:
+            B.tube([(s * 0.2, 0.0, 0.88), tip], [0.016, 0.006], M['bone'], f"wing.{side}", sides=3)
+        outline = [(s * 0.18, 0.88), (s * 0.5, 0.96), (s * 0.95, 0.92), (s * 0.86, 0.66), (s * 0.72, 0.6), (s * 0.55, 0.52), (s * 0.36, 0.6), (s * 0.2, 0.56)]
+        B.prism(outline, 0.012, (0, 0.03, 0), M['wing'], f"wing.{side}")
+        B.tube([(s * 0.08, 0.04, 0.54), (s * 0.08, 0.0, 0.46)], [0.03, 0.01], M['bone'], "body", sides=3)
+        B.tube([(s * 0.08, 0.0, 0.46), (s * 0.08, -0.04, 0.4)], [0.012, 0.0], M['fang'], "body", sides=3, rough=0.0)
 
 
 def bat_anims(arm):
@@ -79,17 +95,18 @@ MUSHROOM = {"spec": biped_spec(**MUSHROOM_DIM),
 
 def mushroom_parts(B, M):
     d = MUSHROOM_DIM
-    B.cyl(0.24, 0.2, 0.46, (0, 0, 0.48), M['stem'], "spine", segs=8, soft=True)
-    B.cyl(0.6, 0.2, 0.42, (0, 0, 0.92), M['cap'], "head", segs=10)
-    B.cyl(0.62, 0.62, 0.06, (0, 0, 0.73), M['rim'], "head", segs=10)
-    B.cyl(0.25, 0.25, 0.07, (0, 0, 0.36), M['belt'], "spine", segs=8)
-    B.ball(0.22, (0, 0, 1.1), M['cap'], "head", scale=(1, 1, 0.6), segs=8, rings=4)
-    for x, y, z in ((0.32, -0.25, 0.98), (-0.3, -0.27, 0.98), (0.0, -0.4, 0.88), (0.42, 0.12, 0.92), (-0.38, 0.2, 0.94)):
-        B.disc(0.08, (x, y, z), M['spot'], "head", (x, y, 0.9), segs=5)
+    B.lathe([(0.17, 0.26), (0.24, 0.38), (0.26, 0.5), (0.22, 0.62), (0.17, 0.72)], (0, 0, 0), M['stem'], "spine", sides=7, rough=0.08)
+    B.lathe([(0.255, -0.035), (0.265, 0.035)], (0, 0, 0.36), M['belt'], "spine", sides=7)
+    B.box((0.08, 0.03, 0.07), (0, -0.265, 0.36), M['spot'], "spine")
+    B.lathe([(0.0, 0.0), (0.64, 0.0), (0.62, 0.06), (0.0, 0.06)], (0, 0, 0.7), M['rim'], "head", sides=9, rough=0.05)
+    B.lathe([(0.62, 0.0), (0.64, 0.05), (0.58, 0.17), (0.46, 0.28), (0.3, 0.36), (0.14, 0.4), (0.0, 0.42)], (0, 0, 0.74), M['cap'], "head", sides=9, rough=0.07)
+    spots = ((0.32, -0.26, 0.14, 0.34), (-0.34, -0.22, 0.12, 0.3), (0.0, -0.46, 0.12, 0.2), (0.46, 0.12, 0.12, 0.2), (-0.4, 0.22, 0.12, 0.24), (0.1, 0.12, 0.15, 0.42))
+    for x, y, r, h in spots:
+        B.ball(r, (x, y, 0.74 + h), M['spot'], "head", scale=(1, 1, 0.3), detail=0, rough=0.08)
     face(B, M, (0, 0.02, 0.5), 0.23, "spine", eye=0.36, gap=0.42, height=0.25)
-    limbs(B, M, d, 0.14, 'stem', boots='leg')
-    B.seg((-0.27, -0.05, 0.2), (-0.27, -0.15, 1.25), 0.025, 0.025, M['wood'], "forearm.R", segs=4, soft=True)
-    B.cyl(0.07, 0.0, 0.18, (-0.27, -0.155, 1.34), M['metal'], "forearm.R", segs=4)
+    limbs(B, M, d, 0.14, 'stem', boots='leg', pants='stem')
+    B.tube([(-0.27, -0.05, 0.2), (-0.27, -0.1, 0.7), (-0.27, -0.15, 1.25)], [0.032, 0.028, 0.026], M['wood'], "forearm.R", sides=4)
+    B.gem(0.07, 0.3, (-0.27, -0.155, 1.4), M['metal'], "forearm.R", sides=4)
 
 
 def mushroom_anims(arm):
@@ -115,17 +132,24 @@ GHOST = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0.7), 
 
 def ghost_parts(B, M):
     c = (0, 0, 1.05)
-    B.ball(0.44, c, M['sheet'], "body", scale=(1, 0.95, 1.05), segs=10, rings=7)
-    B.cyl(0.44, 0.42, 0.3, (0, 0, 0.78), M['sheet'], "body", segs=10, soft=True)
-    B.cyl(0.18, 0.42, 0.5, (0, 0.03, 0.42), M['shade'], "tail", segs=10, soft=True)
+    B.ball(0.44, c, M['sheet'], "body", scale=(1, 0.95, 1.05), detail=2, rough=0.08)
+    B.lathe([(0.2, 0.55), (0.34, 0.7), (0.43, 0.9), (0.45, 1.0)], (0, 0, 0), M['sheet'], "body", sides=9, rough=0.08)
+    B.lathe([(0.1, 0.3), (0.2, 0.42), (0.3, 0.52), (0.38, 0.62), (0.43, 0.72)], (0, 0.03, 0), M['shade'], "tail", sides=9, rough=0.09)
+    for i in range(7):
+        a = i / 7 * math.tau + 0.2
+        ln = 0.26 + (i % 3) * 0.08
+        B.prism([(-0.075, 0), (0.075, 0), (0, -ln)], 0.03, (math.cos(a) * 0.3, math.sin(a) * 0.3 + 0.03, 0.34), M['shade'], "tail", rot=(0, 0, a + math.pi / 2), taper=0.7)
     face(B, M, c, 0.42, "body", eye=0.32, gap=0.4, height=0.12, look=(0.0, 0.0))
-    B.disc(0.06, on_ball(c, 0.42, 0, -0.18), M['mouth'], "body", (0, -1, -0.2), scale=(0.9, 1.2), segs=6)
-    B.cyl(0.2, 0.0, 0.34, (0, 0.02, 1.52), M['sheet'], "body", segs=6)
+    B.prism([(-0.04, 0.05), (0.04, 0.05), (0.05, -0.04), (0.0, -0.07), (-0.05, -0.04)], 0.02, on_ball(c, 0.42, 0, -0.2), M['mouth'], "body", rot=(-0.15, 0, 0))
+    B.tube([(0, 0.0, 1.42), (0.02, 0.04, 1.52), (0.0, 0.08, 1.6)], [0.14, 0.09, 0.0], M['sheet'], "body", sides=5)
     for s in (1, -1):
         side = "L" if s > 0 else "R"
-        B.seg((s * 0.32, -0.05, 1.0), (s * 0.55, -0.3, 0.78), 0.09, 0.06, M['sheet'], f"arm.{side}", segs=5, soft=True)
-    B.seg((0.55, -0.3, 0.78), (0.55, -0.3, 0.52), 0.015, 0.015, M['chain'], "arm.L", segs=3)
-    B.ball(0.1, (0.55, -0.3, 0.44), M['lamp'], "arm.L", segs=6, rings=4)
+        B.tube([(s * 0.32, -0.05, 1.0), (s * 0.44, -0.18, 0.9), (s * 0.55, -0.3, 0.78)], [0.095, 0.085, 0.06], M['sheet'], f"arm.{side}", sides=5)
+        for k in (-1, 0, 1):
+            B.tube([(s * 0.55, -0.3, 0.78), (s * (0.57 + k * 0.025), -0.34, 0.7)], [0.03, 0.0], M['sheet'], f"arm.{side}", sides=3, rough=0.0)
+    B.tube([(0.55, -0.3, 0.78), (0.55, -0.3, 0.55)], [0.012, 0.012], M['chain'], "arm.L", sides=3)
+    B.lathe([(0.07, 0.38), (0.1, 0.44), (0.1, 0.55), (0.0, 0.6)], (0.55, -0.3, 0.0), M['chain'], "arm.L", sides=5, rough=0.03)
+    B.ball(0.075, (0.55, -0.3, 0.48), M['lamp'], "arm.L", detail=1, rough=0.1)
 
 
 def ghost_anims(arm):
@@ -154,19 +178,26 @@ GOBLIN = {"spec": biped_spec(**GOBLIN_DIM),
 def goblin_parts(B, M):
     d, hr = GOBLIN_DIM, 0.3
     c = (0, -0.02, d['leg'] + d['torso'] + hr * 0.72)
-    B.ball(0.2, (0, 0, 0.5), M['cloth'], "spine", scale=(1.0, 0.8, 1.0), segs=8, rings=5)
-    B.cyl(0.2, 0.2, 0.06, (0, 0, 0.36), M['belt'], "hips", segs=8, soft=True)
-    B.ball(hr, c, M['skin'], "head", scale=(1.1, 1, 0.95), segs=8, rings=6)
-    face(B, M, c, hr, "head", eye=0.32, gap=0.4, height=0.08)
+    B.ball(0.2, (0, 0.0, 0.52), M['cloth'], "spine", scale=(1.0, 0.8, 1.05), rough=0.12)
+    B.ball(0.14, (0, -0.1, 0.45), M['cloth'], "spine", scale=(1.2, 0.8, 1.0), detail=0, rough=0.1)
+    B.lathe([(0.2, -0.03), (0.21, 0.03)], (0, 0, 0.35), M['belt'], "hips", sides=7)
+    B.box((0.09, 0.03, 0.08), (0, -0.2, 0.35), M['tooth'], "hips")
+    for x, h in ((-0.1, 0.13), (0.0, 0.17), (0.1, 0.12)):
+        B.prism([(-0.05, 0), (0.05, 0), (0.0, -h)], 0.02, (x, -0.17, 0.33), M['cloth'], "hips", taper=0.8)
+    B.ball(hr, c, M['skin'], "head", scale=(1.12, 1.0, 0.95), detail=1, rough=0.14)
+    B.ball(0.09, (0, c[1] - hr * 0.8, c[2] - hr * 0.55), M['skin'], "head", scale=(1.3, 0.9, 0.8), detail=0, rough=0.1)
+    B.tube([(0, c[1] - hr * 0.88, c[2] - hr * 0.08), (0, c[1] - hr * 1.28, c[2] - hr * 0.2)], [hr * 0.17, 0.0], M['skin'], "head", sides=4, rough=0.06)
+    face(B, M, c, hr, "head", eye=0.32, gap=0.4, height=0.12)
     for s in (1, -1):
-        B.cyl(0.11, 0.0, 0.34, (s * (hr + 0.12), c[1] + 0.02, c[2] + 0.05), M['skin'], "head", rot=(0, s * 1.25, 0), segs=4)
-        B.disc(0.06, (s * (hr + 0.1), c[1] - 0.05, c[2] + 0.04), M['ear'], "head", (0, -1, 0), scale=(2.2, 0.8), segs=4)
-        B.cyl(0.025, 0.0, 0.06, (s * 0.07, c[1] - hr * 0.9, c[2] - hr * 0.5), M['tooth'], "head", rot=(math.pi, 0, 0), segs=3)
-    B.cyl(hr * 1.04, hr * 1.04, 0.09, (0, c[1], c[2] + hr * 0.42), M['bandana'], "head", segs=7)
-    B.box((0.1, 0.1, 0.06), (0.12, c[1] + hr * 0.95, c[2] + hr * 0.42), M['bandana'], "head", rot=(0, 0, 0.7))
-    limbs(B, M, d, 0.15, 'skin')
-    B.seg((-0.27, -0.06, 0.18), (-0.27, -0.3, 0.9), 0.03, 0.07, M['wood'], "forearm.R", segs=5, soft=True)
-    B.box((0.05, 0.05, 0.3), (-0.27, -0.32, 1.0), M['blade'], "forearm.R", taper=(0.4, 1), sharp=True)
+        ear(B, M, (s * hr * 0.95, c[1] + 0.03, c[2] + 0.04), 0.4, 0.22, 'skin', "head", s, inner='ear', droop=0.2)
+        fang(B, M, (s * 0.07, c[1] - hr * 0.86, c[2] - hr * 0.5), 0.07, 0.022, 'tooth', "head", down=False)
+        B.ball(0.06, (s * hr * 0.62, c[1] - hr * 0.62, c[2] - hr * 0.2), M['skin'], "head", detail=0, rough=0.1)
+    B.lathe([(hr * 1.0, -0.05), (hr * 1.05, 0.05)], (0, c[1], c[2] + hr * 0.36), M['bandana'], "head", sides=8, rough=0.05)
+    B.tube([(0.02, c[1] + hr * 0.95, c[2] + hr * 0.36), (0.12, c[1] + hr * 1.5, c[2] + hr * 0.2), (0.22, c[1] + hr * 1.8, c[2] - hr * 0.2)],
+           [0.05, 0.045, 0.0], M['bandana'], "head", sides=3)
+    limbs(B, M, d, 0.16, 'skin', pants='cloth', boots='belt', gloves='skin')
+    B.tube([(-0.27, -0.06, 0.2), (-0.27, -0.24, 0.62), (-0.27, -0.32, 0.88)], [0.035, 0.04, 0.05], M['wood'], "forearm.R", sides=4)
+    B.prism([(-0.05, 0), (0.05, 0), (0.07, 0.22), (0.0, 0.34), (-0.05, 0.2)], 0.025, (-0.27, -0.33, 0.9), M['blade'], "forearm.R", taper=0.4)
 
 
 def goblin_anims(arm):

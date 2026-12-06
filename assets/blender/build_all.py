@@ -19,7 +19,7 @@ import bpy  # noqa: E402
 
 import lib  # noqa: E402
 
-MODULES = ["lib", "props", "props_trim", "props_town", "props_village", "props_wild", "props_extra", "props_detail", "props_cover", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
+MODULES = ["facet", "shapes", "lib", "builders", "anatomy", "inspect_rest", "paint", "skeleton_mesh", "props", "props_trim", "props_town", "props_village", "props_wild", "props_extra", "props_nature", "props_detail", "props_cover", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
            "map_terrain", "map_layout", "map_colors", "map_mesh", "map_regions", "map_dress", "map_village", "map_cover", "map_build", "bake_vat",
            "enemy_rig", "enemy_small", "enemy_big", "characters", "skeleton_poses", "renders"]
 
@@ -43,6 +43,7 @@ def step_props():
     import props_village  # noqa: F401
     import props_wild  # noqa: F401
     import props_extra  # noqa: F401
+    import props_nature  # noqa: F401
     import props_detail  # noqa: F401
     import props_cover  # noqa: F401
     objs = props.build()

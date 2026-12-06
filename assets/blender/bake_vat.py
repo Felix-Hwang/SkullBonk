@@ -10,10 +10,11 @@ import os
 import bpy
 import numpy as np
 
+import facet
 import lib
 
 
-MAX_TRIS, MAX_VERTS = 420, 320
+MAX_TRIS, MAX_VERTS = 1600, 1400
 
 
 def emission(mat):
@@ -32,8 +33,11 @@ def static_copy(src, coll):
     ca = me.color_attributes.new("Color", 'FLOAT_COLOR', 'CORNER')
     emit = np.zeros(len(me.vertices), np.float32)
     for p in me.polygons:
+        color = cols[p.material_index]
+        if not glow[p.material_index]:
+            color = facet.tone(color, facet.face_key(p.center), p.normal.z)
         for li in p.loop_indices:
-            ca.data[li].color = cols[p.material_index]
+            ca.data[li].color = color
         for vi in p.vertices:
             emit[vi] = max(emit[vi], glow[p.material_index])
         p.material_index = 0

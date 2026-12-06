@@ -1,5 +1,6 @@
 import math
 
+import builders
 import lib
 
 GLOW = (0xf2b84b, 0xff7a3a, 0x9a5bd0, 0xc99af0, 0x5fe0ff)
@@ -15,51 +16,6 @@ PROPS = {}
 def prop(fn):
     PROPS[fn.__name__] = fn
     return fn
-
-
-@prop
-def tree_round(b):
-    b.cyl(0.24, 0.18, 1.7, (0, 0, 0.85), TRUNK, None, segs=7, soft=True)
-    b.ball(1.2, (0, 0, 2.35), 0x48a046, None, scale=(1, 1, 0.82))
-    b.ball(0.8, (0.15, -0.15, 3.15), 0x5cb44c, None, scale=(1, 1, 0.85))
-    b.ball(0.62, (0.95, 0.35, 2.55), 0x56ac48, None, segs=5, rings=3)
-
-
-@prop
-def tree_pine(b):
-    b.cyl(0.2, 0.16, 1.1, (0, 0, 0.55), TRUNK_DARK, None, segs=7, soft=True)
-    tiers = ((1.15, 1.25, 0x358a52), (0.85, 2.15, 0x40985c), (0.55, 3.05, 0x358a52))
-    for i, (r, z, c) in enumerate(tiers):
-        b.cyl(r, 0.06, 1.05, (0, 0, z), c, None, segs=9, rot=(0, 0, i * 0.4))
-
-
-@prop
-def tree_dead(b):
-    b.cyl(0.26, 0.12, 2.4, (0, 0, 1.2), 0x6b5a6e, None, segs=5, soft=True)
-    b.seg((0, 0, 1.5), (0.8, 0.1, 2.3), 0.1, 0.05, 0x6b5a6e, None, segs=4, soft=True)
-    b.seg((0, 0, 1.9), (-0.6, -0.3, 2.7), 0.09, 0.04, 0x6b5a6e, None, segs=4, soft=True)
-    b.seg((0.4, 0.05, 1.9), (0.5, 0.5, 2.5), 0.06, 0.03, 0x5a4a5e, None, segs=4, soft=True)
-    b.cyl(0.42, 0.3, 0.16, (0, 0, 0.07), 0x5a4a5e, None, segs=5)
-
-
-@prop
-def bush(b):
-    b.ball(0.6, (0, 0, 0.42), 0x4ea440, None, scale=(1, 1, 0.8), segs=8, rings=6)
-    b.ball(0.45, (0.55, 0.2, 0.33), 0x62b44a, None, scale=(1, 1, 0.8), segs=7, rings=5)
-    b.ball(0.4, (-0.45, -0.25, 0.3), 0x46963e, None, scale=(1, 1, 0.8), segs=7, rings=5)
-
-
-@prop
-def rock_big(b):
-    b.rock(1.1, (0, 0, 0.55), 0x8c8fa3, scale=(1.3, 1.0, 0.9), seed=11)
-    b.rock(0.6, (0.9, 0.5, 0.3), 0x7a7d92, scale=(1, 1, 0.8), seed=12)
-    b.rock(0.65, (0.1, 0.05, 1.25), MOSS, scale=(1.2, 0.9, 0.35), seed=13, jitter=0.1)
-
-
-@prop
-def rock_small(b):
-    b.rock(0.45, (0, 0, 0.25), 0x9ea1b4, scale=(1.2, 1, 0.8), seed=21)
-    b.rock(0.3, (0.5, 0.25, 0.15), 0x8c8fa3, seed=22)
 
 
 @prop
@@ -136,26 +92,11 @@ def campfire(b):
     b.cyl(0.2, 0.02, 0.6, (0.05, 0.03, 0.55), 0xf2b84b, None, segs=5, rot=(0, 0, 0.6))
 
 
-@prop
-def mushrooms(b):
-    for x, y, h, r in ((0, 0, 0.5, 0.32), (0.4, 0.2, 0.3, 0.2)):
-        b.cyl(0.08, 0.07, h, (x, y, h / 2), 0xfff1d6, None, segs=4)
-        b.cyl(r, r * 0.4, r * 0.7, (x, y, h + r * 0.25), 0xe8506b, None, segs=6)
-
-
-@prop
-def crystal(b):
-    b.rock(0.5, (0, 0, 0.15), STONE_DARK, seed=51, scale=(1.3, 1.3, 0.6))
-    shards = ((0, 0, 1.6, 0, 0), (0.35, 0.1, 1.0, 0, 0.35), (-0.3, 0.2, 0.9, 0.2, -0.4), (0.05, -0.35, 0.8, -0.4, 0))
-    for x, y, h, rx, ry in shards:
-        b.cyl(0.22, 0.0, h, (x, y, h / 2), 0x9a5bd0 if h > 1 else 0xc99af0, None, segs=5, rot=(rx, ry, 0))
-
-
 def build(coll_name="Props"):
     coll = lib.get_coll(coll_name, clear=True)
     out = {}
     for name, fn in PROPS.items():
-        b = lib.ColorBuilder(emissive=GLOW)
+        b = builders.ColorBuilder(emissive=GLOW)
         fn(b)
         out[name] = b.to_object(name, coll)
     return out
