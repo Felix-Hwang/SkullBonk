@@ -1,6 +1,7 @@
 # SKULL BONK
 
-해골이 몰려오는 몬스터 10종을 10분 동안 버티는 three.js 중세 판타지 3D 서바이버 게임.
+해골이 몰려오는 몬스터 10종을 10분 동안 버티는 three.js 캐주얼 3D 서바이버 게임.
+한국어 · English · 简体中文 · Bahasa Melayu를 지원합니다.
 
 ## 페이지
 
@@ -18,12 +19,30 @@
 | | |
 | --- | --- |
 | PC | WASD 이동 · 마우스 드래그 또는 Q/E 카메라 · 휠 줌 · SPACE 점프 (공중에서 한 번 더: 이중 점프) |
-| 모바일 | 왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 (이중 점프) |
+| 모바일 | 왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · 점프 버튼 (이중 점프) |
+| 공통 | ESC / P 또는 상단바 버튼으로 일시정지, ESC · 브라우저 뒤로 가기로 창 닫기 |
+
+`/game/?debug`로 열면 FPS 통계, BENCH 패널, `window.__sb`가 켜집니다.
+
+## 코드 구조
+
+- `game/css/`: `theme.css`(디자인 토큰, 랜딩 페이지와 공유) · `components.css` · `layout.css` · `hud.css` · `screens.css` · `fx.css`
+- `game/js/i18n/`: `t(key, params)`와 언어별 사전(`ko`, `en`, `zh`, `ms`). 새 문구는 네 파일에 같은 키로 추가합니다.
+- `game/js/screens.js`: 모달 스택. ESC와 뒤로 가기가 맨 위의 닫을 수 있는 창을 닫고, 게임 중 스택이 비어 있지 않으면 일시정지합니다.
+- `game/js/boot.js`(로딩 화면) · `title.js` · `pause.js` · `settingsui.js` · `results.js` · `transition.js`(아이리스 전환)
+
+## 아이콘과 공유 이미지
+
+`game/icons/icon.svg`와 `game/img/og.svg`를 고친 뒤:
+
+```powershell
+uv run tools/make_icons.py
+```
 
 ## 배포 (GitHub Pages)
 
 `main`에 push하면 `.github/workflows/pages.yml`이 `tools/build_site.py`로 `_site/`를 만들어 배포합니다.
-공개되는 파일은 `build_site.py`의 `PUBLISH` 목록뿐이고, `.blend`와 Blender 스크립트는 저장소에만 남습니다.
+공개되는 파일은 `build_site.py`의 `PUBLISH` 목록(게임, 랜딩, `404.html`, 데모)뿐이고, `.blend`와 Blender 스크립트는 저장소에만 남습니다.
 
 처음 한 번: 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 설정.
 

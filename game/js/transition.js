@@ -2,8 +2,11 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let busy = false;
 
-function play(el, frames, duration) {
-  return el.animate(frames, { duration, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' }).finished;
+// The timer is a fallback for throttled tabs, where animations may never report finished.
+async function play(el, frames, duration) {
+  const anim = el.animate(frames, { duration, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+  await Promise.race([anim.finished, new Promise(r => setTimeout(r, duration + 120))]);
+  anim.finish();
 }
 
 export async function wipe(mid) {
