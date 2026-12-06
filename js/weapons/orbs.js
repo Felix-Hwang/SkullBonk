@@ -1,6 +1,7 @@
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
 import { COLORS } from '../fx/presets.js';
+import { orbSpark } from '../fx/shotfx.js';
 import { InstancedModel } from '../instancing.js';
 import { eachInRadius, lv } from './targeting.js';
 
@@ -43,7 +44,10 @@ export const orbs = {
         const dmg = lv(DMG, w.lv);
         for (let i = 0, count = layout(w); i < count; i++) {
           const ox = slots[i * 4], oz = slots[i * 4 + 2];
-          eachInRadius(enemies, ox, oz, 1.1 * U.area, k => hitEnemy(enemies, k, dmg, { src: 'orbs', fx: GREEN, fromX: S.x, fromZ: S.z, noNumber: true }));
+          eachInRadius(enemies, ox, oz, 1.1 * U.area, k => {
+            hitEnemy(enemies, k, dmg, { src: 'orbs', fx: GREEN, fromX: S.x, fromZ: S.z, noNumber: true });
+            orbSpark(enemies.x[k], enemies.y[k] + 1, enemies.z[k], GREEN);
+          });
           if (boss.on && Math.hypot(boss.x - ox, boss.z - oz) < 1.8) hitBoss(boss, dmg, 'orbs', GREEN);
         }
       },
@@ -54,7 +58,9 @@ export const orbs = {
           const x = slots[i * 4], y = slots[i * 4 + 1], z = slots[i * 4 + 2];
           mesh.set(i, x, y, z, -slots[i * 4 + 3], U.area);
           fx.ribbons.push(trails[i], x, y, z);
-          if (!S.paused && Math.random() < 0.15) fx.glow.emit(x, y, z, 0, 0.8, 0, 0.4, 0.35, 0, COLORS.green);
+          if (S.paused) continue;
+          fx.glow.emit(x, y, z, 0, 0, 0, 0.05, 1.2, 1.2, GREEN, { alpha: 0.45 });
+          if (Math.random() < 0.2) fx.glow.emit(x, y, z, 0, 0.8, 0, 0.4, 0.35, 0, COLORS.green);
         }
         mesh.commit(count);
       },

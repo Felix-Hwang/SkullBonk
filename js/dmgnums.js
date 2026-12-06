@@ -27,7 +27,7 @@ function findMergeable(x, z, kind) {
 }
 
 const POP = [{ scale: 1.8 }, { scale: 1 }];
-const CRIT_POP = [{ scale: 2.5, rotate: '-12deg' }, { scale: 1, rotate: '-6deg' }];
+const CRIT_POP = [{ scale: 3.2, rotate: '-16deg' }, { scale: 1.25, rotate: '-4deg' }, { scale: 1, rotate: '-6deg' }];
 
 function sizeClass(kind, v) {
   if (kind === 'crit') return v >= 100 ? 's24' : 's16';
@@ -53,7 +53,7 @@ export function dmgNum(x, y, z, value, kind = 'n', force = false) {
   if (merged) { merged.v += value; merged.t = LIFE; show(merged, kind); return; }
   if (!force && kind !== 'crit') { if (budget <= 0) return; budget--; }
   const d = pool[next++ % POOL];
-  Object.assign(d, { t: LIFE, age: 0, x, y, z, ox: x, oz: z, vx: (Math.random() - 0.5) * 1.2, v: value, kind });
+  Object.assign(d, { t: LIFE, age: 0, x, y, z, ox: x, oz: z, vx: (Math.random() - 0.5) * (kind === 'crit' ? 3 : 1.2), v: value, kind });
   show(d, kind);
 }
 

@@ -42,7 +42,7 @@ export function hitEnemy(enemies, k, base, opts) {
   const dead = enemies.hit(k, dmg, dx / d * kb, dz / d * kb);
   if (Math.random() < U.freezeChance) { enemies.freeze[k] = 1; frostBurst(x, enemies.y[k], z); }
   if (!opts.noNumber || crit) dmgNum(x, y + 0.5, z, dmg, crit ? 'crit' : 'n');
-  hitSpark(x, y, z, opts.fx, crit);
+  hitSpark(x, y, z, opts.fx, crit, dx / d, dz / d);
   if (crit) critFeedback(x, y, z);
   track(opts.src, dmg, crit);
   return dead;

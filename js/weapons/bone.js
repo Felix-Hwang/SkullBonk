@@ -1,6 +1,7 @@
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
 import { COLORS } from '../fx/presets.js';
+import { boneChips, boneLaunch } from '../fx/shotfx.js';
 import { InstancedModel } from '../instancing.js';
 import { lv, nearestTarget } from './targeting.js';
 
@@ -44,6 +45,7 @@ export const bone = {
           const dx = enemies.x[e] - px[k], dz = enemies.z[e] - pz[k];
           if (e === lastHit[k] || dx * dx + dz * dz >= 0.8 * enemies.scale[e] * U.area || enemies.hp[e] <= 0) return;
           hitEnemy(enemies, e, dmg, { src: 'bone', fx: COLORS.white, fromX: px[k] - vx[k], fromZ: pz[k] - vz[k] });
+          boneChips(enemies.x[e], enemies.y[e] + 1, enemies.z[e], vx[k], vz[k]);
           lastHit[k] = e;
           if (pierce[k]-- <= 0) done = true;
           return true;
@@ -63,6 +65,7 @@ export const bone = {
           const target = nearestTarget(enemies, boss, S, 22);
           if (target) {
             thrown = Math.atan2(target[0] - S.x, target[1] - S.z);
+            boneLaunch(S.x + Math.sin(thrown) * 0.8, S.y + 1.5, S.z + Math.cos(thrown) * 0.8, thrown);
             const n = lv(COUNT, w.lv) + U.amount, P = lv(PIERCE, w.lv) + U.pierce;
             for (let i = 0; i < n; i++) launch(thrown + (i - (n - 1) / 2) * 0.16, P);
             if (w.evo) for (let i = 1; i < 8; i++) launch(thrown + i / 8 * Math.PI * 2, P);

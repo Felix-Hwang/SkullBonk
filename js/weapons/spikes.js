@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
-import { COLORS, dust } from '../fx/presets.js';
+import { spikeErupt, spikeRise, spikeWarn } from '../fx/areafx.js';
+import { COLORS } from '../fx/presets.js';
 import { writeTRS } from '../instancing.js';
 import { eachInRadius, lv } from './targeting.js';
 
@@ -33,8 +34,7 @@ export const spikes = {
         enemies.shock[k] = Math.max(enemies.shock[k], 0.4);
       });
       if (boss.on && Math.hypot(boss.x - s.x, boss.z - s.z) < r + 1.2) hitBoss(boss, lv(DMG, w.lv), 'spikes', COLORS.bone);
-      dust(s.x, s.y, s.z, 5, 0.8);
-      for (let i = 0; i < 6; i++) fx.chunks.emit(s.x, s.y + 0.3, s.z, (Math.random() - 0.5) * 6, 5 + Math.random() * 5, (Math.random() - 0.5) * 6, 1, 0.15, [0.45, 0.33, 0.22]);
+      spikeErupt(s.x, s.y, s.z);
     };
 
     return {
@@ -50,6 +50,7 @@ export const spikes = {
             const x = enemies.x[k], z = enemies.z[k], y = map.groundAt(x, z);
             list.push({ x, z, y, t: 0, done: false, rot: Math.random() * 6 });
             fx.decals.add('crack', x, y, z, 1.2, [0.12, 0.09, 0.07], 2, 0.7);
+            spikeWarn(x, y, z, WARN);
           }
         }
         for (let i = list.length - 1; i >= 0; i--) {
@@ -64,7 +65,7 @@ export const spikes = {
         let c = 0;
         for (const s of list) {
           if (s.t < WARN) continue;
-          const p = (s.t - WARN) / LIFE, h = p < 0.15 ? p / 0.15 : p > 0.7 ? (1 - p) / 0.3 : 1;
+          const p = (s.t - WARN) / LIFE, h = p > 0.7 ? (1 - p) / 0.3 : spikeRise(p / 0.2);
           for (let j = 0; j < 3; j++) {
             const a = s.rot + j * 2.1, off = j ? 0.35 : 0;
             writeTRS(m, c++, s.x + Math.cos(a) * off, s.y - 0.1, s.z + Math.sin(a) * off, a, U.area * (j ? 0.7 : 1), Math.max(0.01, h * U.area * (j ? 0.7 : 1.1)));

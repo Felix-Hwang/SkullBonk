@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
 import { blockSteep } from './climb.js';
+import { airJump, footstep, jumpPuff } from './fx/movefx.js';
 import { landing, speedGhost, splash } from './fx/presets.js';
 import { POSE_NAMES, poseSparkle, rollPose } from './poses.js';
 
@@ -79,7 +80,7 @@ export function createPlayer(gltf, scene) {
   shadow.rotation.x = -Math.PI / 2;
   scene.add(shadow);
   const pos = { x: 0, z: 0 };
-  let moving = false, squash = 0, jumpT = 9, lean = 0, clock = 0;
+  let moving = false, squash = 0, jumpT = 9, lean = 0, clock = 0, stepT = 0;
   root.rotation.order = 'YXZ';
 
   // Landing squash, take-off stretch, idle breathing and a forward lean while running.
@@ -101,8 +102,10 @@ export function createPlayer(gltf, scene) {
       if (S.paused) return;
       if (S.grounded) S.jumps = 0;
       if (S.jumps >= 2 + U.extraJumps) return;
+      const air = !S.grounded;
       S.vy = JUMP_VY[Math.min(2, S.jumps++)];
       S.grounded = false;
+      if (air) airJump(S.x, S.y, S.z); else jumpPuff(S.x, S.y, S.z);
       anim.restart('Jump');
       jumpT = 0;
       if (S.jumps >= 2) this.tryPose(S, rollPose());
@@ -135,6 +138,8 @@ export function createPlayer(gltf, scene) {
       moving = Math.hypot(vx, vz) > 0.1;
       if (wade < 1 && moving && Math.random() < dt * 12) splash(S.x, map.waterAt(S.x, S.z) ?? S.y, S.z);
       if (moving) this.turnTo(S, Math.atan2(vx, vz), Math.min(1, dt * 12));
+      stepT -= dt;
+      if (moving && S.grounded && wade === 1 && stepT <= 0) { stepT = 0.2; footstep(S.x, S.y, S.z); }
       const fast = (U.speed - FAST_FROM) / FAST_FROM;
       if (moving && fast > 0 && Math.random() < dt * 25) speedGhost(S.x, S.y, S.z, Math.min(1, 0.4 + fast * 2));
       S.inv = Math.max(0, S.inv - dt);

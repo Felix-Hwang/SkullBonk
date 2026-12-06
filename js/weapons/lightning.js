@@ -1,6 +1,7 @@
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
 import { COLORS, lightning as boltFx } from '../fx/presets.js';
+import { lightningStrike } from '../fx/shotfx.js';
 import { lv, nearestEnemy } from './targeting.js';
 
 const CHAINS = [3, 4, 5, 6, 7], DMG = [16, 20, 24, 28, 34], COOLDOWN = 1.4, FIRST_RANGE = 14, JUMP_RANGE = 6;
@@ -31,6 +32,7 @@ export const lightning = {
           const tx = enemies.x[k], ty = enemies.y[k] + 1 * enemies.scale[k], tz = enemies.z[k];
           boltFx(x, y, z, tx, ty, tz, color, 0.24);
           hitEnemy(enemies, k, dmg, { src: 'lightning', fx: color, knock: 0.4, fromX: x, fromZ: z });
+          lightningStrike(tx, ty, tz, color);
           enemies.shock[k] = 0.35;
           if (w.evo) enemies.freeze[k] = 0.6;
           hit.add(k);

@@ -1,5 +1,5 @@
 import { hitBoss, hitEnemy } from '../combat.js';
-import { fx } from '../fx/index.js';
+import { bombFuse, bombMarker } from '../fx/areafx.js';
 import { COLORS, explosion } from '../fx/presets.js';
 import { InstancedModel } from '../instancing.js';
 import { crowdedPoint, eachInRadius, lv } from './targeting.js';
@@ -18,7 +18,9 @@ export const bomb = {
 
     const lob = (x0, z0, y0, x1, z1, radius, dmg, child) => {
       if (list.length >= MAX) return;
-      list.push({ x0, z0, y0, x1, z1, y1: map.groundAt(x1, z1), t: 0, flight: child ? 0.45 : FLIGHT, radius, dmg, child, x: x0, y: y0, z: z0 });
+      const flight = child ? 0.45 : FLIGHT, y1 = map.groundAt(x1, z1);
+      list.push({ x0, z0, y0, x1, z1, y1, t: 0, flight, radius, dmg, child, x: x0, y: y0, z: z0 });
+      bombMarker(x1, y1, z1, radius, flight);
     };
 
     const blow = (b, evo) => {
@@ -47,8 +49,7 @@ export const bomb = {
           if (p >= 1) { blow(b, w.evo); list.splice(i, 1); continue; }
           b.x = b.x0 + (b.x1 - b.x0) * p; b.z = b.z0 + (b.z1 - b.z0) * p;
           b.y = b.y0 + (b.y1 - b.y0) * p + Math.sin(p * Math.PI) * (b.child ? 2.5 : 5);
-          if (Math.random() < 0.6) fx.smoke.emit(b.x, b.y, b.z, 0, 0.4, 0, 0.6, 0.35, 0.9, [0.3, 0.28, 0.28], { alpha: 0.55 });
-          if (Math.random() < 0.5) fx.glow.emit(b.x, b.y, b.z, 0, 0, 0, 0.2, 0.4, 0, COLORS.orange);
+          if (Math.random() < 0.7) bombFuse(b.x, b.y, b.z);
         }
       },
       sync(dt, time) {
