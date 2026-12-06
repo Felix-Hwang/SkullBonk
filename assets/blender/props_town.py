@@ -149,7 +149,10 @@ def market_stall(b):
 @prop
 def well(b):
     b.cyl(1.0, 1.0, 0.9, (0, 0, 0.45), STONE, None, segs=10)
-    b.cyl(0.75, 0.75, 0.05, (0, 0, 0.88), 0x2a4a6a, None, segs=10)
+    b.cyl(0.74, 0.74, 0.03, (0, 0, 0.93), 0x2a4a6a, None, segs=10)
+    for i in range(10):
+        t = i / 10 * math.tau
+        b.box((0.3, 0.2, 0.14), (math.cos(t) * 0.88, math.sin(t) * 0.88, 0.97), STONE, None, rot=(0, 0, t + math.pi / 2))
     for x in (-0.85, 0.85):
         b.box((0.16, 0.16, 2.2), (x, 0, 1.6), TIMBER, None)
     b.box((1.9, 0.12, 0.12), (0, 0, 2.2), TIMBER, None)

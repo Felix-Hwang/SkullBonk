@@ -1,7 +1,7 @@
 import { fx } from './fx/index.js';
 import { COLORS, gemSparkle } from './fx/presets.js';
 
-export const POSE_CHANCE = 0.15;
+export const POSE_CHANCE = 0.4;
 export const POSE_NAMES = ['Pose1', 'Pose2', 'Pose3', 'Pose4', 'Pose5', 'Pose6'];
 
 let last = -1;

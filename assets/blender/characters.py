@@ -80,7 +80,7 @@ def remove_old(name):
         bpy.data.meshes.remove(me)
 
 
-SCARF_COLOR = 0xe0453a
+SCARF_COLOR = 0x3a7de0
 BONE_COLORS = {"SK_Bone": 0xfaf2dc, "SK_BoneShade": 0xd8c498}
 EYE_GLOW = 1.6
 

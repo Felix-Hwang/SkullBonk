@@ -7,7 +7,7 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `/` | 시작 페이지 |
+| `/` | `/game/`으로 바로 이동 |
 | `/game/` | 게임 본편 (PC, 모바일) |
 | `/prototype/` | 첫 프로토타입 (박스 그래픽) |
 | `/assets/map_demo.html` | 새 맵 + 캐릭터 에셋 걷기 데모 |
@@ -26,7 +26,7 @@
 
 ## 코드 구조
 
-- `game/css/`: `theme.css`(디자인 토큰, 랜딩 페이지와 공유) · `components.css` · `layout.css` · `hud.css` · `screens.css` · `fx.css`
+- `game/css/`: `theme.css`(디자인 토큰) · `components.css` · `layout.css` · `hud.css` · `screens.css` · `fx.css`
 - `game/js/i18n/`: `t(key, params)`와 언어별 사전(`ko`, `en`, `zh`, `ms`). 새 문구는 네 파일에 같은 키로 추가합니다.
 - `game/js/screens.js`: 모달 스택. ESC와 뒤로 가기가 맨 위의 닫을 수 있는 창을 닫고, 게임 중 스택이 비어 있지 않으면 일시정지합니다.
 - `game/js/boot.js`(로딩 화면) · `title.js` · `pause.js` · `settingsui.js` · `results.js` · `transition.js`(아이리스 전환)

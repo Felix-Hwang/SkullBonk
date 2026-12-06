@@ -2,7 +2,7 @@ export default {
   ui: {
     play: 'Play', go: "Let's go!", altar: 'Soul Altar', codex: 'Codex', settings: 'Settings', close: 'Close',
     resume: 'Resume', retry: 'Play again', menu: 'Main menu', endless: 'Keep going (Endless)', toAltar: 'Go to Altar',
-    abandon: 'Give up', yes: 'Yes', no: 'No', home: 'Home', howToPlay: 'How to play', credits: 'Credits',
+    abandon: 'Give up', yes: 'Yes', no: 'No', howToPlay: 'How to play', credits: 'Credits',
     resetData: 'Reset progress', pause: 'Pause', version: 'v1.0',
     tagline: 'Your skeleton fights on its own. Survive 10 minutes to win!',
     best: 'Best {t} · {k} defeated', bestNone: 'Your first adventure awaits',

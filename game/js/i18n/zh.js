@@ -2,7 +2,7 @@ export default {
   ui: {
     play: '开始游戏', go: '出发！', altar: '灵魂祭坛', codex: '图鉴', settings: '设置', close: '关闭',
     resume: '继续', retry: '再玩一次', menu: '主菜单', endless: '继续（无尽模式）', toAltar: '前往祭坛',
-    abandon: '放弃本局', yes: '是', no: '否', home: '首页', howToPlay: '玩法说明', credits: '制作信息',
+    abandon: '放弃本局', yes: '是', no: '否', howToPlay: '玩法说明', credits: '制作信息',
     resetData: '重置进度', pause: '暂停', version: 'v1.0',
     tagline: '小骷髅会自动战斗！坚持 10 分钟就能获胜！',
     best: '最佳 {t} · 击败 {k}', bestNone: '开始你的第一次冒险吧',

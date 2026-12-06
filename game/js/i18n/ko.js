@@ -2,7 +2,7 @@ export default {
   ui: {
     play: '시작하기', go: '출발!', altar: '영혼의 제단', codex: '도감', settings: '설정', close: '닫기',
     resume: '계속하기', retry: '다시 하기', menu: '메뉴로', endless: '무한 모드 계속', toAltar: '제단 가기',
-    abandon: '포기하고 나가기', yes: '네', no: '아니요', home: '홈', howToPlay: '게임 방법', credits: '만든 것들',
+    abandon: '포기하고 나가기', yes: '네', no: '아니요', howToPlay: '게임 방법', credits: '만든 것들',
     resetData: '진행 데이터 초기화', pause: '일시정지', version: 'v1.0',
     tagline: '해골이 자동으로 싸워요! 10분만 버티면 승리!',
     best: '최고 기록 {t} · {k}마리', bestNone: '첫 모험을 떠나 보세요',

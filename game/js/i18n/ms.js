@@ -2,7 +2,7 @@ export default {
   ui: {
     play: 'Main', go: 'Jom mula!', altar: 'Altar Roh', codex: 'Koleksi', settings: 'Tetapan', close: 'Tutup',
     resume: 'Sambung', retry: 'Main semula', menu: 'Menu utama', endless: 'Teruskan (Mod Tanpa Henti)', toAltar: 'Ke Altar',
-    abandon: 'Menyerah', yes: 'Ya', no: 'Tidak', home: 'Laman utama', howToPlay: 'Cara bermain', credits: 'Kredit',
+    abandon: 'Menyerah', yes: 'Ya', no: 'Tidak', howToPlay: 'Cara bermain', credits: 'Kredit',
     resetData: 'Set semula kemajuan', pause: 'Jeda', version: 'v1.0',
     tagline: 'Rangka anda bertarung sendiri. Bertahan 10 minit untuk menang!',
     best: 'Terbaik {t} · {k} ditewaskan', bestNone: 'Pengembaraan pertama anda menanti',

@@ -12,98 +12,11 @@
 <meta property="og:image" content="game/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="game/icons/icon.svg" type="image/svg+xml">
-<link rel="icon" href="game/icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="game/icons/apple-touch-icon.png">
-<link rel="manifest" href="game/manifest.webmanifest">
-<link rel="preload" href="game/fonts/Galmuri14.sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="game/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game/css/theme.css">
-<link rel="stylesheet" href="game/css/components.css">
-<style>
-body {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 48px; overflow-y: auto;
-  padding: calc(16px + var(--safe-t)) 16px calc(32px + var(--safe-b));
-  background: linear-gradient(var(--navy-3), var(--navy-1) 480px) fixed;
-}
-html, body { height: auto; }
-.top { display: flex; justify-content: space-between; align-items: center; width: min(960px, 100%); }
-.brand { display: flex; align-items: center; gap: 12px; font: 16px/16px var(--ff-num); }
-.brand img { width: 40px; height: 40px; image-rendering: pixelated; }
-.hero { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; max-width: 680px; }
-.hero-art { width: 160px; height: 160px; image-rendering: pixelated; animation: float 1.2s steps(2) infinite alternate; }
-.hero p { font-size: 14px; line-height: 24px; color: var(--text-2); }
-.hero .btn { text-decoration: none; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(960px, 100%); padding: 0 4px; }
-.feat { padding: 16px; cursor: default; }
-.feat:hover { filter: none; }
-.feat .ic { width: 64px; height: 64px; }
-h2 { font: 22px/24px var(--ff-sm); }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: min(960px, 100%); padding: 0 4px; }
-.controls .panel { padding: 16px; margin: 4px 4px 12px; }
-.controls b { display: inline-block; margin-bottom: 8px; padding: 0 12px; background: var(--violet-dk); color: var(--text); font: 11px/24px var(--ff-sm); font-weight: 400; }
-.controls p { color: var(--text-2); line-height: 24px; }
-footer { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-3); font: 11px/16px var(--ff-sm); text-align: center; }
-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-footer a { color: var(--text-2); text-decoration: none; }
-footer a:hover { color: var(--amber); }
-select.chip { appearance: none; padding-right: 12px; font-family: var(--ff-sm); }
-@keyframes float { to { transform: translateY(-8px); } }
-</style>
+<link rel="canonical" href="game/">
+<meta http-equiv="refresh" content="0; url=game/">
+<script>location.replace('game/' + location.search + location.hash);</script>
 </head>
-<body>
-  <div class="top">
-    <div class="brand"><img src="game/icons/icon.svg" alt="">SKULL BONK</div>
-    <select id="lang" class="chip" aria-label="Language"></select>
-  </div>
-
-  <section class="hero">
-    <img class="hero-art" src="game/icons/icon.svg" alt="">
-    <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
-    <p data-i18n="site.desc"></p>
-    <a class="btn amber xl" href="game/"><span data-i18n="site.play"></span></a>
-    <span class="chip soft" data-i18n="site.free"></span>
-  </section>
-
-  <section class="grid">
-    <div class="card feat"><span class="ic" data-icon="ghost" data-size="3"></span><span class="t" data-i18n="site.f1t"></span><span class="d" data-i18n="site.f1d"></span></div>
-    <div class="card feat"><span class="ic" data-icon="bone" data-size="3"></span><span class="t" data-i18n="site.f2t"></span><span class="d" data-i18n="site.f2d"></span></div>
-    <div class="card feat"><span class="ic" data-icon="gift" data-size="3"></span><span class="t" data-i18n="site.f3t"></span><span class="d" data-i18n="site.f3d"></span></div>
-  </section>
-
-  <h2 data-i18n="site.controls"></h2>
-  <section class="controls">
-    <div class="panel"><b data-i18n="site.pc"></b><p data-i18n="site.pcKeys"></p></div>
-    <div class="panel"><b data-i18n="site.mobile"></b><p data-i18n="site.mobileKeys"></p></div>
-  </section>
-
-  <footer>
-    <nav>
-      <span data-i18n="site.devlog"></span>
-      <a href="prototype/" data-i18n="site.proto"></a>
-      <a href="assets/map_demo.html" data-i18n="site.mapDemo"></a>
-      <a href="assets/viewer.html" data-i18n="site.viewer"></a>
-      <a href="assets/vat_demo.html" data-i18n="site.vatDemo"></a>
-    </nav>
-    <span data-i18n="site.made"></span>
-  </footer>
-
-<script type="module">
-import { hydrateIcons, mountIcons } from './game/js/icons.js';
-import { detectLang, LANGS, rememberLang, setLang, storedLang, t } from './game/js/i18n/index.js';
-
-mountIcons();
-hydrateIcons();
-
-const select = document.getElementById('lang');
-select.innerHTML = LANGS.map(l => `<option value="${l.id}">${l.label}</option>`).join('');
-const apply = id => {
-  setLang(id);
-  select.value = id;
-  document.title = t('site.title');
-  document.querySelector('meta[name="description"]').content = t('site.desc');
-};
-select.onchange = () => { rememberLang(select.value); apply(select.value); };
-apply(detectLang(storedLang()));
-</script>
+<body style="margin:0;background:#070b18">
+<a href="game/" style="color:#e8ecff;font:16px monospace">SKULL BONK</a>
 </body>
 </html>

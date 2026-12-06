@@ -69,8 +69,9 @@ def chest(b):
     b.box((0.9, 0.6, 0.5), (0, 0, 0.25), 0x9a6a3a, None, bevel=0.04)
     b.cyl(0.3, 0.3, 0.9, (0, 0, 0.5), 0xb07a44, None, rot=(0, math.pi / 2, 0), segs=8)
     for x in (-0.3, 0.3):
-        b.box((0.08, 0.64, 0.85), (x, 0, 0.42), 0xf2b84b, None)
-    b.box((0.14, 0.06, 0.18), (0, -0.32, 0.45), 0xf2b84b, None)
+        b.box((0.08, 0.64, 0.5), (x, 0, 0.25), 0xf2b84b, None)
+        b.cyl(0.32, 0.32, 0.08, (x, 0, 0.5), 0xf2b84b, None, rot=(0, math.pi / 2, 0), segs=8)
+    b.box((0.16, 0.05, 0.2), (0, -0.325, 0.5), 0xf2b84b, None)
 
 
 def build(coll_name="Pickups"):
