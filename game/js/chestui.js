@@ -33,7 +33,8 @@ export function showChestReward(reward, onDone) {
     btn.focus();
   };
 
-  btn.onclick = () => { ov.classList.add('hidden'); onDone(); };
+  // One claim per chest: a double click or Enter repeat must not apply the reward twice.
+  btn.onclick = () => { btn.onclick = null; btn.classList.add('hidden'); ov.classList.add('hidden'); onDone(); };
   spin();
 }
 

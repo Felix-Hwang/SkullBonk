@@ -132,7 +132,7 @@ export function createFlow(w, onRunEnd) {
       return;
     }
     if (S.xp < S.next || S.dead) return;
-    S.xp -= S.next; S.lvl++; S.next = Math.floor(6 + S.lvl * 4.5);
+    S.xp -= S.next; S.lvl++; S.next = Math.floor(6 + S.lvl * 4.5 + Math.max(0, S.lvl - 25) ** 2 * 1.2);
     S.levelPending = LEVEL_DELAY;
     slowmo(0.3, LEVEL_DELAY);
     levelUp(S.x, S.y, S.z);

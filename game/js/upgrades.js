@@ -3,7 +3,7 @@ import { S, U } from './state.js';
 import { MAX_LEVEL, MAX_SLOTS, ownedWeapon, WEAPON_BY_ID, WEAPONS } from './weapons/index.js';
 
 const STATS = [
-  { id: 'might', icon: '💪', t: '단단한 뼈', d: '모든 피해 +10%', f: () => { U.might *= 1.1; } },
+  { id: 'might', icon: '💪', t: '단단한 뼈', d: '모든 피해 +10%', f: () => { U.might += 0.1; } },
   { id: 'rate', icon: '✋', t: '빠른 손목', d: '공격 속도 +8%', ok: () => U.rate < 3, f: () => { U.rate *= 1.08; } },
   { id: 'speed', icon: '🦶', t: '가벼운 발', d: '이동 속도 +8%', ok: () => U.speed < 12, f: () => { U.speed *= 1.08; } },
   { id: 'vital', icon: '❤️', t: '튼튼한 골반', d: '최대 체력 +20, 체력 회복', f: () => { S.maxHp += 20; S.hp = S.maxHp; } },

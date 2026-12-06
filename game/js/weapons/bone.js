@@ -59,7 +59,7 @@ export const bone = {
       update(dt, w, groundAt) {
         let thrown = null;
         if ((fireT -= dt) <= 0) {
-          fireT = 0.95 / U.rate;
+          fireT = 0.8 / U.rate;
           const target = nearestTarget(enemies, boss, S, 22);
           if (target) {
             thrown = Math.atan2(target[0] - S.x, target[1] - S.z);

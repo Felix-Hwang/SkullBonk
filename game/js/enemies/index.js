@@ -12,6 +12,9 @@ const BYTES = ['type', 'mode', 'elite', 'revived', 'dying', 'tag'];
 export const TAG_TREASURE = 1, TAG_CHALLENGE = 2;
 const TREASURE_LIFE = 10;
 
+// Enemies per second: a gentle first minute, then quadratic growth toward ~25/s at 10:00.
+const spawnRate = t => 1 + t * 0.02 + (t / 100) ** 2 * 0.35;
+
 export function createEnemies(vats, scene, map) {
   const half = map.meta.half, GW = Math.ceil(half * 2 / CELL);
   const E = { count: 0, cap: 1000 };
@@ -71,7 +74,7 @@ export function createEnemies(vats, scene, map) {
 
   E.spawnTick = (dt, S) => {
     puffBudget = 4;
-    S.spawnAcc += (1.6 + S.t * 0.07) * (S.endless ? 2 : 1) * dt;
+    S.spawnAcc += spawnRate(S.t) * (S.endless ? 2 : 1) * dt;
     while (S.spawnAcc >= 1) {
       S.spawnAcc--;
       if (E.count >= E.cap) continue;
