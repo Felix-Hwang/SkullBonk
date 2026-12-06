@@ -10,6 +10,7 @@ export default {
   },
   boot: {
     loading: 'Memuatkan… {p}%',
+    preparing: 'Menyediakan…',
     tips: [
       'Rangka anda menyerang musuh terdekat secara automatik.',
       'Kumpul permata hijau untuk naik tahap.',
@@ -22,6 +23,7 @@ export default {
     errWebgl: 'Pelayar ini tidak menyokong grafik 3D (WebGL). Sila buka dalam Chrome, Edge, Safari atau Firefox terkini.',
     retry: 'Cuba lagi',
   },
+  menu: { tabGame: 'Permainan', tabVideo: 'Video', tabHelp: 'Bantuan', tabData: 'Data', quit: 'Keluar ke menu' },
   tutorial: {
     title: 'Cara bermain',
     move: 'Gerak', moveKeys: 'WASD / kekunci anak panah', moveTouch: 'Seret di sebelah kiri',
@@ -45,7 +47,7 @@ export default {
     lines: [
       'Permainan dan model 3D: pasukan SKULL BONK (dibina dengan skrip Blender)',
       'Enjin: three.js (Lesen MIT)',
-      'Fon: Fredoka, Jua, Noto Sans SC, Noto Color Emoji (SIL Open Font License 1.1)',
+      'Fon: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'TP {n}', combo: 'KOMBO', kills: 'Ditewaskan' },

@@ -8,7 +8,7 @@ const MAX = 32, FLIGHT = 0.75, COOLDOWN = 2.6;
 const RADIUS = [3, 3.5, 4, 4.5, 5], DMG = [30, 38, 46, 56, 70], COUNT = [1, 1, 2, 2, 3];
 
 export const bomb = {
-  id: 'bomb', icon: '💣',
+  id: 'bomb', icon: 'bomb',
   evo: { item: 'boomskull' },
   create({ scene, model, enemies, boss, S, U, map }) {
     const mesh = new InstancedModel(model('skull_bomb', 'guard_skull'), MAX, scene);

@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { startChestCelebration, stopChestCelebration } from './chestfx.js';
 import { $ } from './hud.js';
+import { icon } from './icons.js';
 import { t } from './i18n/index.js';
 import { ITEMS } from './items.js';
 import { closeScreen, openScreen } from './screens.js';
+
+const TICK = [{ translate: '0 -8px' }, { translate: '0 0' }];
 
 // Chest reward overlay: a decelerating icon roulette that lands on the reward card.
 export function showChestReward(reward, onDone) {
@@ -15,15 +19,15 @@ export function showChestReward(reward, onDone) {
   let delay = 40, elapsed = 0;
 
   const spin = () => {
-    slot.textContent = ITEMS[Math.floor(Math.random() * ITEMS.length)].icon;
-    slot.classList.remove('tick'); void slot.offsetWidth; slot.classList.add('tick');
+    slot.innerHTML = icon(ITEMS[Math.floor(Math.random() * ITEMS.length)].icon, 4);
+    slot.animate(TICK, 80);
     elapsed += delay;
     delay *= 1.13;
     if (elapsed < 1150) setTimeout(spin, delay); else reveal();
   };
 
   const reveal = () => {
-    slot.textContent = reward.icon;
+    slot.innerHTML = icon(reward.icon, 4);
     slot.classList.add('done');
     $('chestRarity').textContent = reward.kind === 'evo' ? t('chest.evo') : reward.rarityName;
     $('chestRarity').style.color = reward.color;
@@ -33,10 +37,11 @@ export function showChestReward(reward, onDone) {
     card.classList.remove('hidden');
     btn.classList.remove('hidden');
     btn.focus();
+    startChestCelebration(reward.rarity, slot);
   };
 
   // One claim per chest: a double click or Enter repeat must not apply the reward twice.
-  btn.onclick = () => { btn.onclick = null; btn.classList.add('hidden'); closeScreen('chest'); onDone(); };
+  btn.onclick = () => { btn.onclick = null; btn.classList.add('hidden'); stopChestCelebration(); closeScreen('chest'); onDone(); };
   spin();
 }
 
@@ -61,8 +66,7 @@ export function updateChestArrows(chests, camera, w, h) {
     const m = Math.max(Math.abs(x) / 0.92, Math.abs(y) / 0.85);
     x /= m; y /= m;
     el.style.display = 'block';
-    el.style.left = ((x + 1) / 2 * w) + 'px';
-    el.style.top = ((1 - y) / 2 * h) + 'px';
-    el.style.transform = `translate(-50%,-50%) rotate(${Math.atan2(x, y)}rad)`;
+    const transform = `translate(${Math.round((x + 1) / 2 * w)}px,${Math.round((1 - y) / 2 * h)}px) rotate(${Math.atan2(x, y).toFixed(2)}rad)`;
+    if (el.lastTransform !== transform) { el.lastTransform = transform; el.style.transform = transform; }
   });
 }

@@ -31,6 +31,28 @@ SHAPES = {
 SPACING = {"bush": 0.8, "mushrooms": 0.5, "bone_pile": 0.6, "reeds": 0.5, "castle_keep": 7.0, "chapel_ruin": 5.5,
            "house_a": 2.9, "house_b": 2.5, "market_stall": 2.0, "castle_wall": 3.0, "castle_gate": 4.0,
            "castle_tower": 2.3, "palisade": 2.8, "watchtower": 2.2, "rock_arch": 3.8}
+SHAPES.update({
+    "fence": [(x, 0, 0.25) for x in (-1.8, -0.6, 0.6, 1.8)], "barrel": [(0, 0, 0.45)], "crate_stack": [(0, 0, 0.8)],
+    "log_pile": [(0, 0, 1.1)], "stump": [(0, 0, 0.5)], "haystack": [(0, 0, 1.1)], "signpost": [(0, 0, 0.25)],
+    "cart": [(0, 0, 1.1)], "boulder": [(0, 0, 1.7)], "boulder_warm": [(0, 0, 1.6)], "cabin": [(-1.2, 0, 1.7), (1.2, 0, 1.7)],
+    "house_tall": [(0, 0, 1.8)], "mesa_rock": [(0, 0, 1.4)], "rock_slab": [(-0.6, 0, 0.9), (0.6, 0, 0.9), (1.3, 0.5, 0.7)],
+    "thorn_bush": [(0, 0, 0.5)],
+})
+SPACING.update({"cabin": 3.2, "house_tall": 2.6, "fence": 0.5, "boulder": 1.9, "boulder_warm": 1.8, "log_pile": 1.2,
+                "stepping_stones": 2.0, "lily_pads": 0.7, "mesa_rock": 2.6, "rock_slab": 2.0, "thorn_bush": 0.9})
+VARIANTS = {
+    "house_a": ("house_blue", "house_yellow", "house_red", "house_teal"),
+    "tree_round": ("tree_round_b", "tree_round_c", "tree_round_d"),
+    "tree_pine": ("tree_pine_tall", "tree_pine_snow"),
+    "bush": ("bush_flower", "bush_dry"),
+}
+BASE_OF = {v: base for base, names in VARIANTS.items() for v in names}
+for _v, _base in BASE_OF.items():
+    if _base in SHAPES:
+        SHAPES[_v] = SHAPES[_base]
+    if _base in SPACING:
+        SPACING[_v] = SPACING[_base]
+SHAPES["tree_pine_tall"] = [(0, 0, 0.5)]
 CELL = 6
 LIMIT = HALF - 10
 
@@ -135,8 +157,8 @@ def road_distance(x, z):
     return min(seg_distance(x, z, a, b) for r in ROADS for a, b in zip(r, r[1:]))
 
 
-def build(h, pathmask):
+def place(h, pathmask):
     import map_regions
     L = Layout(h, pathmask)
     map_regions.place_all(L)
-    return L.items
+    return L

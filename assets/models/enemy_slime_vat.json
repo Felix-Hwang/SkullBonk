@@ -1,11 +1,9 @@
 {
   "texture": "enemy_slime_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_slime_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 136,
+  "vertexCount": 105,
   "frameCount": 32,
-  "triangles": 192,
+  "triangles": 138,
   "clips": {
     "Run": {
       "start": 0,
@@ -22,14 +20,14 @@
   },
   "bounds": {
     "min": [
-      -0.7269339561462402,
+      -0.6789640784263611,
       -0.030400007963180542,
-      -0.7643435001373291
+      -0.7839999794960022
     ],
     "max": [
-      0.7269338369369507,
-      1.6621408462524414,
-      1.316574215888977
+      0.6789639592170715,
+      1.7709178924560547,
+      1.334686279296875
     ]
   }
 }

@@ -1,61 +1,81 @@
-/* Design tokens shared by the game and the landing page. */
-:root {
-  --bg: #fff4e3;
-  --bg-2: #ffe7c4;
-  --paper: #ffffff;
-  --paper-2: #fff9f0;
-  --ink: #3d2c52;
-  --ink-2: #6e5d84;
-  --ink-3: #a597b5;
-  --line: #efe0ca;
+/* Design tokens shared by the game and the landing page. Unit 4px, layout grid 8px. */
+@font-face { font-family: 'Galmuri14'; src: url(../fonts/Galmuri14.sub.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Galmuri11'; src: url(../fonts/Galmuri11.sub.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Press Start 2P'; src: url(../fonts/PressStart2P.woff2) format('woff2'); font-display: block; }
 
-  --coral: #ff6b81; --coral-dk: #dc4864;
-  --mint: #34d1a2; --mint-dk: #1fa880;
-  --honey: #ffc53d; --honey-dk: #e39c0b;
-  --sky: #4fb4ff; --sky-dk: #278ddd;
-  --grape: #a774ff; --grape-dk: #7f4fd9;
+:root {
+  --ink-0: #070b18;
+  --navy-1: #0d1430;
+  --navy-2: #152046;
+  --navy-3: #1e2c5e;
+  --navy-4: #2b3c7c;
+  --hi: #3f55a8;
+  --text: #f2ecdc;
+  --text-2: #b6bfe2;
+  --text-3: #7482b6;
+
+  --lime: #92e63c; --lime-dk: #4a9a1c; --lime-hi: #c4f57c;
+  --red: #ff5252; --red-dk: #a82c3c; --red-hi: #ff8a8a;
+  --amber: #ffc83d; --amber-dk: #c48a18; --amber-hi: #ffe38a;
+  --cyan: #48d6f2; --cyan-dk: #2a8ab8; --cyan-hi: #9aebfa;
+  --violet: #a870ff; --violet-dk: #6538c0; --violet-hi: #cfb0ff;
 
   --r0: #b4aa9c; --r1: #4fb4ff; --r2: #a774ff; --r3: #ffb020;
 
-  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
-  --shadow-1: 0 2px 0 rgba(61, 44, 82, .08), 0 6px 16px rgba(61, 44, 82, .10);
-  --shadow-pop: 0 4px 0 rgba(61, 44, 82, .14), 0 16px 36px rgba(61, 44, 82, .24);
-  --backdrop: rgba(44, 30, 64, .48);
-  --outline: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 4px 0 var(--ink);
+  --u: 4px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
 
-  --font: 'Fredoka', 'Jua', 'Noto Sans SC', system-ui, sans-serif;
-  --font-emoji: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  --ol: var(--ink-0);
+  --lift: 8px;
+  --backdrop: rgba(5, 8, 20, .72);
+  --focus: #ffffff;
+
+  --cjk: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --ff: 'Galmuri14', var(--cjk);
+  --ff-sm: 'Galmuri11', var(--cjk);
+  --ff-num: 'Press Start 2P', 'Galmuri11', var(--cjk);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
 }
-html:lang(zh-Hans) { --font: 'Fredoka', 'Noto Sans SC', system-ui, sans-serif; }
 
-*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after {
+  box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+  --px: 0 -4px 0 0 var(--ol), 0 4px 0 0 var(--ol), -4px 0 0 0 var(--ol), 4px 0 0 0 var(--ol);
+  --px2: 0 -2px 0 0 var(--ol), 0 2px 0 0 var(--ol), -2px 0 0 0 var(--ol), 2px 0 0 0 var(--ol);
+}
 html, body { margin: 0; }
 body {
-  font-family: var(--font);
-  font-weight: 500;
-  font-synthesis-weight: none;
-  color: var(--ink);
-  background: var(--bg);
+  font: 14px/20px var(--ff);
+  font-synthesis: none;
+  color: var(--text);
+  background: var(--navy-1);
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
 }
 button { font: inherit; color: inherit; }
-h1, h2, h3 { margin: 0; font-weight: 700; }
-.emoji { font-family: var(--font-emoji); font-weight: 400; line-height: 1; }
+h1, h2, h3, p { margin: 0; font-weight: 400; }
 .hidden { display: none !important; }
-:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+:focus { outline: none; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+
+.cap { font: 11px/16px var(--ff-sm); color: var(--text-3); }
+.num { font-family: var(--ff-num); font-variant-numeric: tabular-nums; }
+
+svg.i { display: inline-block; flex: none; vertical-align: middle; width: 16px; height: 16px; shape-rendering: crispEdges; }
+svg.i2 { width: 32px; height: 32px; }
+svg.i3 { width: 48px; height: 48px; }
+svg.i4 { width: 64px; height: 64px; }
 
 .wordmark {
   display: flex; flex-direction: column; align-items: center;
-  font-family: 'Fredoka', sans-serif; font-weight: 700; line-height: .86; letter-spacing: .02em;
-  font-size: clamp(52px, 12vw, 104px);
-  color: #fff;
-  text-shadow: var(--outline), 0 10px 0 rgba(61, 44, 82, .25);
+  font: 48px/1 var(--ff-num); letter-spacing: 0; color: var(--text);
+  text-shadow: 4px 0 var(--ink-0), -4px 0 var(--ink-0), 0 4px var(--ink-0), 0 -4px var(--ink-0), 4px 4px var(--ink-0), -4px 4px var(--ink-0), 4px -4px var(--ink-0), -4px -4px var(--ink-0), 8px 8px 0 var(--navy-4), 4px 8px 0 var(--navy-4), 8px 4px 0 var(--navy-4);
 }
-.wordmark span:last-child { color: var(--honey); transform: rotate(-3deg); }
+.wordmark span + span { color: var(--amber); margin-top: 12px; }
+@media (max-width: 640px), (max-height: 520px) { .wordmark { font-size: 32px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

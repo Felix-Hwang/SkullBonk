@@ -8,7 +8,7 @@ const COUNT = [1, 1, 2, 2, 3], DMG = [12, 15, 18, 22, 26], SIZE = [1, 1.1, 1.2, 
 const WIND = [0.9, 1.6, 2.2];
 
 export const boomerang = {
-  id: 'boomerang', icon: '🪃',
+  id: 'boomerang', icon: 'boomerang',
   evo: { item: 'boots' },
   create({ scene, model, enemies, boss, S, U, map }) {
     const mesh = new InstancedModel(model('boomerang', 'bone'), MAX, scene);

@@ -1,7 +1,8 @@
 import { damageBySource } from './combat.js';
 import { $, fmt } from './hud.js';
+import { icon } from './icons.js';
 import { t } from './i18n/index.js';
-import { ITEM_BY_ID } from './items.js';
+import { itemSlots } from './inventory.js';
 import { openScreen } from './screens.js';
 import { WEAPON_BY_ID } from './weapons/index.js';
 
@@ -22,9 +23,9 @@ function saveBest(S) {
 
 function statTiles(S, souls) {
   return [
-    ['results.time', fmt(S.t)], ['results.level', S.lvl], ['results.kills', S.kills],
-    ['results.combo', S.bestCombo], ['results.souls', '+' + souls, 'souls'],
-  ].map(([k, v, cls]) => `<div class="${cls ?? ''}"><span>${t(k)}</span><b>${v}</b></div>`).join('');
+    ['hourglass', 'results.time', fmt(S.t)], ['star', 'results.level', S.lvl], ['skull', 'results.kills', S.kills],
+    ['lightning', 'results.combo', S.bestCombo], ['soul', 'results.souls', '+' + souls, 'souls'],
+  ].map(([ic, k, v, cls]) => `<div class="${cls ?? ''}">${icon(ic, 2)}<span>${t(k)}</span><b>${v}</b></div>`).join('');
 }
 
 function damageBars() {
@@ -32,7 +33,7 @@ function damageBars() {
   const top = rows[0]?.[1] || 1;
   return rows.map(([id, dmg]) => {
     const w = WEAPON_BY_ID[id];
-    return `<div class="bar"><i style="width:${dmg / top * 100}%"></i><span><span class="emoji">${w.icon}</span> ${w.name}</span><b>${Math.round(dmg).toLocaleString()}</b></div>`;
+    return `<div class="bar"><i style="transform:scaleX(${(dmg / top).toFixed(3)})"></i><span>${icon(w.icon)}${w.name}</span><b>${Math.round(dmg).toLocaleString()}</b></div>`;
   }).join('') || '<p class="sub">—</p>';
 }
 
@@ -40,12 +41,11 @@ function damageBars() {
 export function showResults(S, outcome, souls) {
   const record = saveBest(S);
   $('overTitle').textContent = t('results.' + outcome);
-  $('overTitle').classList.toggle('win', outcome === 'win');
+  $('overTitle').className = outcome;
   $('overRecord').classList.toggle('hidden', !record);
   $('overStats').innerHTML = statTiles(S, souls);
   $('overDmg').innerHTML = damageBars();
-  $('overItems').innerHTML = Object.entries(S.items)
-    .map(([id, n]) => `<span>${ITEM_BY_ID[id].icon}${n > 1 ? `<small>×${n}</small>` : ''}</span>`).join('') || '<p class="sub">—</p>';
+  $('overItems').innerHTML = itemSlots(S) || '<p class="sub">—</p>';
   $('continueBtn').classList.toggle('hidden', outcome !== 'win');
   $('overAltarBtn').classList.toggle('hidden', outcome === 'win');
   openScreen('over');

@@ -101,7 +101,7 @@ def town(L):
     L.scatter("castle", [("house_a", 3), ("house_b", 2), ("well", 0.3), ("tree_round", 1.2)], 26,
               ((tx - tr, tx + tr), (tz - tr, tz + tr)), max_slope=1.0, scale=(0.95, 1.1))
     L.scatter("castle", [("tree_round", 5), ("bush", 2), ("rock_small", 1), ("tree_pine", 2), ("house_a", 0.4),
-                         ("banner", 0.2), ("mushrooms", 0.5)], 330, ((-150, -18), (-150, -18)), max_slope=1.6)
+                         ("banner", 0.2), ("mushrooms", 0.5)], 270, ((-150, -18), (-150, -18)), max_slope=1.6)
 
 
 def forest(L):
@@ -121,7 +121,7 @@ def forest(L):
                 L.put("reeds", x, z, s=rnd.uniform(0.8, 1.2))
     table = [("tree_round", 30), ("tree_pine", 34), ("bush", 12), ("giant_mushroom", 6), ("glow_mushroom", 5),
              ("mushrooms", 6), ("crystal_blue", 3), ("rock_small", 3), ("rock_big", 1)]
-    L.scatter("forest", table, 820, ((18, 150), (-150, -18)), max_slope=1.8)
+    L.scatter("forest", table, 640, ((18, 150), (-150, -18)), max_slope=1.8)
 
 
 def swamp(L):
@@ -142,7 +142,7 @@ def swamp(L):
             L.put("reeds", x, z, s=rnd.uniform(0.8, 1.3))
     table = [("tree_dead", 26), ("bush", 6), ("mushrooms", 14), ("rock_small", 10), ("bone_pile", 10),
              ("grave_stone", 4), ("grave_cross", 3), ("lantern", 2), ("tree_pine", 4)]
-    L.scatter("swamp", table, 420, ((-150, -18), (18, 150)), max_slope=1.6)
+    L.scatter("swamp", table, 340, ((-150, -18), (18, 150)), max_slope=1.6)
 
 
 def camp(L):

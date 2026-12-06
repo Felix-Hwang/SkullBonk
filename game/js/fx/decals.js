@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { fxTexture } from './textures.js';
 
 const MAX = 48;
+const matrix = new THREE.Matrix4(), size3 = new THREE.Vector3();
 
 const VERT = `
 attribute float ialpha;
@@ -49,9 +50,9 @@ class DecalKind {
   }
 
   add(x, y, z, size, color, life, peak) {
-    const i = this.n++ % MAX, m = new THREE.Matrix4();
-    m.makeRotationY(Math.random() * 6.283).scale(new THREE.Vector3(size, 1, size)).setPosition(x, y + 0.06, z);
-    this.mesh.setMatrixAt(i, m);
+    const i = this.n++ % MAX;
+    matrix.makeRotationY(Math.random() * 6.283).scale(size3.set(size, 1, size)).setPosition(x, y + 0.06, z);
+    this.mesh.setMatrixAt(i, matrix);
     this.mesh.instanceMatrix.needsUpdate = true;
     this.color.setXYZ(i, color[0], color[1], color[2]);
     this.color.needsUpdate = true;

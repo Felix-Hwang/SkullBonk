@@ -11,9 +11,11 @@ def srgb_to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
-PASTEL = 0.08
+LOW_POLY = True
+PASTEL = 0.0 if LOW_POLY else 0.08
 SMOOTH_ANGLE = math.radians(50)
 BEVEL_SEGS = 2
+BALL_SEGS, BALL_RINGS, CYL_SEGS, LIMB_SEGS = 6, 4, 6, 5
 
 
 def pastel(c):
@@ -25,8 +27,9 @@ def hexcol(h):
 
 
 def split_hard_edges(bm, sharp=False, soft=False):
-    """Smooth shading everywhere; edges sharper than SMOOTH_ANGLE (or all of them with sharp) get split vertices."""
-    if soft:
+    """Smooth shading everywhere; edges sharper than SMOOTH_ANGLE (or all of them with sharp) get split vertices.
+    Low poly keeps every face flat, so nothing needs splitting."""
+    if soft or LOW_POLY:
         return
     edges = [e for e in bm.edges if sharp or len(e.link_faces) != 2 or e.calc_face_angle(0) > SMOOTH_ANGLE]
     if edges:
@@ -119,12 +122,12 @@ class Builder:
             except ValueError:
                 continue
             nf.material_index = mi
-            nf.smooth = True
+            nf.smooth = not LOW_POLY
         tmp.free()
 
     @staticmethod
     def _bevel(tmp, bevel, segs=BEVEL_SEGS):
-        if bevel > 0:
+        if bevel > 0 and not LOW_POLY:
             bmesh.ops.bevel(tmp, geom=list(tmp.edges), offset=bevel, segments=segs, affect='EDGES', profile=0.5)
 
     @staticmethod
@@ -146,7 +149,7 @@ class Builder:
 
     def cyl(self, r1, r2, depth, loc, mat, bone, rot=(0, 0, 0), segs=10, bevel=0.0, **shade):
         tmp = bmesh.new()
-        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=segs, radius1=r1, radius2=r2, depth=depth)
+        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=min(segs, CYL_SEGS) if LOW_POLY else segs, radius1=r1, radius2=r2, depth=depth)
         self._bevel(tmp, bevel)
         self._merge(tmp, Matrix.LocRotScale(Vector(loc), Euler(rot), None), mat, bone, **shade)
 
@@ -155,11 +158,14 @@ class Builder:
         d = b - a
         q = Vector((0, 0, 1)).rotation_difference(d.normalized())
         tmp = bmesh.new()
-        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=segs, radius1=r1, radius2=r2, depth=d.length)
+        bmesh.ops.create_cone(tmp, cap_ends=True, cap_tris=False, segments=min(segs, LIMB_SEGS) if LOW_POLY else segs,
+                              radius1=r1, radius2=r2, depth=d.length)
         self._merge(tmp, Matrix.LocRotScale((a + b) / 2, q, None), mat, bone, **shade)
 
     def ball(self, r, loc, mat, bone, scale=(1, 1, 1), rot=(0, 0, 0), segs=12, rings=8, **shade):
         tmp = bmesh.new()
+        if LOW_POLY:
+            segs, rings = min(segs, BALL_SEGS), min(rings, BALL_RINGS)
         bmesh.ops.create_uvsphere(tmp, u_segments=segs, v_segments=rings, radius=r)
         self._scale(tmp, scale)
         sharp = shade.get('sharp', False)
@@ -229,7 +235,7 @@ class ColorBuilder(Builder):
             except ValueError:
                 continue
             nf.material_index = mi
-            nf.smooth = True
+            nf.smooth = not LOW_POLY
             for lp in nf.loops:
                 lp[self.cl] = c
         tmp.free()
@@ -266,10 +272,13 @@ def eyes(B, loc, gap, size, cols, bone, center=None, normal=(0, -1, 0), look=(0.
         pp = p + n * size * 0.06 + side * (s * look[0] * size) + up * (look[1] * size)
         B.disc(size * 0.62, pp, pupil, bone, n, segs=max(5, segs - 2))
         hp = pp + n * size * 0.06 - side * (s * size * 0.22) + up * (size * 0.24)
-        B.disc(size * 0.2, hp, shine, bone, n, segs=4)
+        if not LOW_POLY:
+            B.disc(size * 0.2, hp, shine, bone, n, segs=4)
 
 
 def blush(B, loc, gap, size, col, bone, center=None, normal=(0, -1, 0)):
+    if LOW_POLY:
+        return
     x, y, z = loc
     for s in (1, -1):
         p = Vector((s * gap, y, z))
@@ -425,7 +434,7 @@ def merge_mesh_instances(name, items, coll):
     ca.data.foreach_set("color", np.concatenate(cols))
     for m in materials:
         out.materials.append(m)
-    out.polygons.foreach_set("use_smooth", np.ones(len(allst), bool))
+    out.polygons.foreach_set("use_smooth", np.full(len(allst), not LOW_POLY, bool))
     ob = bpy.data.objects.new(name, out)
     coll.objects.link(ob)
     return ob
@@ -446,7 +455,7 @@ def export_glb(objs, path, **kw):
         o.select_set(True)
     view.objects.active = objs[0]
     args = dict(filepath=path, export_format='GLB', use_selection=True, export_lights=False,
-                export_cameras=False, export_vertex_color='MATERIAL', export_yup=True)
+                export_cameras=False, export_vertex_color='MATERIAL', export_yup=True, export_normals=not LOW_POLY)
     args.update(kw)
     result = bpy.ops.export_scene.gltf(**args)
     for c in unhidden:

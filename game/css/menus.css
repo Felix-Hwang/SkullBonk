@@ -1,0 +1,48 @@
+/* Pause */
+.snap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.snap > div { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; background: var(--navy-1); box-shadow: var(--px2); }
+.snap .lab { flex: 1; min-width: 0; font: 11px/16px var(--ff-sm); color: var(--text-3); }
+.snap b { font: 8px/16px var(--ff-num); font-weight: 400; color: var(--text); white-space: nowrap; }
+.loadout { display: flex; flex-wrap: wrap; gap: 8px; }
+.loadout .slot { width: 40px; height: 40px; margin: 4px; }
+.loadout .slot b { right: -4px; bottom: -4px; }
+.loadout:empty { display: none; }
+
+/* Settings */
+.tabpanel { display: flex; flex-direction: column; }
+.tabpanel .btn { width: calc(100% - 8px); justify-content: flex-start; }
+#settings .body { min-height: 240px; }
+
+/* Altar */
+#altarList { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px 12px; }
+.alt { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto auto; gap: 4px 12px; align-items: center; }
+.alt .ic { grid-row: 1 / 4; }
+.alt .t { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.alt .lvpips { display: flex; gap: 4px; }
+.alt .lvpips u { width: 12px; height: 8px; background: var(--navy-1); text-decoration: none; box-shadow: var(--px2); margin: 2px; }
+.alt .lvpips u.on { background: var(--lime); }
+.alt .p { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--ink-0); color: var(--cyan); font: 8px/16px var(--ff-num); }
+.alt.can { --rc: var(--cyan); }
+.alt.max { --rc: var(--amber); }
+.alt.max .p { color: var(--amber); }
+.alt.locked { opacity: .55; }
+.alt.max, .alt.locked { cursor: default; }
+#altarTop { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Codex */
+.cxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 12px; }
+.cx { --ol: var(--rc, var(--navy-4)); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; margin: 4px; background: var(--navy-1); font: 11px/16px var(--ff-sm); text-align: center; box-shadow: var(--px); min-width: 0; }
+.cx > b { font-weight: 400; overflow-wrap: anywhere; }
+.cx .art { display: grid; place-items: center; width: 64px; height: 64px; }
+.cx img { width: 64px; height: 64px; object-fit: contain; }
+.cx.unseen { --ol: var(--navy-3); color: var(--text-3); }
+.cx.unseen .art { font: 16px/16px var(--ff-num); color: var(--navy-4); }
+
+/* Tutorial and start weapon pick */
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
+.keys b { padding: 4px 12px; background: var(--navy-1); box-shadow: var(--px2); font: 11px/16px var(--ff-sm); font-weight: 400; text-align: center; }
+.keys span { color: var(--text-2); }
+.tips { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.tips li { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: var(--navy-1); box-shadow: var(--px2); }
+.pickgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px 12px; }
+.pickgrid .card.on { --rc: var(--amber); background: var(--navy-3); }

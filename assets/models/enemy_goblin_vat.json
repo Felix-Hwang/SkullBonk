@@ -1,11 +1,9 @@
 {
   "texture": "enemy_goblin_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_goblin_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 294,
+  "vertexCount": 240,
   "frameCount": 32,
-  "triangles": 372,
+  "triangles": 348,
   "clips": {
     "Run": {
       "start": 0,
@@ -22,14 +20,14 @@
   },
   "bounds": {
     "min": [
-      -0.6308353543281555,
+      -0.7524961233139038,
       -0.04801596701145172,
-      -0.39377182722091675
+      -0.4947543442249298
     ],
     "max": [
       0.6308330297470093,
-      1.2651429176330566,
-      0.5590274333953857
+      1.2861127853393555,
+      0.5918948650360107
     ]
   }
 }

@@ -5,14 +5,17 @@ Heights are sampled every 1 m: heights[j, i] is at x = i - HALF, z = j - HALF.
 
 Quadrants: NW castle town, NE enchanted forest, SW cursed swamp, SE rocky highlands.
 """
+from typing import NamedTuple
+
 import numpy as np
 
 import map_shapes as shapes
-from map_shapes import smooth, vnoise
+from map_shapes import _hash, smooth, vnoise
 
 SIZE, HALF = 320, 160
 N = SIZE + 1
 CHUNK = 40
+STEP = 2
 SEED = 1337
 PLAZA_R = 15
 
@@ -111,6 +114,64 @@ def apply_ramps(h, gx, gz):
     return h
 
 
+class Terrain(NamedTuple):
+    h: np.ndarray
+    pathmask: np.ndarray
+    pd: np.ndarray
+    diag: np.ndarray
+
+
+def ramp_clear(gx, gz):
+    """0 inside a ramp corridor (and its lead-in), 1 away from it."""
+    out = np.ones_like(gx)
+    for x0, z0, dx, dz, length, width, _, _ in RAMPS:
+        u = (gx - x0) * dx + (gz - z0) * dz
+        v = np.abs((gx - x0) * -dz + (gz - z0) * dx)
+        near = smooth(width / 2 + 0.5, width / 2 + 3.5, v)
+        out = np.minimum(out, np.where((u > -4) & (u < length + 3), near, 1.0))
+    return out
+
+
+def relief_mask(gx, gz, pd):
+    from map_regions import SHRINES
+    ccx, ccz, half, _ = CASTLE
+    box = np.maximum(np.abs(gx - ccx), np.abs(gz - ccz)) - half
+    mask = smooth(3.2, 7.5, pd) * smooth(PLAZA_R + 1, PLAZA_R + 8, np.hypot(gx, gz)) * smooth(2, 8, box)
+    mask = mask * ramp_clear(gx, gz)
+    for s in SHRINES:
+        mask = mask * smooth(5, 10, np.hypot(gx - s["x"], gz - s["z"]))
+    town = np.hypot(gx - TOWN[0], gz - TOWN[1]) / TOWN[2]
+    return mask * (0.45 + 0.55 * smooth(0.6, 1.1, town))
+
+
+def relief(gx, gz, pd):
+    n = (vnoise(gx / 5.5, gz / 5.5, SEED + 11) - 0.5) * 0.8 + (vnoise(gx / 2.6, gz / 2.6, SEED + 12) - 0.5) * 0.5
+    return n * relief_mask(gx, gz, pd)
+
+
+def diagonals(low):
+    """True where a cell is split along its (0,0)-(1,1) corners. Steep cells follow the smaller drop."""
+    a, b, c, d = low[:-1, :-1], low[:-1, 1:], low[1:, :-1], low[1:, 1:]
+    rows, cols = np.meshgrid(np.arange(a.shape[0]), np.arange(a.shape[1]), indexing='ij')
+    chance = _hash(cols, rows, SEED + 30) > 0.5
+    steep = (np.maximum.reduce([a, b, c, d]) - np.minimum.reduce([a, b, c, d])) > 1.2
+    return np.where(steep, np.abs(a - d) < np.abs(b - c), chance)
+
+
+def coarsen(h):
+    """Keeps every STEP-th sample as a mesh corner. The samples in between lie exactly on the cell's two triangles,
+    so the mesh, the ground height the game reads and the prop placement all describe the same surface."""
+    low = h[::STEP, ::STEP]
+    diag = diagonals(low)
+    a, b, c, d = low[:-1, :-1], low[:-1, 1:], low[1:, :-1], low[1:, 1:]
+    hi = np.zeros((N, N), np.float64)
+    hi[::2, ::2] = low
+    hi[::2, 1::2] = (low[:, :-1] + low[:, 1:]) / 2
+    hi[1::2, ::2] = (low[:-1, :] + low[1:, :]) / 2
+    hi[1::2, 1::2] = np.where(diag, (a + d) / 2, (b + c) / 2)
+    return hi, diag
+
+
 def heights():
     gx, gz = grid()
     pd = shapes.roads_distance(gx, gz, ROADS, SEED)
@@ -119,9 +180,11 @@ def heights():
                  np.where(west, swamp_height(gx, gz), highland_height(gx, gz)))
     h = apply_ramps(h, gx, gz)
     h *= smooth(PLAZA_R, PLAZA_R + 9, np.hypot(gx, gz))
+    h = h + relief(gx, gz, pd)
     edge = HALF - np.maximum(np.abs(gx), np.abs(gz))
     h += np.where(edge < 10, (10 - edge) * 1.8 + vnoise(gx / 4, gz / 4, SEED + 9) * 2, 0)
-    return h.astype(np.float32), pd < 2.4
+    hi, diag = coarsen(h)
+    return Terrain(hi.astype(np.float32), pd < 2.4, pd, diag)
 
 
 def ground(h, x, z):

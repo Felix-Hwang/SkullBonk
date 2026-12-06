@@ -22,14 +22,13 @@ def giant_mushroom(b):
 
 @prop
 def glow_mushroom(b):
-    b.cyl(0.35, 0.45, 2.2, (0, 0, 1.1), 0xd8e4f0, None, segs=8)
-    b.cyl(1.6, 0.6, 0.8, (0, 0, 2.5), 0x4a5fb0, None, segs=10)
+    b.cyl(0.35, 0.45, 2.2, (0, 0, 1.1), 0xd8e4f0, None, segs=6)
+    b.cyl(1.6, 0.6, 0.8, (0, 0, 2.5), 0x4a5fb0, None, segs=8)
     for i in range(6):
         a = i / 6 * math.tau
         b.box((0.22, 0.22, 0.1), (math.cos(a) * 1.0, math.sin(a) * 1.0, 2.85), CYAN, None, rot=(0, 0, a))
-    for x, y in ((0.9, 0.4), (-0.7, -0.6)):
-        b.cyl(0.08, 0.08, 0.5, (x, y, 0.25), 0xd8e4f0, None, segs=5)
-        b.cyl(0.3, 0.1, 0.2, (x, y, 0.55), CYAN, None, segs=6)
+    b.cyl(0.08, 0.08, 0.5, (0.9, 0.4, 0.25), 0xd8e4f0, None, segs=4)
+    b.cyl(0.3, 0.1, 0.2, (0.9, 0.4, 0.55), CYAN, None, segs=5)
 
 
 @prop
@@ -50,13 +49,11 @@ def menhir(b):
 
 @prop
 def reeds(b):
-    spots = ((0, 0), (0.3, 0.2), (-0.25, 0.3), (0.15, -0.3), (-0.35, -0.15), (0.45, -0.1))
+    spots = ((0, 0), (0.3, 0.2), (-0.25, 0.3), (0.15, -0.3))
     for i, (x, y) in enumerate(spots):
         h = 1.0 + (i * 37 % 5) * 0.12
         col = REED if i % 2 else REED_DARK
-        b.cyl(0.04, 0.02, h, (x, y, h / 2), col, None, rot=(x * 0.3, y * 0.3, 0), segs=4, soft=True)
-        if i % 2 == 0:
-            b.ball(0.06, (x + x * 0.15, y + y * 0.15, h + 0.05), CATTAIL, None, scale=(1, 1, 2.2), segs=5, rings=3)
+        b.cyl(0.05, 0.02, h, (x, y, h / 2), col, None, rot=(x * 0.3, y * 0.3, 0), segs=3)
 
 
 @prop

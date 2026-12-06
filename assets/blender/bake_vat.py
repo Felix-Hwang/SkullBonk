@@ -1,8 +1,8 @@
 """Bakes skinned clips into a vertex animation texture for instanced crowds.
 
 Output: <name>_vat.glb (static mesh, one palette material, `_VATINDEX` and `_EMIT` point attributes),
-<name>_vat.bin (float32 RGBA, row = frame, column = source vertex, glTF-space positions),
-<name>_vat_nrm.bin (uint8 RGBA, same layout, normal * 0.5 + 0.5) and <name>_vat.json.
+<name>_vat.bin (float32 RGBA, row = frame, column = source vertex, glTF-space positions) and <name>_vat.json.
+Smooth-shaded sources (lib.LOW_POLY off) also get <name>_vat_nrm.bin (uint8 RGBA, normal * 0.5 + 0.5).
 """
 import json
 import os
@@ -86,13 +86,14 @@ def sample_frames(src, arm, action, count):
         em = ev.to_mesh()
         co, no = np.empty(nv * 3, np.float32), np.empty(nv * 3, np.float32)
         em.vertices.foreach_get("co", co)
-        em.vertex_normals.foreach_get("vector", no)
-        ev.to_mesh_clear()
         co = to_gltf(co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3])
-        no = to_gltf(no.reshape(-1, 3) @ mw[:3, :3].T)
-        no /= np.maximum(np.linalg.norm(no, axis=1, keepdims=True), 1e-6)
         frames.append(np.concatenate([co, np.ones((nv, 1), np.float32)], 1))
-        normals.append(np.concatenate([np.round((no * 0.5 + 0.5) * 255), np.full((nv, 1), 255)], 1).astype(np.uint8))
+        if not lib.LOW_POLY:
+            em.vertex_normals.foreach_get("vector", no)
+            no = to_gltf(no.reshape(-1, 3) @ mw[:3, :3].T)
+            no /= np.maximum(np.linalg.norm(no, axis=1, keepdims=True), 1e-6)
+            normals.append(np.concatenate([np.round((no * 0.5 + 0.5) * 255), np.full((nv, 1), 255)], 1).astype(np.uint8))
+        ev.to_mesh_clear()
     ad.action = None
     return frames, normals
 
@@ -128,7 +129,8 @@ def bake(mesh_name, arm_name, clips, out_dir, basename, fps=24, decimate=None):
         t.mute = m
     data = np.stack(rows).astype('<f4')
     data.tofile(os.path.join(out_dir, basename + "_vat.bin"))
-    np.stack(nrows).tofile(os.path.join(out_dir, basename + "_vat_nrm.bin"))
+    if nrows:
+        np.stack(nrows).tofile(os.path.join(out_dir, basename + "_vat_nrm.bin"))
 
     ob = static_copy(src, coll)
     ob.name = ob.data.name = basename + "_vat"
@@ -139,9 +141,11 @@ def bake(mesh_name, arm_name, clips, out_dir, basename, fps=24, decimate=None):
     lib.export_glb([ob], os.path.join(out_dir, basename + "_vat.glb"), export_attributes=True,
                    export_animations=False, export_skins=False)
     meta = {"texture": basename + "_vat.bin", "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-            "normals": basename + "_vat_nrm.bin", "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
             "vertexCount": data.shape[1], "frameCount": data.shape[0], "triangles": tris, "clips": meta_clips,
             "bounds": {"min": data[..., :3].min((0, 1)).tolist(), "max": data[..., :3].max((0, 1)).tolist()}}
+    if nrows:
+        meta["normals"] = basename + "_vat_nrm.bin"
+        meta["normalFormat"] = "uint8 RGBA, xyz = normal * 0.5 + 0.5"
     with open(os.path.join(out_dir, basename + "_vat.json"), "w") as f:
         json.dump(meta, f, indent=2)
     lib.hide_coll(coll.name)

@@ -4,14 +4,14 @@ import { t } from './i18n/index.js';
 const KEY = 'skullbonk.meta';
 
 export const ALTAR = [
-  { id: 'hp', icon: '❤️', val: lv => lv * 10, max: 5, cost: 20, apply: (S, U, lv) => { S.maxHp += lv * 10; S.hp = S.maxHp; } },
-  { id: 'might', icon: '💪', val: lv => lv * 5, max: 5, cost: 25, apply: (S, U, lv) => { U.might *= 1 + lv * 0.05; } },
-  { id: 'speed', icon: '🦶', val: lv => lv * 3, max: 5, cost: 20, apply: (S, U, lv) => { U.speed *= 1 + lv * 0.03; } },
-  { id: 'magnet', icon: '🌀', val: lv => lv * 10, max: 3, cost: 15, apply: (S, U, lv) => { U.magnet *= 1 + lv * 0.1; } },
-  { id: 'reroll', icon: '🎲', val: lv => lv, max: 3, cost: 30, apply: (S, U, lv) => { S.rerolls += lv; } },
-  { id: 'luck', icon: '🍀', val: lv => lv, max: 3, cost: 40, apply: (S, U, lv) => { U.luck += lv; } },
-  { id: 'pick', icon: '🗡️', val: () => 0, max: 1, cost: 60, apply: () => {} },
-  { id: 'revive', icon: '✨', val: () => 0, max: 1, cost: 100, apply: (S) => { S.revives = 1; } },
+  { id: 'hp', icon: 'heart', val: lv => lv * 10, max: 5, cost: 20, apply: (S, U, lv) => { S.maxHp += lv * 10; S.hp = S.maxHp; } },
+  { id: 'might', icon: 'fist', val: lv => lv * 5, max: 5, cost: 25, apply: (S, U, lv) => { U.might *= 1 + lv * 0.05; } },
+  { id: 'speed', icon: 'boots', val: lv => lv * 3, max: 5, cost: 20, apply: (S, U, lv) => { U.speed *= 1 + lv * 0.03; } },
+  { id: 'magnet', icon: 'swirl', val: lv => lv * 10, max: 3, cost: 15, apply: (S, U, lv) => { U.magnet *= 1 + lv * 0.1; } },
+  { id: 'reroll', icon: 'dice', val: lv => lv, max: 3, cost: 30, apply: (S, U, lv) => { S.rerolls += lv; } },
+  { id: 'luck', icon: 'clover', val: lv => lv, max: 3, cost: 40, apply: (S, U, lv) => { U.luck += lv; } },
+  { id: 'pick', icon: 'dagger', val: () => 0, max: 1, cost: 60, apply: () => {} },
+  { id: 'revive', icon: 'sparkle', val: () => 0, max: 1, cost: 100, apply: (S) => { S.revives = 1; } },
 ];
 for (const a of ALTAR) {
   Object.defineProperty(a, 'name', { get: () => t(`altar.${a.id}.name`) });

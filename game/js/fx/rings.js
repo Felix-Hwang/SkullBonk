@@ -5,18 +5,33 @@ const POOL = 32;
 const plane = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 const tube = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true).translate(0, 0.5, 0);
 
+const VARIANTS = {
+  ring: ['ring', THREE.AdditiveBlending],
+  pillar: ['beam', THREE.AdditiveBlending],
+  telegraph: ['disc', THREE.NormalBlending],
+  rune: ['rune', THREE.AdditiveBlending],
+};
+
+function makeMaterials() {
+  const out = {};
+  for (const [kind, [texture, blending]] of Object.entries(VARIANTS)) {
+    out[kind] = new THREE.MeshBasicMaterial({ map: fxTexture(texture), blending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  }
+  return out;
+}
+
 // Pooled one-shot shapes: expanding ground rings, light pillars and telegraph circles.
 export class Rings {
   constructor(scene) {
     this.items = [];
     for (let i = 0; i < POOL; i++) {
-      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(plane, mat);
+      const mats = makeMaterials();
+      const mesh = new THREE.Mesh(plane, mats.ring);
       mesh.visible = false;
       mesh.frustumCulled = false;
       mesh.renderOrder = 2;
       scene.add(mesh);
-      this.items.push({ mesh, t: 0, life: 0, kind: '', r0: 0, r1: 0, h: 0, alpha: 1, follow: null, spin: 0 });
+      this.items.push({ mesh, mats, t: 0, life: 0, kind: '', r0: 0, r1: 0, h: 0, alpha: 1, follow: null, spin: 0 });
     }
   }
 
@@ -27,14 +42,12 @@ export class Rings {
   }
 
   start(kind, x, y, z, color, life, opts) {
-    const it = this.take(), m = it.mesh, mat = m.material;
+    const it = this.take(), m = it.mesh, mat = it.mats[kind];
     Object.assign(it, { kind, t: 0, life, r0: opts.r0 ?? 0, r1: opts.r1 ?? 1, h: opts.h ?? 0,
       alpha: opts.alpha ?? 1, follow: opts.follow ?? null, spin: opts.spin ?? 0 });
     m.geometry = kind === 'pillar' ? tube : plane;
-    mat.map = fxTexture(kind === 'pillar' ? 'beam' : kind === 'telegraph' ? 'disc' : kind === 'rune' ? 'rune' : 'ring');
-    mat.blending = kind === 'telegraph' ? THREE.NormalBlending : THREE.AdditiveBlending;
+    m.material = mat;
     mat.color.setRGB(color[0], color[1], color[2]);
-    mat.needsUpdate = true;
     m.position.set(x, y, z);
     m.rotation.set(0, 0, 0);
     m.visible = true;

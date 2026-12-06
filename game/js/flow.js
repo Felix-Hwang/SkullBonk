@@ -18,7 +18,7 @@ import { showLevelUp } from './upgrades.js';
 import { eachInRadius } from './weapons/targeting.js';
 import { WEAPON_BY_ID } from './weapons/index.js';
 
-const MEAT_CHANCE = 0.004, MAGNET_CHANCE = 0.003, CHEST_CHANCE = 0.002, LEVEL_DELAY = 0.4, FINAL_AT = 600;
+const MEAT_CHANCE = 0.004, MAGNET_CHANCE = 0.003, CHEST_CHANCE = 0.002, LEVEL_DELAY = 0.4, FINAL_AT = 600, CHEST_UI_DELAY = 0.35;
 const MILESTONES = [100, 250, 500, 1000, 2000, 3500, 5000];
 
 // Game rules that tie the systems together: damage to the player, kills, levels, chests, bosses, run end.
@@ -155,7 +155,7 @@ export function createFlow(w, onRunEnd) {
       }
     }
     const item = rollItem(S, U.luck);
-    if (!item) return { kind: 'heal', rarity: 0, icon: '🍖', name: t('chest.meat.name'), desc: t('chest.meat.desc'), color: RARITY[0].color, rarityName: RARITY[0].name, apply: () => heal(S.maxHp) };
+    if (!item) return { kind: 'heal', rarity: 0, icon: 'meat', name: t('chest.meat.name'), desc: t('chest.meat.desc'), color: RARITY[0].color, rarityName: RARITY[0].name, apply: () => heal(S.maxHp) };
     return { kind: 'item', rarity: item.rarity, icon: item.icon, name: item.name, desc: item.desc,
       color: RARITY[item.rarity].color, rarityName: RARITY[item.rarity].name, apply: () => { grantItem(S, U, item); discover('i', item.id); } };
   }
@@ -164,12 +164,16 @@ export function createFlow(w, onRunEnd) {
     S.paused = true;
     const reward = chestReward();
     chestBurst(c.x, c.y, c.z, reward.rarity, RARITY[reward.rarity].fx);
-    setTimeout(() => showChestReward(reward, () => {
-      reward.apply();
-      if (reward.kind === 'evo') { showBanner(reward.name + '!', true); discoverWeapons(); }
-      renderInventory(S);
-      S.paused = false;
-    }), 350);
+    after(CHEST_UI_DELAY, () => {
+      if (S.dead) return;
+      S.paused = true;
+      showChestReward(reward, () => {
+        reward.apply();
+        if (reward.kind === 'evo') { showBanner(reward.name + '!', true); discoverWeapons(); }
+        renderInventory(S);
+        S.paused = false;
+      });
+    });
   }
 
   function checkDeath() {

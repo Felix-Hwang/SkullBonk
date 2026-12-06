@@ -1,4 +1,6 @@
 """Troll, zombie, orc, golem and dullahan: the humanoid heavies, all on the shared chibi biped rig."""
+import math
+
 from enemy_rig import biped_spec, face, limbs, r, run_cycle, swing_attack
 
 
@@ -11,8 +13,8 @@ def head_center(d, radius, forward=0.0):
 
 TROLL_DIM = dict(leg=0.36, torso=0.5, shoulder=0.4, arm=0.7, hip=0.17, head=0.3, lean=0.15)
 TROLL = {"spec": biped_spec(**TROLL_DIM),
-         "colors": {"skin": 0x7ab09c, "belly": 0xa6d2b8, "cloth": 0x7b5a3a, "tusk": 0xfff8ea,
-                    "wood": 0x6a4a3a, "hair": 0x4a6a5a}}
+         "colors": {"skin": 0x4fc4b0, "belly": 0x9ae0cc, "cloth": 0x8a5a34, "tusk": 0xfff8ea,
+                    "wood": 0x6a4a3a, "hair": 0x4a6a5a, "moss": 0x6ac04a, "stud": 0xc8ccdb}}
 
 
 def troll_parts(B, M):
@@ -26,8 +28,16 @@ def troll_parts(B, M):
     for s in (1, -1):
         B.cyl(0.04, 0.0, 0.11, (s * 0.1, c[1] - hr * 0.88, c[2] - hr * 0.45), M['tusk'], "head", segs=4)
         B.cyl(0.08, 0.0, 0.2, (s * (hr + 0.04), c[1], c[2] + 0.04), M['skin'], "head", rot=(0, s * 1.2, 0), segs=4)
+    for s in (1, -1):
+        n = "L" if s > 0 else "R"
+        B.ball(0.17, (s * 0.44, -0.04, 1.0), M['moss'], f"upperarm.{n}", scale=(1.1, 1, 0.65), segs=6, rings=3)
+    for i in range(5):
+        a = -1.1 + i * 0.55
+        B.cyl(0.035, 0.0, 0.1, (math.sin(a) * 0.22, -0.2 - math.cos(a) * 0.08, 0.98), M['tusk'], "spine", segs=4)
     limbs(B, M, d, 0.24, 'skin')
     B.seg((-0.47, -0.2, 0.2), (-0.47, -0.45, 1.05), 0.05, 0.12, M['wood'], "forearm.R", segs=5, soft=True)
+    for z, dy in ((0.95, -0.46), (0.82, -0.48), (1.03, -0.44)):
+        B.cyl(0.04, 0.0, 0.1, (-0.47 + 0.1, dy, z), M['stud'], "forearm.R", rot=(0, 1.57, 0), segs=4)
 
 
 def troll_anims(arm):
@@ -40,7 +50,7 @@ def troll_anims(arm):
 
 ZOMBIE_DIM = dict(leg=0.38, torso=0.42, shoulder=0.24, arm=0.5, hip=0.11, head=0.3)
 ZOMBIE = {"spec": biped_spec(**ZOMBIE_DIM),
-          "colors": {"skin": 0x9ab884, "shirt": 0x5a6a92, "pants": 0x6a5a48, "pupil": 0x3a2a1a, "patch": 0xf6f0e0,
+          "colors": {"skin": 0x8ccf6a, "shirt": 0x4a6ad0, "pants": 0x6a5a48, "pupil": 0x3a2a1a, "patch": 0xf6f0e0,
                      "mouth": 0x3a2a3a, "hair": 0x4a4038}}
 
 
@@ -55,6 +65,10 @@ def zombie_parts(B, M):
     face(B, M, c, hr, "head", eye=0.3, gap=0.42, height=0.1, look=(0.15, -0.05), blush=False)
     B.disc(0.05, (0.02, c[1] - hr * 0.93, c[2] - hr * 0.4), M['mouth'], "head", (0, -1, -0.3), scale=(1.4, 0.6), segs=5)
     limbs(B, M, d, 0.17, 'skin', boots='pants')
+    for s in (1, -1):
+        n = "L" if s > 0 else "R"
+        B.cyl(0.1, 0.1, 0.1, (s * 0.29, 0, 0.46), M['patch'], f"forearm.{n}", segs=5)
+    B.box((0.5, 0.05, 0.1), (0, -0.19, 0.5), M['patch'], "spine", rot=(0, 0.3, 0))
 
 
 def zombie_anims(arm):
@@ -68,7 +82,7 @@ def zombie_anims(arm):
 
 ORC_DIM = dict(leg=0.38, torso=0.5, shoulder=0.38, arm=0.58, hip=0.16, head=0.3)
 ORC = {"spec": biped_spec(**ORC_DIM),
-       "colors": {"skin": 0x86aa50, "armor": 0x5a5a6e, "trim": 0xd09a5a, "pupil": 0xc0302a, "tusk": 0xfff8ea,
+       "colors": {"skin": 0x7fc23a, "armor": 0x5a5a76, "trim": 0xe8b04a, "pupil": 0xc0302a, "tusk": 0xfff8ea,
                   "leather": 0x6e4a36, "metal": 0xc8ccdb, "horn": 0xf0e6cc}}
 
 
@@ -84,6 +98,11 @@ def orc_parts(B, M):
     for s in (1, -1):
         B.cyl(0.035, 0.0, 0.11, (s * 0.1, c[1] - hr * 0.9, c[2] - hr * 0.42), M['tusk'], "head", segs=4)
         B.seg((s * 0.18, 0, c[2] + 0.16), (s * 0.34, -0.05, c[2] + 0.36), 0.06, 0.015, M['horn'], "head", segs=4, soft=True)
+    for s in (1, -1):
+        n = "L" if s > 0 else "R"
+        B.ball(0.18, (s * 0.4, 0, 0.99), M['armor'], f"upperarm.{n}", scale=(1.1, 1, 0.7), segs=6, rings=3)
+        B.cyl(0.055, 0.0, 0.18, (s * 0.42, 0, 1.13), M['metal'], f"upperarm.{n}", segs=4)
+    B.box((0.14, 0.05, 0.1), (0, -0.3, 0.5), M['trim'], "hips")
     limbs(B, M, d, 0.22, 'skin', boots='leather', gloves='leather')
     B.seg((-0.44, -0.05, 0.25), (-0.44, -0.25, 1.0), 0.035, 0.035, M['leather'], "forearm.R", segs=4, soft=True)
     B.box((0.06, 0.34, 0.3), (-0.44, -0.32, 0.88), M['metal'], "forearm.R", taper=(1, 0.6), sharp=True)
@@ -100,7 +119,7 @@ def orc_anims(arm):
 
 GOLEM_DIM = dict(leg=0.4, torso=0.56, shoulder=0.46, arm=0.78, hip=0.2, head=0.26, lean=0.1)
 GOLEM = {"spec": biped_spec(**GOLEM_DIM),
-         "colors": {"stone": 0x9a9aa8, "stone2": 0x80808e, "moss": 0x7ab05a, "core": (0xffa04a, 2.0),
+         "colors": {"stone": 0xa8a8bc, "stone2": 0x8a8aa0, "moss": 0x6cc04a, "core": (0xffa04a, 2.0),
                     "eye": 0x3a3448, "pupil": (0xffc86a, 2.0)}}
 
 
@@ -113,8 +132,11 @@ def golem_parts(B, M):
     B.rock(0.3, (0, 0, 0.44), M['stone2'], "hips", scale=(1.3, 1.0, 0.6), seed=5)
     B.rock(hr, c, M['stone'], "head", scale=(1.15, 1.0, 0.95), seed=6, jitter=0.06)
     face(B, M, c, hr, "head", eye=0.34, gap=0.42, height=0.05, look=(0.0, 0.0), blush=False)
+    B.cyl(0.12, 0.0, 0.4, (0, 0.22, 1.0), M['core'], "spine", rot=(-0.5, 0, 0), segs=5)
+    B.cyl(0.09, 0.0, 0.3, (0.18, 0.2, 0.9), M['core'], "spine", rot=(-0.5, 0.4, 0), segs=5)
     for s in (1, -1):
         n = "L" if s > 0 else "R"
+        B.cyl(0.1, 0.0, 0.34, (s * (d['shoulder'] + 0.06), -0.1, 1.18), M['core'], f"upperarm.{n}", rot=(0, s * 0.35, 0), segs=5)
         sx = s * (d['shoulder'] + 0.04)
         B.rock(0.22, (sx, -0.1, 0.92), M['stone2'], f"upperarm.{n}", seed=10 + s)
         B.rock(0.28, (sx + s * 0.06, -0.14, 0.34), M['stone'], f"forearm.{n}", scale=(1, 1, 1.1), seed=14 + s)
@@ -146,6 +168,9 @@ def dullahan_parts(B, M):
     B.cyl(0.08, 0.0, 0.22, (0.06, 0.03, 1.32), M['flame'], "head", segs=4)
     B.ball(0.24, (0, 0, 0.47), M['armor'], "hips", scale=(1.1, 0.85, 0.5), segs=7, rings=4)
     B.box((0.44, 0.04, 0.6), (0, 0.22, 0.66), M['cape'], "cape", taper=(1.4, 1), sharp=True)
+    B.box((0.46, 0.045, 0.08), (0, 0.225, 0.4), M['trim'], "cape", taper=(1.2, 1))
+    for s in (1, -1):
+        B.cyl(0.05, 0.0, 0.2, (s * 0.32, 0, 1.13), M['trim'], "spine", rot=(0, s * 0.3, 0), segs=4)
     limbs(B, M, d, 0.18, 'armor', boots='plate', gloves='plate')
     B.cyl(0.03, 0.03, 0.2, (-0.38, -0.03, 0.42), M['hilt'], "forearm.R", segs=4)
     B.box((0.22, 0.05, 0.05), (-0.38, -0.03, 0.52), M['trim'], "forearm.R", sharp=True)

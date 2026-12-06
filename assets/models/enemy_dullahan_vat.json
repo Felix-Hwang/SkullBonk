@@ -1,11 +1,9 @@
 {
   "texture": "enemy_dullahan_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_dullahan_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 313,
+  "vertexCount": 225,
   "frameCount": 32,
-  "triangles": 366,
+  "triangles": 356,
   "clips": {
     "Run": {
       "start": 0,

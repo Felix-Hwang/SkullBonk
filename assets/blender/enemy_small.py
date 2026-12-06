@@ -8,7 +8,7 @@ from enemy_rig import ATTACK_FRAMES, RUN_FRAMES, biped_spec, face, limbs, on_bal
 # ---- slime -------------------------------------------------------------------------------
 
 SLIME = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0), (0, 0, 0.9), "root")],
-         "colors": {"jelly": 0x6ede7a, "core": 0xb4f7b4, "mouth": 0x2a5a34}}
+         "colors": {"jelly": 0x4fd96a, "core": 0xc8ffc0, "mouth": 0x2a5a34, "spike": 0x2fa84a}}
 
 
 def slime_parts(B, M):
@@ -17,6 +17,8 @@ def slime_parts(B, M):
     B.ball(0.16, (0.18, 0.12, 0.66), M['core'], "body", segs=6, rings=4)
     face(B, M, c, 0.52, "body", eye=0.32, gap=0.36, height=0.12)
     B.disc(0.07, on_ball(c, 0.5, 0, -0.06), M['mouth'], "body", (0, -1, -0.1), scale=(1.2, 0.6), segs=6)
+    for x, y, h in ((0, 0.08, 0.3), (0.22, 0.02, 0.22), (-0.22, 0.02, 0.22)):
+        B.cyl(0.09, 0.0, h, (x, y, 0.8 + h * 0.15), M['spike'], "body", segs=4, rot=(0, x * 0.8, 0))
 
 
 def slime_anims(arm):
@@ -35,7 +37,7 @@ def slime_anims(arm):
 
 BAT = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0.6), (0, 0, 1.05), "root"),
                 ("wing.L", (0.15, 0, 0.88), (0.95, 0, 0.88), "body"), ("wing.R", (-0.15, 0, 0.88), (-0.95, 0, 0.88), "body")],
-       "colors": {"fur": 0x7a5a94, "wing": 0x55407a, "bone": 0xa88ac0, "pupil": 0xd0304a, "fang": 0xffffff, "ear": 0xffa0c0}}
+       "colors": {"fur": 0x6a48a8, "wing": 0x4a2f8a, "bone": 0xc0a0e8, "pupil": 0xff3a5a, "fang": 0xffffff, "ear": 0xffa0c0}}
 
 
 def bat_parts(B, M):
@@ -71,7 +73,7 @@ def bat_anims(arm):
 
 MUSHROOM_DIM = dict(leg=0.24, torso=0.4, shoulder=0.2, arm=0.32, hip=0.1, head=0.4)
 MUSHROOM = {"spec": biped_spec(**MUSHROOM_DIM),
-            "colors": {"stem": 0xfbeed6, "cap": 0xe0505a, "spot": 0xfff6e6, "leg": 0x9a6a4a,
+            "colors": {"stem": 0xfbeed6, "cap": 0xe8404c, "rim": 0xa82e3c, "belt": 0x6a4a34, "spot": 0xfff6e6, "leg": 0x9a6a4a,
                        "wood": 0x8a5a44, "metal": 0xc8ccdb}}
 
 
@@ -79,6 +81,8 @@ def mushroom_parts(B, M):
     d = MUSHROOM_DIM
     B.cyl(0.24, 0.2, 0.46, (0, 0, 0.48), M['stem'], "spine", segs=8, soft=True)
     B.cyl(0.6, 0.2, 0.42, (0, 0, 0.92), M['cap'], "head", segs=10)
+    B.cyl(0.62, 0.62, 0.06, (0, 0, 0.73), M['rim'], "head", segs=10)
+    B.cyl(0.25, 0.25, 0.07, (0, 0, 0.36), M['belt'], "spine", segs=8)
     B.ball(0.22, (0, 0, 1.1), M['cap'], "head", scale=(1, 1, 0.6), segs=8, rings=4)
     for x, y, z in ((0.32, -0.25, 0.98), (-0.3, -0.27, 0.98), (0.0, -0.4, 0.88), (0.42, 0.12, 0.92), (-0.38, 0.2, 0.94)):
         B.disc(0.08, (x, y, z), M['spot'], "head", (x, y, 0.9), segs=5)
@@ -105,7 +109,8 @@ def mushroom_anims(arm):
 GHOST = {"spec": [("root", (0, 0, 0), (0, 0.2, 0), None), ("body", (0, 0, 0.7), (0, 0, 1.4), "root"),
                   ("tail", (0, 0, 0.7), (0, 0.05, 0.15), "body"),
                   ("arm.L", (0.32, -0.05, 1.05), (0.55, -0.3, 0.8), "body"), ("arm.R", (-0.32, -0.05, 1.05), (-0.55, -0.3, 0.8), "body")],
-         "colors": {"sheet": 0xe4eeff, "shade": 0xb8c8f0, "eye": 0x2a2050, "pupil": (0x7ae0ff, 1.5), "mouth": 0x2a2050}}
+         "colors": {"sheet": 0xe4eeff, "shade": 0xa8b8f0, "eye": 0x2a2050, "pupil": (0x7ae0ff, 1.5), "mouth": 0x2a2050,
+                    "lamp": (0xffe9a0, 2.0), "chain": 0x4a4660}}
 
 
 def ghost_parts(B, M):
@@ -115,9 +120,12 @@ def ghost_parts(B, M):
     B.cyl(0.18, 0.42, 0.5, (0, 0.03, 0.42), M['shade'], "tail", segs=10, soft=True)
     face(B, M, c, 0.42, "body", eye=0.32, gap=0.4, height=0.12, look=(0.0, 0.0))
     B.disc(0.06, on_ball(c, 0.42, 0, -0.18), M['mouth'], "body", (0, -1, -0.2), scale=(0.9, 1.2), segs=6)
+    B.cyl(0.2, 0.0, 0.34, (0, 0.02, 1.52), M['sheet'], "body", segs=6)
     for s in (1, -1):
         side = "L" if s > 0 else "R"
         B.seg((s * 0.32, -0.05, 1.0), (s * 0.55, -0.3, 0.78), 0.09, 0.06, M['sheet'], f"arm.{side}", segs=5, soft=True)
+    B.seg((0.55, -0.3, 0.78), (0.55, -0.3, 0.52), 0.015, 0.015, M['chain'], "arm.L", segs=3)
+    B.ball(0.1, (0.55, -0.3, 0.44), M['lamp'], "arm.L", segs=6, rings=4)
 
 
 def ghost_anims(arm):
@@ -139,7 +147,7 @@ def ghost_anims(arm):
 
 GOBLIN_DIM = dict(leg=0.3, torso=0.36, shoulder=0.2, arm=0.36, hip=0.1, head=0.36)
 GOBLIN = {"spec": biped_spec(**GOBLIN_DIM),
-          "colors": {"skin": 0x74cc52, "ear": 0xf08a9a, "cloth": 0x9a6a3e, "belt": 0x5a3e2c, "pupil": 0x3a2414,
+          "colors": {"skin": 0x6fd04a, "ear": 0xf08a9a, "cloth": 0xa8703a, "belt": 0x5a3e2c, "pupil": 0x3a2414, "bandana": 0xd8423a, "blade": 0xe4e8f2,
                      "eye": 0xfff0a0, "tooth": 0xfff8ea, "wood": 0x8a5a44}}
 
 
@@ -154,8 +162,11 @@ def goblin_parts(B, M):
         B.cyl(0.11, 0.0, 0.34, (s * (hr + 0.12), c[1] + 0.02, c[2] + 0.05), M['skin'], "head", rot=(0, s * 1.25, 0), segs=4)
         B.disc(0.06, (s * (hr + 0.1), c[1] - 0.05, c[2] + 0.04), M['ear'], "head", (0, -1, 0), scale=(2.2, 0.8), segs=4)
         B.cyl(0.025, 0.0, 0.06, (s * 0.07, c[1] - hr * 0.9, c[2] - hr * 0.5), M['tooth'], "head", rot=(math.pi, 0, 0), segs=3)
+    B.cyl(hr * 1.04, hr * 1.04, 0.09, (0, c[1], c[2] + hr * 0.42), M['bandana'], "head", segs=7)
+    B.box((0.1, 0.1, 0.06), (0.12, c[1] + hr * 0.95, c[2] + hr * 0.42), M['bandana'], "head", rot=(0, 0, 0.7))
     limbs(B, M, d, 0.15, 'skin')
     B.seg((-0.27, -0.06, 0.18), (-0.27, -0.3, 0.9), 0.03, 0.07, M['wood'], "forearm.R", segs=5, soft=True)
+    B.box((0.05, 0.05, 0.3), (-0.27, -0.32, 1.0), M['blade'], "forearm.R", taper=(0.4, 1), sharp=True)
 
 
 def goblin_anims(arm):

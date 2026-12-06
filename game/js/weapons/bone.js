@@ -8,7 +8,7 @@ const PMAX = 600, SPEED = 24, LIFE = 1.1;
 const DMG = [10, 12, 14, 17, 20], COUNT = [1, 1, 2, 2, 3], PIERCE = [0, 1, 1, 2, 2];
 
 export const bone = {
-  id: 'bone', icon: '🦴',
+  id: 'bone', icon: 'bone',
   evo: { item: 'twin' },
   create({ scene, model, enemies, boss, S, U }) {
     const f = () => new Float32Array(PMAX);

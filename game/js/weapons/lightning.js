@@ -6,7 +6,7 @@ import { lv, nearestEnemy } from './targeting.js';
 const CHAINS = [3, 4, 5, 6, 7], DMG = [16, 20, 24, 28, 34], COOLDOWN = 1.4, FIRST_RANGE = 14, JUMP_RANGE = 6;
 
 export const lightning = {
-  id: 'lightning', icon: '⚡',
+  id: 'lightning', icon: 'lightning',
   evo: { item: 'frost' },
   create({ enemies, boss, S, U }) {
     let timer = 0.8;

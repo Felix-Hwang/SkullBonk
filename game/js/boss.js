@@ -2,20 +2,15 @@ import * as THREE from 'three';
 import { findClip } from './anim.js';
 import { fx } from './fx/index.js';
 import { bossArrive, bossSlam } from './fx/presets.js';
-import { addHulls, withRim } from './fx/toon.js';
-import { isTouch } from './input.js';
-import { qualityPreset } from './settings.js';
 
 const SCALE = 0.8, FINAL_SCALE = 1.12;
 const ROAR_TIME = 1.6, ATTACK_TIME = 1.15, SLAM_AT = 0.58, DEATH_LINGER = 2.6, SLAM_R = 3.8, SUMMON_EVERY = 8;
 const FLASH = new THREE.Color(0xffffff), RAGE = new THREE.Color(0xff2a10);
-const RIM = [1.0, 0.8, 0.55], OUTLINE_WIDTH = 0.04;
 const RECOVER_TIME = 0.7, HIT_WEIGHT = 0.6, HIT_EVERY = 1.1;
 
 function bossMaterials(root) {
   const mats = new Set();
   root.traverse(o => { if (o.isMesh) mats.add(o.material); });
-  mats.forEach(m => withRim(m, RIM, 0.5));
   return [...mats].map(m => ({ m, emissive: m.emissive.clone(), intensity: m.emissiveIntensity }));
 }
 
@@ -32,7 +27,6 @@ export function createBoss(gltf, scene) {
     actions[name] = a;
   }
   const mats = bossMaterials(root);
-  if (qualityPreset(isTouch).fx >= 0.6) addHulls(root, OUTLINE_WIDTH);
   let current = null, hitW = 0, hitCool = 0;
 
   const B = { on: false, x: 0, z: 0, y: 0, hp: 0, max: 0, n: 0, flash: 0, state: 'gone', t: 0, slammed: false,

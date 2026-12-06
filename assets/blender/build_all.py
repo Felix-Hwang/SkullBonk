@@ -19,9 +19,9 @@ import bpy  # noqa: E402
 
 import lib  # noqa: E402
 
-MODULES = ["lib", "props", "props_town", "props_wild", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
-           "map_terrain", "map_mesh", "map_layout", "map_regions", "map_build", "bake_vat",
-           "enemy_rig", "enemy_small", "enemy_big", "characters", "renders"]
+MODULES = ["lib", "props", "props_town", "props_wild", "props_extra", "props_cover", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
+           "map_terrain", "map_layout", "map_colors", "map_mesh", "map_regions", "map_dress", "map_cover", "map_build", "bake_vat",
+           "enemy_rig", "enemy_small", "enemy_big", "characters", "skeleton_poses", "renders"]
 
 
 def reload_all():
@@ -41,6 +41,8 @@ def step_props():
     import props
     import props_town  # noqa: F401  (registers props)
     import props_wild  # noqa: F401
+    import props_extra  # noqa: F401
+    import props_cover  # noqa: F401
     objs = props.build()
     lib.export_glb(list(objs.values()), os.path.join(MODELS, "props.glb"), export_animations=False)
     lib.hide_coll("Props")
@@ -61,9 +63,11 @@ def export_rig(arm, mesh, filename):
 
 
 def step_characters():
-    """Rounded, big-eyed copies of the hand-made skeleton and goblin; the originals are left as they are."""
+    """Flat-shaded low-poly copies of the hand-made skeleton and goblin; the originals are left as they are."""
     import characters
+    import skeleton_poses
     out = characters.build()
+    skeleton_poses.build(out["Skeleton"][0])
     for name, filename in (("Skeleton", "skeleton.glb"), ("Goblin", "goblin.glb")):
         arm, mesh = out[name]
         arm.data.pose_position = 'POSE'
@@ -94,7 +98,7 @@ def step_map():
 def step_vat():
     import bake_vat
     import characters
-    src = characters.cute_copy("Goblin", characters.CHARACTERS["Goblin"], rounded=False).name
+    src = characters.low_copy("Goblin", characters.CHARACTERS["Goblin"]).name
     clips = {"Run": ("GB_Run", 12, True), "Attack": ("GB_Attack", 20, False)}
     full = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin")
     lod = bake_vat.bake(src, "Goblin", clips, MODELS, "goblin_lod", decimate=0.25)

@@ -1,11 +1,9 @@
 {
   "texture": "goblin_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "goblin_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 1392,
+  "vertexCount": 948,
   "frameCount": 32,
-  "triangles": 1692,
+  "triangles": 1684,
   "clips": {
     "Run": {
       "start": 0,

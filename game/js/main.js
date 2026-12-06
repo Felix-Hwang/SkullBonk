@@ -11,7 +11,7 @@ import { createShots } from './enemies/shots.js';
 import { createEvents } from './events.js';
 import { createFlow } from './flow.js';
 import { createAmbient } from './fx/ambient.js';
-import { clearFx, fx, initFx, updateFx } from './fx/index.js';
+import { clearFx, fx, initFx, updateFx, warmFx } from './fx/index.js';
 import { createPost } from './fx/post.js';
 import { initFireworkBurst, resetFrameBudgets } from './fx/presets.js';
 import { resetShake } from './fx/shake.js';
@@ -27,7 +27,7 @@ import { initPause } from './pause.js';
 import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
 import { showResults } from './results.js';
-import { createView, followCamera, snapCamera } from './scene.js';
+import { createView, followCamera, prewarm, snapCamera } from './scene.js';
 import { anyOpen, armBack, closeAll, closeScreen, initScreens, onStackChange, registerScreen } from './screens.js';
 import { initSettingsUi } from './settingsui.js';
 import { DEBUG, qualityPreset } from './settings.js';
@@ -36,6 +36,7 @@ import { wipe } from './transition.js';
 import { initTutorial } from './tutorial.js';
 import { resetState, S, U } from './state.js';
 import { applyWater } from './water.js';
+import { hideGroundCover } from './cover.js';
 import { createArsenal } from './weapons/index.js';
 
 if (isTouch) document.body.classList.add('touch');
@@ -58,6 +59,7 @@ try {
 const map = A.mapData, groundAt = map.groundAt;
 view.scene.add(A.map.scene);
 const tickWater = applyWater(A.map.scene);
+if (!quality.cover) hideGroundCover(A.map.scene);
 
 initFx(view.scene, view.camera, groundAt, quality.fx);
 initFireworkBurst();
@@ -232,5 +234,7 @@ $('menuBtn').onclick = () => wipe(toTitle);
 $('overAltarBtn').onclick = () => wipe(() => { toTitle(); openAltar(); });
 
 toTitle();
+warmFx(view.renderer);
+await prewarm(view);
 requestAnimationFrame(loop);
 bootDone();

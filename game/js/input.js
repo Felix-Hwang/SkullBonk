@@ -47,7 +47,9 @@ export function initInput(canvas, joyEl, knob, jumpBtn) {
   jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); input.onJump(); });
 }
 
-// Returns the move vector in camera space (x right, y forward), length <= 1.
+const move = [0, 0];
+
+// Returns the shared move vector in camera space (x right, y forward), length <= 1.
 export function readMove(dt) {
   const k = input.keys;
   if (k.KeyQ) input.camYaw += dt * 2.4;
@@ -57,5 +59,6 @@ export function readMove(dt) {
   if (input.joyId !== null) { ix = input.joyX; iy = input.joyY; }
   const l = Math.hypot(ix, iy);
   if (l > 1) { ix /= l; iy /= l; }
-  return [ix, iy];
+  move[0] = ix; move[1] = iy;
+  return move;
 }

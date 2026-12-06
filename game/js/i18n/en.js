@@ -10,6 +10,7 @@ export default {
   },
   boot: {
     loading: 'Loading… {p}%',
+    preparing: 'Preparing…',
     tips: [
       'Your skeleton attacks the nearest enemy automatically.',
       'Collect green gems to level up.',
@@ -22,6 +23,7 @@ export default {
     errWebgl: "This browser can't show 3D graphics (WebGL). Please open the game in a recent Chrome, Edge, Safari or Firefox.",
     retry: 'Try again',
   },
+  menu: { tabGame: 'Game', tabVideo: 'Video', tabHelp: 'Help', tabData: 'Data', quit: 'Quit to menu' },
   tutorial: {
     title: 'How to play',
     move: 'Move', moveKeys: 'WASD / arrow keys', moveTouch: 'Drag on the left side',
@@ -45,7 +47,7 @@ export default {
     lines: [
       'Game and 3D models: the SKULL BONK team (scripted in Blender)',
       'Engine: three.js (MIT License)',
-      'Fonts: Fredoka, Jua, Noto Sans SC, Noto Color Emoji (SIL Open Font License 1.1)',
+      'Fonts: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'LV {n}', combo: 'COMBO', kills: 'Defeated' },

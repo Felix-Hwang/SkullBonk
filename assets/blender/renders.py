@@ -17,7 +17,7 @@ SKY = 0x9ad8ff
 
 def mesh_of(arm):
     meshes = [c for c in arm.children if c.type == 'MESH']
-    for suffix in ("_Cute", "_Mesh"):
+    for suffix in ("_Low", "_Mesh"):
         found = [c for c in meshes if c.name.endswith(suffix)]
         if found:
             return found[0]

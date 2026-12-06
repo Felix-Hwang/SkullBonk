@@ -13,7 +13,7 @@ export function createView(canvas, container, antialias) {
   scene.fog = new THREE.Fog(SKY, 36, 88);
   // fog hides everything past 88 m, so the far plane can cull map chunks
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 16 / 9, 0.1, 95);
-  const hemi = new THREE.HemisphereLight(0xdff3ff, 0x5a4a3a, 1.15);
+  const hemi = new THREE.HemisphereLight(0xe4f4ff, 0x7a7048, 1.2);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
   sun.position.set(30, 50, 20);
@@ -35,29 +35,73 @@ export function createView(canvas, container, antialias) {
       camera.updateProjectionMatrix();
     },
   };
-  new ResizeObserver(() => view.resize()).observe(container);
+  let resizePending = 0;
+  new ResizeObserver(() => {
+    if (resizePending) return;
+    resizePending = requestAnimationFrame(() => { resizePending = 0; view.resize(); });
+  }).observe(container);
   view.resize();
   return view;
 }
 
-const base = new THREE.Vector3(), target = new THREE.Vector3(), shake = { x: 0, y: 0, z: 0, roll: 0 };
-let fovKick = 0;
+const FOLLOW = 4, FOLLOW_Y = 2.2, FOLLOW_ZOOM = 8, FOLLOW_GROUND = 6, FOV_DECAY = 7;
+const MAX_LAG = 3.5, MAX_LAG_Y = 2.5, EYE = 1.6, CLEARANCE = 1.2;
+const focus = new THREE.Vector3(), eye = new THREE.Vector3(), shake = { x: 0, y: 0, z: 0, roll: 0 };
+let zoomSmooth = NaN, groundSmooth = NaN, fovKick = 0;
+
+const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 export function kickFov(amount) { fovKick = Math.max(fovKick, amount); }
 
-// Third-person follow: smoothed base position, then unsmoothed shake on top.
-export function followCamera(camera, S, yaw, zoom, dt, groundAt) {
-  const cx = S.x + Math.sin(yaw) * Math.cos(PITCH) * zoom;
-  const cz = S.z + Math.cos(yaw) * Math.cos(PITCH) * zoom;
-  const cy = Math.max(S.y + 1.6 + Math.sin(PITCH) * zoom, groundAt(cx, cz) + 1.2);
-  base.lerp(target.set(cx, cy, cz), Math.min(1, dt * 10));
+function clampLag(S) {
+  const dx = focus.x - S.x, dz = focus.z - S.z, d = Math.hypot(dx, dz);
+  if (d > MAX_LAG) { const k = MAX_LAG / d; focus.x = S.x + dx * k; focus.z = S.z + dz * k; }
+  focus.y = Math.min(S.y + EYE + MAX_LAG_Y, Math.max(S.y + EYE - MAX_LAG_Y, focus.y));
+}
+
+function updateFocus(S, dt) {
+  const kh = damp(FOLLOW, dt);
+  focus.x += (S.x - focus.x) * kh;
+  focus.z += (S.z - focus.z) * kh;
+  focus.y += (S.y + EYE - focus.y) * damp(FOLLOW_Y, dt);
+  clampLag(S);
+}
+
+// Orbit position from the smoothed focus; shake is added after smoothing.
+function placeCamera(camera, yaw, zoom, dt, groundAt) {
+  zoomSmooth = Number.isNaN(zoomSmooth) ? zoom : zoomSmooth + (zoom - zoomSmooth) * damp(FOLLOW_ZOOM, dt);
+  const flat = Math.cos(PITCH) * zoomSmooth;
+  eye.set(focus.x + Math.sin(yaw) * flat, focus.y + Math.sin(PITCH) * zoomSmooth, focus.z + Math.cos(yaw) * flat);
+  const ground = groundAt(eye.x, eye.z);
+  groundSmooth = Number.isNaN(groundSmooth) ? ground : groundSmooth + (ground - groundSmooth) * damp(FOLLOW_GROUND, dt);
+  eye.y = Math.max(eye.y, groundSmooth + CLEARANCE);
   shakeOffset(dt, shake);
-  camera.position.set(base.x + shake.x, base.y + shake.y, base.z + shake.z);
-  camera.lookAt(S.x + shake.x * 0.5, S.y + 1.6 + shake.y * 0.5, S.z + shake.z * 0.5);
+  camera.position.set(eye.x + shake.x, eye.y + shake.y, eye.z + shake.z);
+  camera.lookAt(focus.x + shake.x * 0.5, focus.y + shake.y * 0.5, focus.z + shake.z * 0.5);
   camera.rotateZ(shake.roll);
-  fovKick = Math.max(0, fovKick - dt * 20);
+}
+
+function applyFov(camera, dt) {
+  fovKick = fovKick > 0.01 ? fovKick * Math.exp(-FOV_DECAY * dt) : 0;
   const fov = BASE_FOV + fovKick;
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 
-export function snapCamera(S) { base.set(S.x, S.y + 12, S.z + 12); }
+// Third-person follow: the focus trails the player, the camera orbits the focus.
+export function followCamera(camera, S, yaw, zoom, dt, groundAt) {
+  updateFocus(S, dt);
+  placeCamera(camera, yaw, zoom, dt, groundAt);
+  applyFov(camera, dt);
+}
+
+export function snapCamera(S) {
+  focus.set(S.x, S.y + EYE, S.z);
+  zoomSmooth = groundSmooth = NaN;
+}
+
+export async function prewarm(view) {
+  const ready = view.renderer.compileAsync(view.scene, view.camera).catch(() => {});
+  await Promise.race([ready, new Promise(done => setTimeout(done, 3000))]);
+  view.post?.update(0, 0);
+  view.post?.render();
+}

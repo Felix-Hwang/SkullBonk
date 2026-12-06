@@ -1,11 +1,9 @@
 {
   "texture": "enemy_mushroom_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_mushroom_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 249,
+  "vertexCount": 230,
   "frameCount": 32,
-  "triangles": 305,
+  "triangles": 321,
   "clips": {
     "Run": {
       "start": 0,
@@ -27,9 +25,9 @@
       -0.9933512210845947
     ],
     "max": [
-      0.6326383352279663,
+      0.607235312461853,
       1.4241708517074585,
-      0.7211465835571289
+      0.7567147612571716
     ]
   }
 }

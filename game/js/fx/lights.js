@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const COUNT = 4, INTENSITY = 0.2;
+const COUNT = 2, INTENSITY = 0.2;
 
 // A fixed pool of point lights (always in the scene so shaders never recompile) for brief flashes.
 export class FlashLights {

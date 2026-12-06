@@ -1,40 +1,25 @@
-/* Banners, damage numbers, combo and shared keyframes. */
+/* Banners, damage numbers and shared keyframes. */
 #banner {
-  position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); transform-origin: 0 0;
   display: none; max-width: 92%; text-align: center;
-  font-size: clamp(24px, 4.6vw, 34px); font-weight: 700; color: #fff; text-shadow: var(--outline);
+  font: 22px/24px var(--ff-sm); color: var(--text); text-shadow: 4px 4px 0 var(--ink-0), 2px 2px 0 var(--ink-0);
 }
-#banner.big { font-size: clamp(32px, 7vw, 54px); color: var(--honey); }
-#banner.pop { animation: bannerPop .5s cubic-bezier(.2, 1.8, .4, 1); }
+#banner.big { font: 28px/32px var(--ff); color: var(--amber); }
 
 .dmg {
-  position: absolute; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%);
-  font-family: 'Fredoka', sans-serif; font-weight: 700; color: #fff;
-  text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 1.5px 1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink);
-  animation: dmgPop .3s ease-out;
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; transform-origin: 0 0; transform: translate(-50%, -50%);
+  font: 8px/8px var(--ff-num); color: var(--text); text-shadow: 2px 2px 0 var(--ink-0), -2px 0 0 var(--ink-0), 2px 0 0 var(--ink-0), 0 -2px 0 var(--ink-0), 0 2px 0 var(--ink-0);
+  will-change: translate;
 }
-.dmg.k-crit { color: var(--honey); animation: critPop .4s cubic-bezier(.2, 2, .4, 1); }
-.dmg.k-boss { color: #ffd98a; }
-.dmg.k-heal { color: #7dffc0; }
-.dmg.k-hurt { color: var(--coral); font-size: 24px !important; }
-
-#combo.bump { animation: comboBump .25s ease-out; }
+.dmg.s16 { font-size: 16px; line-height: 16px; }
+.dmg.s24 { font-size: 24px; line-height: 24px; }
+.dmg.k-crit { color: var(--amber); }
+.dmg.k-boss { color: var(--amber-hi); }
+.dmg.k-heal { color: var(--lime); }
+.dmg.k-hurt { color: var(--red); }
 
 @keyframes fadeIn { from { opacity: 0; } }
-@keyframes sheetIn { from { transform: translateY(24px) scale(.92); opacity: 0; } }
-@keyframes cardIn { 0% { transform: translateY(50px) scale(.7) rotate(-5deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes bannerPop { 0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-@keyframes titlePop { 0% { transform: scale(2); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes dmgPop { 0% { transform: translate(-50%, -50%) scale(1.8); } 100% { transform: translate(-50%, -50%) scale(1); } }
-@keyframes critPop { 0% { transform: translate(-50%, -50%) scale(3) rotate(-12deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); } }
-@keyframes comboBump { 0% { transform: scale(1.5) rotate(4deg); } 100% { transform: scale(1); } }
-@keyframes xpFlash { 0% { filter: brightness(1.8); } 100% { filter: none; } }
+@keyframes cardIn { 0% { transform: translateY(24px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes arrowPulse { from { opacity: .6; } to { opacity: 1; } }
-@keyframes slotTick { from { transform: translateY(-8px); } to { transform: none; } }
-@keyframes slotDone { 0% { transform: scale(1.8) rotate(-10deg); } 100% { transform: scale(1); } }
-@keyframes badgePop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
-@keyframes dotPulse { 50% { transform: scale(1.12); } }
-@keyframes logoBob { 50% { transform: translateY(-6px) rotate(-1deg); } }
-@keyframes playPulse { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.06); } 90% { transform: scale(.98); } }
-@keyframes bootBounce { from { transform: translateY(0) scale(1.05, .95); } to { transform: translateY(-18px) scale(.95, 1.05); } }
+@keyframes slotDone { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
 body.modal-open #banner, body.modal-open #combo { visibility: hidden; }

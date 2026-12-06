@@ -1,11 +1,9 @@
 {
   "texture": "enemy_orc_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_orc_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 302,
+  "vertexCount": 284,
   "frameCount": 32,
-  "triangles": 386,
+  "triangles": 426,
   "clips": {
     "Run": {
       "start": 0,
@@ -24,7 +22,7 @@
     "min": [
       -0.7141971588134766,
       -0.06138242781162262,
-      -0.496310830116272
+      -0.49631088972091675
     ],
     "max": [
       0.7322373390197754,

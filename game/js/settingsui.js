@@ -36,6 +36,14 @@ async function resetProgress() {
   dispatchEvent(new Event('progressreset'));
 }
 
+function selectTab(name) {
+  document.querySelectorAll('#settings [data-tab]').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === name);
+    b.setAttribute('aria-selected', b.dataset.tab === name);
+  });
+  document.querySelectorAll('#settings [data-panel]').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== name));
+}
+
 export const openSettings = () => openScreen('settings');
 
 // Settings modal, reachable from the title and the pause menu.
@@ -45,6 +53,8 @@ export function initSettingsUi(view, isTouch) {
   on('#settings [data-shake]', b => { settings.shake = +b.dataset.shake; });
   on('#settings [data-quality]', b => { settings.quality = b.dataset.quality; applyQuality(view, isTouch); });
   on('#settings [data-lang]', b => { settings.lang = b.dataset.lang; setLang(settings.lang); });
+  document.querySelectorAll('#settings [data-tab]').forEach(b => { b.onclick = () => selectTab(b.dataset.tab); });
+  selectTab('game');
   $('howBtn').onclick = openTutorial;
   $('creditsBtn').onclick = () => { renderCredits(); openScreen('credits'); };
   $('resetBtn').onclick = resetProgress;

@@ -8,24 +8,29 @@ const MAX = 24, COUNT = [2, 3, 4, 5, 6], DMG = [9, 11, 13, 15, 18], SHIELD_TIME 
 const GREEN = [0.5, 2.2, 1.2];
 
 export const orbs = {
-  id: 'orbs', icon: '💀',
+  id: 'orbs', icon: 'skull',
   evo: { item: 'shield' },
   create({ scene, model, enemies, boss, S, U }) {
     const mesh = new InstancedModel(model('guard_skull'), MAX, scene);
     const trails = [];
     let tick = 0, shieldT = 0;
 
+    const slots = new Float32Array(MAX * 4);
+    let used = 0;
+
+    const fillRing = (count, radius, speed) => {
+      for (let i = 0; i < count && used < MAX; i++, used++) {
+        const a = S.t * speed + i / count * Math.PI * 2, o = used * 4;
+        slots[o] = S.x + Math.cos(a) * radius; slots[o + 1] = S.y + 1.2; slots[o + 2] = S.z + Math.sin(a) * radius; slots[o + 3] = a;
+      }
+    };
+
     const layout = w => {
-      const n = lv(COUNT, w.lv) + U.amount, list = [];
-      const ring = (count, radius, speed) => {
-        for (let i = 0; i < count; i++) {
-          const a = S.t * speed + i / count * Math.PI * 2;
-          list.push([S.x + Math.cos(a) * radius, S.y + 1.2, S.z + Math.sin(a) * radius, a]);
-        }
-      };
-      ring(n, 3 * U.area, 2.6);
-      if (w.evo) ring(n, 5 * U.area, -1.8);
-      return list.slice(0, MAX);
+      const n = lv(COUNT, w.lv) + U.amount;
+      used = 0;
+      fillRing(n, 3 * U.area, 2.6);
+      if (w.evo) fillRing(n, 5 * U.area, -1.8);
+      return used;
     };
 
     return {
@@ -35,20 +40,22 @@ export const orbs = {
         if ((tick -= dt) > 0) return;
         tick = 0.3 / U.rate;
         const dmg = lv(DMG, w.lv);
-        for (const [ox, , oz] of layout(w)) {
+        for (let i = 0, count = layout(w); i < count; i++) {
+          const ox = slots[i * 4], oz = slots[i * 4 + 2];
           eachInRadius(enemies, ox, oz, 1.1 * U.area, k => hitEnemy(enemies, k, dmg, { src: 'orbs', fx: GREEN, fromX: S.x, fromZ: S.z, noNumber: true }));
           if (boss.on && Math.hypot(boss.x - ox, boss.z - oz) < 1.8) hitBoss(boss, dmg, 'orbs', GREEN);
         }
       },
       sync(dt, time, w) {
-        const list = layout(w);
-        while (trails.length < list.length) trails.push(fx.ribbons.trail(GREEN, 0.22));
-        list.forEach(([x, y, z, a], i) => {
-          mesh.set(i, x, y, z, -a, U.area);
+        const count = layout(w);
+        while (trails.length < count) trails.push(fx.ribbons.trail(GREEN, 0.22));
+        for (let i = 0; i < count; i++) {
+          const x = slots[i * 4], y = slots[i * 4 + 1], z = slots[i * 4 + 2];
+          mesh.set(i, x, y, z, -slots[i * 4 + 3], U.area);
           fx.ribbons.push(trails[i], x, y, z);
-          if (Math.random() < 0.15) fx.glow.emit(x, y, z, 0, 0.8, 0, 0.4, 0.35, 0, COLORS.green);
-        });
-        mesh.commit(list.length);
+          if (!S.paused && Math.random() < 0.15) fx.glow.emit(x, y, z, 0, 0.8, 0, 0.4, 0.35, 0, COLORS.green);
+        }
+        mesh.commit(count);
       },
     };
   },

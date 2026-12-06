@@ -8,15 +8,25 @@ import numpy as np
 from mathutils import Matrix
 
 import lib
+import map_cover
+import map_dress
 import map_layout
 import map_mesh
 from map_regions import SHRINES
-from map_terrain import CHUNK, HALF, PLAZA_R, REGIONS, SIZE, ground
+from map_terrain import CHUNK, HALF, PLAZA_R, REGIONS, SIZE, ground, heights, water_level
 
 CLIFF_STEP, CLIFF_SLOPE, CLIFF_R = 2, 1.1, 1.3
+FLOATING = {"lily_pads", "stepping_stones"}
 
 
-def prop_chunks(items, h, props, coll):
+def base_height(name, h, x, z, s):
+    if name in FLOATING and water_level(x, z) is not None:
+        return water_level(x, z) - 0.02
+    # sink slightly so props on slopes do not float
+    return ground(h, x, z) - 0.08 * s
+
+
+def prop_chunks(items, h, props, coll, prefix="Props"):
     groups = {}
     last = SIZE // CHUNK - 1
     for p in items:
@@ -26,10 +36,9 @@ def prop_chunks(items, h, props, coll):
     for (ci, cj), group in sorted(groups.items()):
         inst = []
         for name, x, z, rot, s in group:
-            # sink slightly so props on slopes do not float
-            mtx = Matrix.LocRotScale((x, -z, ground(h, x, z) - 0.08 * s), Matrix.Rotation(rot, 3, 'Z').to_quaternion(), (s, s, s))
+            mtx = Matrix.LocRotScale((x, -z, base_height(name, h, x, z, s)), Matrix.Rotation(rot, 3, 'Z').to_quaternion(), (s, s, s))
             inst.append((props[name].data, mtx))
-        objs.append(lib.merge_mesh_instances(f"Props_{ci}_{cj}", inst, coll))
+        objs.append(lib.merge_mesh_instances(f"{prefix}_{ci}_{cj}", inst, coll))
     return objs
 
 
@@ -81,8 +90,12 @@ def write_data(h, items, out_dir):
 
 def build(props, out_dir):
     coll = lib.get_coll("Map", clear=True)
-    h, pathmask, terrain = map_mesh.build(coll)
-    items = map_layout.build(h, pathmask)
-    chunks = prop_chunks(items, h, props, coll)
-    meta = write_data(h, items, out_dir)
+    t = heights()
+    L = map_layout.place(t.h, t.pathmask)
+    items = map_dress.dress(L)
+    cover = map_cover.scatter(L, t, items)
+    terrain = map_mesh.build(coll, t, items)
+    chunks = prop_chunks(items, t.h, props, coll) + prop_chunks(cover, t.h, props, coll, "Cover")
+    meta = write_data(t.h, items, out_dir)
+    meta["cover"] = len(cover)
     return terrain + chunks, meta

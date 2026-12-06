@@ -4,6 +4,7 @@ import { FlashLights } from './lights.js';
 import { Ribbons } from './ribbons.js';
 import { Rings } from './rings.js';
 import { F_SMOKE_TRAIL, F_TRAIL, SpriteLayer } from './sprites.js';
+import { fxTexture } from './textures.js';
 
 // Shared effect systems. Call initFx once, then fx.update every frame with the effect clock.
 export const fx = { q: 1, ready: false };
@@ -32,6 +33,13 @@ export function initFx(scene, camera, groundAt, quality) {
       smoke.emit(layer.px[k], layer.py[k], layer.pz[k], 0, 0.6, 0, 0.6, 0.3, 0.9, [0.35, 0.32, 0.3], { alpha: 0.5 });
     }
   };
+}
+
+const TEXTURES = ['ring', 'disc', 'beam', 'scorch', 'crack', 'rune'];
+
+// Builds the lazy canvas textures and uploads them before the first frame.
+export function warmFx(renderer) {
+  for (const name of TEXTURES) renderer.initTexture(fxTexture(name));
 }
 
 // Scales a particle count by the quality setting.

@@ -1,16 +1,18 @@
+import { focusInitial } from './focus.js';
 import { $ } from './hud.js';
+import { icon } from './icons.js';
 import { t } from './i18n/index.js';
-import { closeScreen, openScreen } from './screens.js';
+import { closeScreen, isOpen, openScreen } from './screens.js';
 import { S, U } from './state.js';
 import { MAX_LEVEL, MAX_SLOTS, ownedWeapon, WEAPON_BY_ID, WEAPONS } from './weapons/index.js';
 
 const STATS = [
-  { id: 'might', icon: '💪', f: () => { U.might += 0.1; } },
-  { id: 'rate', icon: '✋', ok: () => U.rate < 3, f: () => { U.rate *= 1.08; } },
-  { id: 'speed', icon: '🦶', ok: () => U.speed < 12, f: () => { U.speed *= 1.08; } },
-  { id: 'vital', icon: '❤️', f: () => { S.maxHp += 20; S.hp = S.maxHp; } },
-  { id: 'magnet', icon: '🌀', ok: () => U.magnet < 12, f: () => { U.magnet *= 1.25; } },
-  { id: 'heal', icon: '🥛', ok: () => S.hp < S.maxHp, f: () => { S.hp = Math.min(S.maxHp, S.hp + S.maxHp * 0.5); } },
+  { id: 'might', icon: 'fist', f: () => { U.might += 0.1; } },
+  { id: 'rate', icon: 'hourglass', ok: () => U.rate < 3, f: () => { U.rate *= 1.08; } },
+  { id: 'speed', icon: 'boots', ok: () => U.speed < 12, f: () => { U.speed *= 1.08; } },
+  { id: 'vital', icon: 'heart', f: () => { S.maxHp += 20; S.hp = S.maxHp; } },
+  { id: 'magnet', icon: 'swirl', ok: () => U.magnet < 12, f: () => { U.magnet *= 1.25; } },
+  { id: 'heal', icon: 'milk', ok: () => S.hp < S.maxHp, f: () => { S.hp = Math.min(S.maxHp, S.hp + S.maxHp * 0.5); } },
 ];
 
 const statName = s => t(`stat.${s.id}.name`);
@@ -48,10 +50,20 @@ function card(o, index, onChoose) {
   b.type = 'button';
   b.className = 'card pick ' + (o.kind ?? 'up');
   b.style.animationDelay = index * 0.07 + 's';
-  b.innerHTML = `<span class="tag">${o.tag}</span><span class="ic emoji">${o.icon}</span><span class="t">${o.t}</span><span class="d">${o.d}</span>`;
+  b.innerHTML = `<i class="keycap key">${index + 1}</i><span class="tag">${o.tag}</span><span class="ic">${icon(o.icon, 3)}</span><span class="t">${o.t}</span><span class="d">${o.d}</span>`;
   b.onclick = () => onChoose(o);
   return b;
 }
+
+const KEY_INDEX = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
+
+function pickByKey(e) {
+  if (e.repeat || !isOpen('levelup') || !(e.code in KEY_INDEX)) return;
+  const card = $('cards').children[KEY_INDEX[e.code]];
+  if (card) card.click();
+}
+
+addEventListener('keydown', pickByKey);
 
 export function showLevelUp(onPick) {
   let banishMode = false;
@@ -61,10 +73,11 @@ export function showLevelUp(onPick) {
     cards.classList.toggle('banish', banishMode);
     $('banishHint').classList.toggle('hidden', !banishMode);
     pick(candidates(), 3).forEach((o, i) => cards.appendChild(card(o, i, choose)));
-    $('rerollBtn').textContent = '🎲 ' + t('levelup.reroll', { n: S.rerolls });
+    $('rerollBtn').innerHTML = icon('dice') + t('levelup.reroll', { n: S.rerolls });
     $('rerollBtn').disabled = S.rerolls <= 0;
-    $('banishBtn').textContent = banishMode ? t('levelup.banishCancel') : '🚫 ' + t('levelup.banish', { n: S.banishes });
+    $('banishBtn').innerHTML = banishMode ? t('levelup.banishCancel') : icon('ban') + t('levelup.banish', { n: S.banishes });
     $('banishBtn').disabled = S.banishes <= 0 && !banishMode;
+    if (isOpen('levelup') && !$('levelup').contains(document.activeElement)) focusInitial($('levelup'));
   };
   const choose = o => {
     if (banishMode) { S.banished.add(o.key); S.banishes--; banishMode = false; draw(); return; }

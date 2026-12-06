@@ -10,6 +10,7 @@ export default {
   },
   boot: {
     loading: '불러오는 중… {p}%',
+    preparing: '준비 중…',
     tips: [
       '해골은 가까운 적을 알아서 공격해요.',
       '초록 보석을 모으면 레벨이 올라요.',
@@ -22,6 +23,7 @@ export default {
     errWebgl: '이 브라우저는 3D 그래픽(WebGL)을 지원하지 않아요. 최신 Chrome, Edge, Safari, Firefox에서 열어 주세요.',
     retry: '다시 시도',
   },
+  menu: { tabGame: '게임', tabVideo: '화면', tabHelp: '도움말', tabData: '데이터', quit: '메뉴로 나가기' },
   tutorial: {
     title: '게임 방법',
     move: '이동', moveKeys: 'WASD / 방향키', moveTouch: '화면 왼쪽을 끌기',
@@ -45,7 +47,7 @@ export default {
     lines: [
       '게임과 3D 모델: SKULL BONK 팀 (Blender에서 스크립트로 제작)',
       '엔진: three.js (MIT License)',
-      '글꼴: Fredoka, Jua, Noto Sans SC, Noto Color Emoji (SIL Open Font License 1.1)',
+      '글꼴: Galmuri, Press Start 2P (SIL Open Font License 1.1)',
     ],
   },
   hud: { lv: 'LV {n}', combo: '콤보', kills: '처치' },

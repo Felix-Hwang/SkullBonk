@@ -82,7 +82,7 @@ export function vatUniforms(texture, normals, fps = 24) {
 // material: the base material to animate (default toon). emit: the geometry has a `_emit` glow mask.
 // extend(shader): extra shader patches, e.g. a rim light.
 export function createVatMaterial(texture, fps = 24, { normals = null, emit = false, material = null, extend = null, key = '' } = {}) {
-  const m = material ?? new THREE.MeshToonMaterial({ vertexColors: true });
+  const m = material ?? new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   if (!normals) m.flatShading = true;
   const uniforms = vatUniforms(texture, normals, fps);
   m.userData.vat = uniforms;

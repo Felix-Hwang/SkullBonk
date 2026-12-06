@@ -1,11 +1,13 @@
-import { after, fx } from './fx/index.js';
-import { COLORS, dust, fireworks, rarityBeam } from './fx/presets.js';
+import { fx } from './fx/index.js';
+import { chestFireworks, chestReveal, COLORS, dust } from './fx/presets.js';
 import { elasticOut, wobble } from './fx/ease.js';
 import { addShake } from './fx/shake.js';
+import { hitstop, slowmo } from './fx/time.js';
 import { InstancedModel } from './instancing.js';
+import { kickFov } from './scene.js';
 
 const MAX = 12, MAP_MAX = 3, FALL_H = 26, FALL_TIME = 0.9, PICK_R = 1.5;
-const ROCKETS = [5, 6, 7, 8], VOLLEYS = [1, 1, 2, 3];
+const FOV_KICK = [4, 5, 6.5, 8];
 const SIZE = 1.3, POP_TIME = 0.35;
 
 // [width, height] scale: pops in, stretches while falling, wobbles after the landing.
@@ -66,7 +68,7 @@ export function createChests(scene, model, map, onOpen) {
           continue;
         }
         if (Math.random() < dt * 6) fx.glow.emit(c.x + (Math.random() - 0.5), c.y + 0.4, c.z + (Math.random() - 0.5), 0, 1.4, 0, 0.8, 0.3, 0, COLORS.gold);
-        if (Math.hypot(S.x - c.x, S.z - c.z) < PICK_R && Math.abs(S.y - c.y) < 2) { list.splice(i, 1); onOpen(c); }
+        if (Math.hypot(S.x - c.x, S.z - c.z) < PICK_R && Math.abs(S.y - c.y) < 2) { list.splice(i, 1); onOpen(c); break; }
       }
     },
     sync(time) {
@@ -80,16 +82,18 @@ export function createChests(scene, model, map, onOpen) {
   };
 }
 
-// The burst when a chest opens: beam in the rarity color, fireworks scaled by rarity, flash and shake.
-export function chestBurst(x, y, z, rarity, rarityFx) {
-  rarityBeam(x, y, z, rarityFx);
-  fireworks(x, y, z, ROCKETS[rarity], VOLLEYS[rarity]);
-  for (let i = 0; i < 30; i++) {
-    const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 4;
-    fx.chunks.emit(x, y + 0.8, z, Math.cos(a) * v, 6 + Math.random() * 6, Math.sin(a) * v, 2, 0.12,
-      [[1, 0.8, 0.2], [1, 0.3, 0.4], [0.3, 0.8, 1], [0.5, 1, 0.4]][i % 4], 14);
-  }
-  fx.post?.flash([1, 0.95, 0.8], 0.35);
-  addShake(0.25);
-  if (rarity >= 3) after(0.5, () => fx.post?.chroma(0.03));
+let burst = null;
+
+// Opening a chest: hit-stop, FOV kick and the big firework burst for its rarity.
+export function chestBurst(x, y, z, rarity, color) {
+  burst = { x, y, z, color };
+  hitstop(0.1);
+  slowmo(0.15, 0.12);
+  kickFov(FOV_KICK[rarity]);
+  chestFireworks(x, y, z, rarity, color);
+}
+
+// Second burst at the same spot when the overlay reveals the reward.
+export function chestRevealBurst(rarity) {
+  if (burst) chestReveal(burst.x, burst.y, burst.z, rarity, burst.color);
 }

@@ -10,6 +10,7 @@ export default {
   },
   boot: {
     loading: '加载中… {p}%',
+    preparing: '准备中…',
     tips: [
       '小骷髅会自动攻击最近的敌人。',
       '收集绿色宝石即可升级。',
@@ -22,6 +23,7 @@ export default {
     errWebgl: '此浏览器不支持 3D 图形（WebGL）。请使用最新版 Chrome、Edge、Safari 或 Firefox 打开。',
     retry: '重试',
   },
+  menu: { tabGame: '游戏', tabVideo: '画面', tabHelp: '帮助', tabData: '数据', quit: '返回主菜单' },
   tutorial: {
     title: '玩法说明',
     move: '移动', moveKeys: 'WASD / 方向键', moveTouch: '在屏幕左侧拖动',
@@ -45,7 +47,7 @@ export default {
     lines: [
       '游戏与 3D 模型：SKULL BONK 团队（以 Blender 脚本制作）',
       '引擎：three.js（MIT 许可证）',
-      '字体：Fredoka、Jua、Noto Sans SC、Noto Color Emoji（SIL 开放字体许可证 1.1）',
+      '字体：Galmuri、Press Start 2P（SIL 开放字体许可证 1.1）',
     ],
   },
   hud: { lv: 'LV {n}', combo: '连击', kills: '击败' },

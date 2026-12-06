@@ -7,7 +7,7 @@ const COUNT = [1, 1, 2, 2, 3], DMG = [18, 22, 27, 33, 40];
 const SPIRIT = [0.8, 1.6, 2.4], CORE = [2, 2.3, 2.6];
 
 export const lance = {
-  id: 'lance', icon: '🔱',
+  id: 'lance', icon: 'lance',
   create({ enemies, boss, S, U }) {
     const list = [];
     let timer = 1;
@@ -41,6 +41,7 @@ export const lance = {
         }
       },
       sync() {
+        if (S.paused) return;
         for (const l of list) fx.glow.emit(l.x, l.y, l.z, 0, 0, 0, 0.06, 1.1 * U.area, 0.6, CORE);
       },
     };

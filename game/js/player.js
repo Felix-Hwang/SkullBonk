@@ -1,26 +1,16 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
 import { landing, speedGhost, splash } from './fx/presets.js';
-import { addHulls, withRim } from './fx/toon.js';
-import { isTouch } from './input.js';
-import { qualityPreset } from './settings.js';
+import { POSE_NAMES, poseSparkle, rollPose } from './poses.js';
 
 // glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
 const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
 const JUMP_VY = [11, 10, 9.5], WADE = 0.62, FAST_FROM = 8.4;
-const RIM = [1.0, 0.92, 0.8], OUTLINE_WIDTH = 0.028;
 const LEAN = 0.16, TAKEOFF = 0.07;
 
 // Jump take-off: a quick crouch (-1) springing into a stretch (+1) that eases out.
 const takeoff = t => (t < TAKEOFF ? -1 + 2 * t / TAKEOFF : Math.exp(-(t - TAKEOFF) * 6));
-
-function dressUp(root) {
-  const mats = new Set();
-  root.traverse(o => { if (o.isMesh) mats.add(o.material); });
-  mats.forEach(m => withRim(m, RIM, 0.45));
-  if (qualityPreset(isTouch).fx >= 0.6) addHulls(root, OUTLINE_WIDTH);
-}
 
 function createAnimator(gltf) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -33,14 +23,24 @@ function createAnimator(gltf) {
   }
   const once = clip => { const a = mixer.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); return a; };
   const overlays = { Throw: once(findClip(gltf, 'Throw')), Hit: once(splitClip(findClip(gltf, 'Hit'), UPPER).upper) };
-  let upperW = 1, overlay = null, overlayT = 0;
+  const poses = POSE_NAMES.map(name => { const a = once(findClip(gltf, name)); a.clampWhenFinished = true; return a; });
+  let upperW = 1, overlay = null, overlayT = 0, pose = null, poseW = 0, poseOn = false;
+  mixer.addEventListener('finished', e => { if (e.action === pose) poseOn = false; });
 
   return {
+    startPose(i) {
+      pose?.stop();
+      pose = poses[i];
+      pose.reset().play();
+      poseOn = true;
+    },
+    endPose() { poseOn = false; },
     restart(name) {
       loco[name].up.reset();
       loco[name].lo.reset();
     },
     overlay(name, duration) {
+      if (name === 'Hit') poseOn = false;
       const a = overlays[name];
       a.reset();
       a.timeScale = a.getClip().duration / duration;
@@ -51,13 +51,19 @@ function createAnimator(gltf) {
     update(dt, state) {
       overlayT -= dt;
       upperW = approach(upperW, overlayT > 0 ? 0 : 1, dt * 14);
+      poseW = approach(poseW, poseOn ? 1 : 0, dt * (poseOn ? 12 : 9));
+      const free = 1 - poseW;
       for (const name of LOCOMOTION) {
         const L = loco[name];
         L.w = approach(L.w, name === state ? 1 : 0, dt * 10);
-        L.lo.setEffectiveWeight(L.w);
-        L.up.setEffectiveWeight(L.w * upperW);
+        L.lo.setEffectiveWeight(L.w * free);
+        L.up.setEffectiveWeight(L.w * upperW * free);
       }
-      for (const a of Object.values(overlays)) a.setEffectiveWeight(a === overlay ? 1 - upperW : 0);
+      for (const a of Object.values(overlays)) a.setEffectiveWeight(a === overlay ? (1 - upperW) * free : 0);
+      if (pose) {
+        pose.setEffectiveWeight(poseW);
+        if (!poseOn && poseW === 0) { pose.stop(); pose = null; }
+      }
       mixer.update(dt);
     },
   };
@@ -65,7 +71,6 @@ function createAnimator(gltf) {
 
 export function createPlayer(gltf, scene) {
   const root = gltf.scene;
-  dressUp(root);
   scene.add(root);
   const anim = createAnimator(gltf);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 10),
@@ -99,6 +104,13 @@ export function createPlayer(gltf, scene) {
       S.grounded = false;
       anim.restart('Jump');
       jumpT = 0;
+      if (S.jumps >= 2) this.tryPose(S, rollPose());
+    },
+
+    tryPose(S, index) {
+      if (index < 0) return;
+      anim.startPose(index);
+      poseSparkle(S.x, S.y, S.z);
     },
 
     move(dt, S, U, [ix, iy], yaw, map) {
@@ -113,6 +125,7 @@ export function createPlayer(gltf, scene) {
       const g = map.groundAt(S.x, S.z);
       S.vy -= 30 * dt; S.y += S.vy * dt;
       if (S.y <= g) {
+        if (!S.grounded) anim.endPose();
         if (!S.grounded && S.vy < -7) { landing(S.x, g, S.z, Math.min(1, -S.vy / 25)); squash = 1; }
         S.y = g; S.vy = 0; S.grounded = true; S.jumps = 0;
       } else if (S.y - g > 0.05) S.grounded = false;

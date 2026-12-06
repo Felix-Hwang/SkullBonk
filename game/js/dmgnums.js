@@ -11,7 +11,7 @@ export function initDmgNums(container) {
     el.className = 'dmg';
     el.style.display = 'none';
     container.appendChild(el);
-    pool.push({ el, t: 0, x: 0, y: 0, z: 0, vx: 0, v: 0, kind: 'n', ox: 0, oz: 0, age: 0 });
+    pool.push({ el, t: 0, x: 0, y: 0, z: 0, vx: 0, v: 0, kind: 'n', ox: 0, oz: 0, age: 0, shownOpacity: 1 });
   }
 }
 
@@ -26,15 +26,24 @@ function findMergeable(x, z, kind) {
   return null;
 }
 
+const POP = [{ scale: 1.8 }, { scale: 1 }];
+const CRIT_POP = [{ scale: 2.5, rotate: '-12deg' }, { scale: 1, rotate: '-6deg' }];
+
+function sizeClass(kind, v) {
+  if (kind === 'crit') return v >= 100 ? 's24' : 's16';
+  return kind === 'hurt' || kind === 'boss' || v >= 60 ? 's16' : '';
+}
+
 function show(d, kind) {
   const v = Math.round(d.v);
-  d.el.textContent = kind === 'crit' ? v + '!' : kind === 'heal' ? '+' + v : v;
-  d.el.className = 'dmg k-' + kind;
-  d.el.style.fontSize = Math.round((kind === 'crit' ? 20 : 13) + Math.min(14, Math.log2(1 + d.v) * 1.4)) + 'px';
+  const text = kind === 'crit' ? v + '!' : kind === 'heal' ? '+' + v : String(v);
+  if (d.el.textContent !== text) d.el.textContent = text;
+  d.el.className = `dmg k-${kind} ${sizeClass(kind, v)}`;
   d.el.style.display = 'block';
-  d.el.style.animation = 'none';
-  void d.el.offsetWidth;
-  d.el.style.animation = '';
+  d.el.style.opacity = 1;
+  d.shownOpacity = 1;
+  d.el.getAnimations().forEach(a => a.cancel());
+  d.el.animate(kind === 'crit' ? CRIT_POP : POP, { duration: 240, easing: 'steps(3, end)', fill: 'forwards' });
 }
 
 // kind: 'n' normal, 'crit', 'boss', 'heal', 'hurt'
@@ -55,9 +64,9 @@ export function updateDmgNums(dt, camera, w, h) {
     d.t -= dt; d.age += dt; d.y += dt * 2.4; d.x += d.vx * dt;
     tmp.set(d.x, d.y, d.z).project(camera);
     if (d.t <= 0 || tmp.z > 1) { d.el.style.display = 'none'; d.t = 0; continue; }
-    d.el.style.left = ((tmp.x + 1) / 2 * w) + 'px';
-    d.el.style.top = ((1 - tmp.y) / 2 * h) + 'px';
-    d.el.style.opacity = Math.min(1, d.t * 4);
+    d.el.style.translate = `${Math.round((tmp.x + 1) / 2 * w)}px ${Math.round((1 - tmp.y) / 2 * h)}px`;
+    const opacity = Math.round(Math.min(1, d.t * 4) * 10) / 10;
+    if (opacity !== d.shownOpacity) { d.shownOpacity = opacity; d.el.style.opacity = opacity; }
   }
 }
 

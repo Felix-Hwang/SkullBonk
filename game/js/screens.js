@@ -1,3 +1,5 @@
+import { arrowFocus, focusInitial, trapTab } from './focus.js';
+
 // Modal screen stack: one place that opens, closes and orders overlays, and maps ESC / browser back to "close the top one".
 const stack = [];
 const defs = {};
@@ -6,7 +8,10 @@ let backFallback = () => false;
 let backGuard = () => false;
 
 export function registerScreen(id, { closable = true, onClose } = {}) {
-  defs[id] = { el: document.getElementById(id), closable, onClose };
+  const el = document.getElementById(id);
+  const title = el.querySelector('h2');
+  if (title) { title.id ||= id + 'Title'; el.setAttribute('aria-labelledby', title.id); }
+  defs[id] = { el, closable, onClose, prev: null };
 }
 
 export const top = () => stack.at(-1) ?? null;
@@ -35,21 +40,32 @@ function onPopState() {
 export function openScreen(id) {
   const d = defs[id];
   if (isOpen(id)) return;
+  d.prev = document.activeElement;
   stack.push(id);
   d.el.style.zIndex = 20 + stack.length;
   d.el.classList.toggle('stacked', stack.length > 1);
   d.el.classList.remove('hidden');
   if (d.closable) armBack();
   changed();
+  focusInitial(d.el);
+}
+
+function restoreFocus(prev) {
+  const next = top();
+  if (next) focusInitial(defs[next].el);
+  else if (prev?.isConnected && prev.getClientRects().length) prev.focus();
+  else document.activeElement?.blur();
 }
 
 export function closeScreen(id = top()) {
   const i = stack.indexOf(id);
   if (i < 0) return;
+  const wasTop = i === stack.length - 1;
   stack.splice(i, 1);
   defs[id].el.classList.add('hidden');
   defs[id].onClose?.();
   changed();
+  if (wasTop) restoreFocus(defs[id].prev);
 }
 
 export function closeAll() {
@@ -66,8 +82,17 @@ function back() {
   return id ? false : backFallback();
 }
 
+function onKeyDown(e) {
+  if (e.code === 'Escape' && !e.repeat) { back(); return; }
+  const id = top();
+  if (!id) return;
+  const scope = defs[id].el;
+  if (e.code === 'Tab') trapTab(e, scope);
+  else arrowFocus(e, scope);
+}
+
 export function initScreens() {
-  addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat) back(); });
+  addEventListener('keydown', onKeyDown);
   addEventListener('popstate', onPopState);
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => closeScreen(b.closest('.modal').id); });
 }

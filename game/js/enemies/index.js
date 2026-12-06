@@ -25,6 +25,7 @@ export function createEnemies(vats, scene, map) {
   const render = createEnemyRender(vats, scene, EMAX);
   const clouds = [];
   const move = { x: 0, z: 0 }, pos = { x: 0, z: 0 };
+  const tickCtx = { dt: 0, S: null, d: 0, dx: 0, dz: 0, speed: 0, hurtPlayer: null, shots: null };
   let puffBudget = 0;
 
   const cellOf = (px, pz) => {
@@ -115,7 +116,8 @@ export function createEnemies(vats, scene, map) {
 
   E.update = (dt, S, hurtPlayer, shots) => {
     E.buildGrid();
-    const c = { dt, S, d: 0, dx: 0, dz: 0, speed: 0, hurtPlayer, shots };
+    const c = tickCtx;
+    c.dt = dt; c.S = S; c.hurtPlayer = hurtPlayer; c.shots = shots;
     for (let k = 0; k < E.count; k++) {
       if (E.dying[k]) { E.dieT[k] -= dt; continue; }
       updateOne(k, c);

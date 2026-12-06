@@ -6,7 +6,7 @@ import { eachInRadius, lv } from './targeting.js';
 const RADIUS = [4, 5, 6, 7, 8], DMG = [14, 20, 26, 32, 40], COOLDOWN = [3, 2.8, 2.6, 2.4, 2.2];
 
 export const shockwave = {
-  id: 'shockwave', icon: '💥',
+  id: 'shockwave', icon: 'shockwave',
   evo: { item: 'hammer' },
   create({ enemies, boss, S, U, map }) {
     let timer = 1;

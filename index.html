@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff4e3">
+<meta name="theme-color" content="#070b18">
 <title>SKULL BONK · Skeleton Survivor</title>
 <meta name="description" content="A cute 3D survivor game: hold out against waves of monsters for 10 minutes. Play instantly in your PC or mobile browser.">
 <meta property="og:type" content="website">
@@ -15,39 +15,39 @@
 <link rel="icon" href="game/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="game/icons/apple-touch-icon.png">
 <link rel="manifest" href="game/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Noto+Sans+SC:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link rel="preload" href="game/fonts/Galmuri14.sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="game/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="game/css/theme.css">
 <link rel="stylesheet" href="game/css/components.css">
 <style>
 body {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 40px;
-  padding: calc(16px + var(--safe-t)) 18px calc(28px + var(--safe-b));
-  background: radial-gradient(#ffe2b8 1.4px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(#e3f3ff, var(--bg) 420px);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 48px; overflow-y: auto;
+  padding: calc(16px + var(--safe-t)) 16px calc(32px + var(--safe-b));
+  background: linear-gradient(var(--navy-3), var(--navy-1) 480px) fixed;
 }
+html, body { height: auto; }
 .top { display: flex; justify-content: space-between; align-items: center; width: min(960px, 100%); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
-.brand img { width: 40px; height: 40px; }
-.hero { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; max-width: 680px; }
-.hero-art { width: 150px; height: 150px; filter: drop-shadow(0 12px 18px rgba(61, 44, 82, .25)); animation: float 3s ease-in-out infinite; }
-.hero p { margin: 0; font-size: 19px; line-height: 1.5; color: var(--ink-2); }
+.brand { display: flex; align-items: center; gap: 12px; font: 16px/16px var(--ff-num); }
+.brand img { width: 40px; height: 40px; image-rendering: pixelated; }
+.hero { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; max-width: 680px; }
+.hero-art { width: 160px; height: 160px; image-rendering: pixelated; animation: float 1.2s steps(2) infinite alternate; }
+.hero p { font-size: 14px; line-height: 24px; color: var(--text-2); }
 .hero .btn { text-decoration: none; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; width: min(960px, 100%); }
-.feat { padding: 18px; cursor: default; }
-.feat:hover { transform: none; }
-.feat .ic { width: 60px; height: 60px; font-size: 32px; }
-h2 { font-size: 26px; }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; width: min(960px, 100%); }
-.controls .panel { padding: 16px 18px; }
-.controls b { display: inline-block; margin-bottom: 6px; padding: 2px 12px; border-radius: var(--r-pill); background: var(--grape); color: #fff; font-size: 14px; }
-.controls p { margin: 0; color: var(--ink-2); line-height: 1.6; }
-footer { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink-3); font-size: 14px; text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(960px, 100%); padding: 0 4px; }
+.feat { padding: 16px; cursor: default; }
+.feat:hover { filter: none; }
+.feat .ic { width: 64px; height: 64px; }
+h2 { font: 22px/24px var(--ff-sm); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: min(960px, 100%); padding: 0 4px; }
+.controls .panel { padding: 16px; margin: 4px 4px 12px; }
+.controls b { display: inline-block; margin-bottom: 8px; padding: 0 12px; background: var(--violet-dk); color: var(--text); font: 11px/24px var(--ff-sm); font-weight: 400; }
+.controls p { color: var(--text-2); line-height: 24px; }
+footer { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-3); font: 11px/16px var(--ff-sm); text-align: center; }
 footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-footer a { color: var(--ink-2); font-weight: 600; text-decoration: none; }
-footer a:hover { color: var(--coral-dk); }
-select.chip { appearance: none; padding-right: 14px; font-family: inherit; }
-@keyframes float { 50% { transform: translateY(-10px) rotate(-3deg); } }
+footer a { color: var(--text-2); text-decoration: none; }
+footer a:hover { color: var(--amber); }
+select.chip { appearance: none; padding-right: 12px; font-family: var(--ff-sm); }
+@keyframes float { to { transform: translateY(-8px); } }
 </style>
 </head>
 <body>
@@ -60,14 +60,14 @@ select.chip { appearance: none; padding-right: 14px; font-family: inherit; }
     <img class="hero-art" src="game/icons/icon.svg" alt="">
     <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
     <p data-i18n="site.desc"></p>
-    <a class="btn coral xl" href="game/"><span data-i18n="site.play"></span></a>
+    <a class="btn amber xl" href="game/"><span data-i18n="site.play"></span></a>
     <span class="chip soft" data-i18n="site.free"></span>
   </section>
 
   <section class="grid">
-    <div class="card feat"><span class="ic emoji">👻</span><span class="t" data-i18n="site.f1t"></span><span class="d" data-i18n="site.f1d"></span></div>
-    <div class="card feat"><span class="ic emoji">🦴</span><span class="t" data-i18n="site.f2t"></span><span class="d" data-i18n="site.f2d"></span></div>
-    <div class="card feat"><span class="ic emoji">🎁</span><span class="t" data-i18n="site.f3t"></span><span class="d" data-i18n="site.f3d"></span></div>
+    <div class="card feat"><span class="ic" data-icon="ghost" data-size="3"></span><span class="t" data-i18n="site.f1t"></span><span class="d" data-i18n="site.f1d"></span></div>
+    <div class="card feat"><span class="ic" data-icon="bone" data-size="3"></span><span class="t" data-i18n="site.f2t"></span><span class="d" data-i18n="site.f2d"></span></div>
+    <div class="card feat"><span class="ic" data-icon="gift" data-size="3"></span><span class="t" data-i18n="site.f3t"></span><span class="d" data-i18n="site.f3d"></span></div>
   </section>
 
   <h2 data-i18n="site.controls"></h2>
@@ -88,10 +88,14 @@ select.chip { appearance: none; padding-right: 14px; font-family: inherit; }
   </footer>
 
 <script type="module">
+import { hydrateIcons, mountIcons } from './game/js/icons.js';
 import { detectLang, LANGS, rememberLang, setLang, storedLang, t } from './game/js/i18n/index.js';
 
+mountIcons();
+hydrateIcons();
+
 const select = document.getElementById('lang');
-select.innerHTML = LANGS.map(l => `<option value="${l.id}">🌐 ${l.label}</option>`).join('');
+select.innerHTML = LANGS.map(l => `<option value="${l.id}">${l.label}</option>`).join('');
 const apply = id => {
   setLang(id);
   select.value = id;

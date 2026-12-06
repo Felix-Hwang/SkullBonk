@@ -1,13 +1,34 @@
 import { confirmDialog } from './confirm.js';
-import { $ } from './hud.js';
+import { $, fmt } from './hud.js';
+import { icon } from './icons.js';
+import { t } from './i18n/index.js';
+import { itemSlots, weaponSlots } from './inventory.js';
 import { anyOpen, closeScreen, openScreen, registerScreen, setBackFallback, setBackGuard, top } from './screens.js';
 import { openSettings } from './settingsui.js';
+import { S } from './state.js';
 import { openTutorial } from './tutorial.js';
 
 let canPause = () => false;
 
+function snapshot() {
+  const rows = [
+    ['hourglass', 'results.time', fmt(S.t)],
+    ['star', 'results.level', S.lvl],
+    ['skull', 'results.kills', S.kills],
+    ['heart', 'HP', `${Math.max(0, Math.ceil(S.hp))}/${S.maxHp}`],
+  ];
+  return rows.map(([ic, key, value]) => `<div>${icon(ic)}<span class="lab">${key === 'HP' ? 'HP' : t(key)}</span><b>${value}</b></div>`).join('');
+}
+
+function renderPause() {
+  $('pauseStats').innerHTML = snapshot();
+  $('pauseLoadout').innerHTML = weaponSlots(S) + itemSlots(S);
+}
+
 function openPause() {
-  if (canPause() && !anyOpen()) openScreen('pause');
+  if (!canPause() || anyOpen()) return;
+  renderPause();
+  openScreen('pause');
 }
 
 function togglePause() {
@@ -19,7 +40,7 @@ async function abandon(onAbandon) {
   if (await confirmDialog('pause.abandonTitle', 'pause.abandonDesc')) onAbandon();
 }
 
-// Pause menu: top-bar button, ESC / P / phone back, and automatic pause when the tab loses focus.
+// Pause menu: HUD button, ESC / P / phone back, and automatic pause when the tab loses focus.
 export function initPause({ isPlaying, onAbandon }) {
   canPause = isPlaying;
   registerScreen('pause');

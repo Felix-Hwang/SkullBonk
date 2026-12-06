@@ -1,11 +1,9 @@
 {
   "texture": "enemy_zombie_vat.bin",
   "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
-  "normals": "enemy_zombie_vat_nrm.bin",
-  "normalFormat": "uint8 RGBA, xyz = normal * 0.5 + 0.5",
-  "vertexCount": 240,
+  "vertexCount": 235,
   "frameCount": 32,
-  "triangles": 371,
+  "triangles": 353,
   "clips": {
     "Run": {
       "start": 0,

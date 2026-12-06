@@ -2,9 +2,9 @@ const KEY = 'skullbonk.settings';
 
 // res: render scale relative to the viewport's CSS size (capped by the device pixel ratio).
 const QUALITY = {
-  low: { fx: 0.3, bloom: false, ambient: false, res: 0.75 },
-  mid: { fx: 0.6, bloom: true, ambient: true, res: 1 },
-  high: { fx: 1, bloom: true, ambient: true, res: 1.5 },
+  low: { fx: 0.3, bloom: false, ambient: false, cover: false, res: 0.75 },
+  mid: { fx: 0.6, bloom: false, ambient: true, cover: true, res: 1 },
+  high: { fx: 1, bloom: true, ambient: true, cover: true, res: 1.5 },
 };
 
 function load() {

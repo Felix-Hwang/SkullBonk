@@ -11,7 +11,8 @@ import lib
 from lib import animate, mirror
 
 RUN_FRAMES, ATTACK_FRAMES = 12, 20
-FACE = {"eye": 0xffffff, "pupil": 0x2a1a33, "shine": 0xffffff, "blush": 0xff8aa6}
+FACE = {"eye": 0xfff4d8, "pupil": 0x2a1a33, "shine": 0xffffff, "blush": 0xff8aa6, "brow": 0x2a1e30}
+EYE_SCALE = 0.7
 SQUASH, STRETCH = {'s': (1.08, 0.9, 1.08)}, {'s': (0.95, 1.07, 0.95)}
 
 
@@ -79,15 +80,16 @@ def on_ball(center, radius, x, dz, lift=0.03):
     return (x, cy - depth - radius * lift, cz + dz)
 
 
-def face(B, M, center, radius, bone, eye=0.3, gap=0.42, height=0.05, blush=True, look=(0.0, -0.12)):
-    """Big eyes (and blush) on the front of a round head. Sizes are fractions of the head radius."""
-    size, x = eye * radius, gap * radius
+def face(B, M, center, radius, bone, eye=0.3, gap=0.42, height=0.05, blush=False, look=(0.0, -0.12), brow=True):
+    """Small angry eyes under a heavy brow on the front of a round head. Sizes are fractions of the head radius."""
+    size, x = eye * radius * EYE_SCALE, gap * radius
     lib.eyes(B, on_ball(center, radius, x, height * radius), x, size, (M['eye'], M['pupil'], M['shine']), bone,
              center=center, look=look, segs=8)
-    if blush:
-        bx = (gap + eye * 0.9) * radius
-        lib.blush(B, on_ball(center, radius, bx, (height - eye * 1.3) * radius), bx, radius * 0.12, M['blush'], bone,
-                  center=center)
+    if not brow:
+        return
+    for s in (1, -1):
+        p = on_ball(center, radius, s * x, height * radius + size * 1.35, lift=0.045)
+        B.box((size * 2.2, size * 0.4, size * 0.5), (s * x, p[1], p[2]), M['brow'], bone, rot=(0, -s * 0.42, 0))
 
 
 def limbs(B, M, d, thick, skin, boots=None, gloves=None):

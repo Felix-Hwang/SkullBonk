@@ -5,8 +5,10 @@ import { loadVat } from '../../assets/js/vat.js';
 import { loadMapData } from '../../assets/js/terrain.js';
 import { TYPES } from './enemies/types.js';
 import { toonFrom } from './fx/toon.js';
+import { createProgress, fractionOf } from './loadprogress.js';
 
 const BASE = '../assets/models/';
+const WEIGHTS = { map: 6, skeleton: 2, king: 1, pickups: 1, vats: 3, mapData: 1 };
 const MODELS = { map: 'map.glb', skeleton: 'skeleton.glb', king: 'goblin_king.glb', pickups: 'pickups.glb' };
 
 function toToon(root) {
@@ -16,37 +18,32 @@ function toToon(root) {
 }
 
 // Per-monster VATs; a monster whose model has not been baked yet falls back to the goblin.
-async function loadEnemyVats(loader) {
-  const vats = { goblin: await loadVat(loader, BASE + 'goblin_lod_vat.glb', BASE + 'goblin_lod_vat.json') };
+async function loadEnemyVats(loader, progress) {
   const { baked } = await fetch(BASE + 'enemies.json').then(r => r.json());
-  await Promise.all(TYPES.filter(t => baked.includes(t.id)).map(async t => {
-    vats[t.id] = await loadVat(loader, `${BASE}enemy_${t.id}_vat.glb`, `${BASE}enemy_${t.id}_vat.json`);
+  const ids = TYPES.filter(t => baked.includes(t.id)).map(t => t.id);
+  const vats = {};
+  let done = 0;
+  await Promise.all(ids.map(async id => {
+    vats[id] = await loadVat(loader, `${BASE}enemy_${id}_vat.glb`, `${BASE}enemy_${id}_vat.json`);
+    progress.set('vats', ++done / ids.length);
   }));
+  progress.set('vats', 1);
   return vats;
 }
 
 export async function loadAssets(onProgress) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const loaded = {}, total = {};
-  const report = () => {
-    const l = Object.values(loaded).reduce((a, b) => a + b, 0);
-    const t = Object.values(total).reduce((a, b) => a + b, 0);
-    onProgress(t ? l / t : 0);
-  };
-  const load = (key, file) => loader.loadAsync(BASE + file, e => {
-    loaded[key] = e.loaded;
-    if (e.total) total[key] = e.total;
-    report();
-  });
+  const progress = createProgress(WEIGHTS, onProgress);
+  const load = (key, file) => loader.loadAsync(BASE + file, e => progress.set(key, fractionOf(e))).then(g => (progress.set(key, 1), g));
 
   const entries = Object.entries(MODELS);
   const [gltfs, vats, mapData] = await Promise.all([
     Promise.all(entries.map(([k, f]) => load(k, f))),
-    loadEnemyVats(loader),
-    loadMapData(BASE + 'map.json'),
+    loadEnemyVats(loader, progress),
+    loadMapData(BASE + 'map.json').then(d => (progress.set('mapData', 1), d)),
   ]);
   const out = { vats, mapData };
   entries.forEach(([k], i) => { toToon(gltfs[i].scene); out[k] = gltfs[i]; });
-  onProgress(1);
+  progress.finish();
   return out;
 }
