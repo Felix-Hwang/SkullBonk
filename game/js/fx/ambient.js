@@ -4,12 +4,13 @@ import { F_TWINKLE } from './sprites.js';
 
 // Per-region sky, fog and light tone, plus drifting particles around the player.
 const MOODS = {
-  plaza: { sky: 0x8fd0ff, sun: 0xfff1d6, hemi: 0xdff3ff, near: 36, far: 88 },
-  castle: { sky: 0x9cd8ff, sun: 0xfff6e2, hemi: 0xe6f4ff, near: 38, far: 90 },
-  forest: { sky: 0x86c9a0, sun: 0xe8ffc8, hemi: 0xd8ffe0, near: 30, far: 80 },
-  swamp: { sky: 0x7d7296, sun: 0xc8b8e8, hemi: 0xb8a8d8, near: 22, far: 70 },
-  highlands: { sky: 0xf4c4a0, sun: 0xffe2bc, hemi: 0xfff0e0, near: 34, far: 86 },
+  plaza: { sky: 0x9ad8ff, sun: 0xfff0d2, hemi: 0xfff3e4, near: 38, far: 90 },
+  castle: { sky: 0xa8dcff, sun: 0xfff3dc, hemi: 0xfff1e8, near: 40, far: 92 },
+  forest: { sky: 0x9edcb4, sun: 0xf8ffd2, hemi: 0xeaffe2, near: 32, far: 82 },
+  swamp: { sky: 0xa092c0, sun: 0xecdcff, hemi: 0xdccaf4, near: 26, far: 74 },
+  highlands: { sky: 0xffd2ac, sun: 0xffe8c8, hemi: 0xfff4e4, near: 36, far: 88 },
 };
+const GROUND_BOUNCE = 0x8a6a58;
 
 const rnd = s => (Math.random() - 0.5) * s;
 
@@ -49,6 +50,7 @@ export function createAmbient(view, enabled) {
   const goal = new THREE.Color();
   cur.sun.copy(view.sun.color);
   cur.hemi.copy(view.hemi.color);
+  view.hemi.groundColor.setHex(GROUND_BOUNCE);
   let carry = 0;
 
   function blend(mood, k) {

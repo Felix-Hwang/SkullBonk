@@ -1,11 +1,22 @@
 import * as THREE from 'three';
 import { approach, findClip, splitClip } from './anim.js';
 import { landing, speedGhost, splash } from './fx/presets.js';
+import { addHulls, withRim } from './fx/toon.js';
+import { isTouch } from './input.js';
+import { qualityPreset } from './settings.js';
 
 // glTF bone names lose their dots in three.js ("upperarm.L" -> "upperarmL").
 const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR', 'forearmL', 'forearmR', 'handL', 'handR']);
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
 const JUMP_VY = [11, 10, 9.5], WADE = 0.62, FAST_FROM = 8.4;
+const RIM = [1.0, 0.92, 0.8], OUTLINE_WIDTH = 0.028;
+
+function dressUp(root) {
+  const mats = new Set();
+  root.traverse(o => { if (o.isMesh) mats.add(o.material); });
+  mats.forEach(m => withRim(m, RIM, 0.45));
+  if (qualityPreset(isTouch).fx >= 0.6) addHulls(root, OUTLINE_WIDTH);
+}
 
 function createAnimator(gltf) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -50,6 +61,7 @@ function createAnimator(gltf) {
 
 export function createPlayer(gltf, scene) {
   const root = gltf.scene;
+  dressUp(root);
   scene.add(root);
   const anim = createAnimator(gltf);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 10),

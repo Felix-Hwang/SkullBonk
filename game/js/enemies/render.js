@@ -1,17 +1,21 @@
 import * as THREE from 'three';
-import { createVatInstances, createVatMaterial } from '../../../assets/js/vat.js';
+import { createVatInstances, createVatMaterial, patchVat } from '../../../assets/js/vat.js';
+import { addRim, outlineMaterial, toonMaterial } from '../fx/toon.js';
 import { writeTRS } from '../instancing.js';
+import { isTouch } from '../input.js';
+import { qualityPreset } from '../settings.js';
 import { createShadows } from './shadows.js';
 import { ELITE, TYPES } from './types.js';
 
-const WHITE = [1, 1, 1], ICE = [0.55, 0.9, 1.7], DEATH = [4, 4, 4];
+const WHITE = [1, 1, 1], ICE = [0.55, 0.9, 1.7], DEATH = [4, 4, 4], RIM = [0.75, 0.85, 1.0];
+const OUTLINE_WIDTH = 0.035;
 
 // One VAT InstancedMesh per model. Monsters without a baked model fall back to the goblin, tinted.
 export function createEnemyRender(vats, scene, max) {
-  const groups = {};
+  const groups = {}, outlined = qualityPreset(isTouch).fx >= 0.6;
   const groupOf = TYPES.map(T => {
     const key = vats[T.id] ? T.id : 'goblin';
-    if (!groups[key]) groups[key] = makeGroup(vats[key], scene, max);
+    if (!groups[key]) groups[key] = makeGroup(vats[key], scene, max, outlined);
     return { g: groups[key], placeholder: key !== T.id };
   });
   const shadows = createShadows(scene, max);
@@ -41,6 +45,7 @@ export function createEnemyRender(vats, scene, max) {
     }
     for (const g of Object.values(groups)) {
       g.mesh.count = g.n;
+      if (g.outline) g.outline.count = g.n;
       g.mesh.instanceMatrix.needsUpdate = true;
       g.mesh.instanceColor.needsUpdate = true;
       g.mesh.geometry.attributes.vatAnim.needsUpdate = true;
@@ -52,16 +57,33 @@ export function createEnemyRender(vats, scene, max) {
   return { sync, attackTime };
 }
 
-function makeGroup(vat, scene, max) {
-  const material = createVatMaterial(vat.texture, 24, { rim: [0.75, 0.85, 1.0] });
+function makeGroup(vat, scene, max, outlined) {
+  const material = createVatMaterial(vat.texture, 24, {
+    normals: vat.normals, material: toonMaterial({ vertexColors: true }), extend: s => addRim(s, RIM), key: 'enemy',
+  });
   const mesh = createVatInstances(vat, material, max);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   mesh.count = 0;
   scene.add(mesh);
+  const outline = outlined ? makeOutline(vat, mesh, scene, max) : null;
   return {
-    mesh, material, n: 0,
+    mesh, material, outline, n: 0,
     im: mesh.instanceMatrix.array, ic: mesh.instanceColor.array, an: mesh.geometry.attributes.vatAnim.array,
     RUN: vat.meta.clips.Run, ATTACK: vat.meta.clips.Attack,
   };
+}
+
+// Back-face hull sharing the body's geometry, clip attribute and instance matrices.
+function makeOutline(vat, body, scene, max) {
+  const uniforms = body.material.userData.vat;
+  const material = outlineMaterial(OUTLINE_WIDTH, {
+    dir: vat.normals ? 'vatNormal()' : 'normal', key: 'vat', patch: s => patchVat(s, uniforms, !!vat.normals),
+  });
+  const mesh = new THREE.InstancedMesh(body.geometry, material, max);
+  mesh.instanceMatrix = body.instanceMatrix;
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  scene.add(mesh);
+  return mesh;
 }

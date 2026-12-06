@@ -4,24 +4,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { loadVat } from '../../assets/js/vat.js';
 import { loadMapData } from '../../assets/js/terrain.js';
 import { TYPES } from './enemies/types.js';
+import { toonFrom } from './fx/toon.js';
 
 const BASE = '../assets/models/';
 const MODELS = { map: 'map.glb', skeleton: 'skeleton.glb', king: 'goblin_king.glb', pickups: 'pickups.glb' };
 
-// Lambert matches the prototype's look and is much cheaper than PBR on phones.
-function toLambert(root) {
+function toToon(root) {
   const cache = new Map();
-  const convert = m => {
-    if (!cache.has(m)) {
-      const l = new THREE.MeshLambertMaterial({
-        color: m.color, map: m.map, vertexColors: m.vertexColors, flatShading: m.flatShading,
-        emissive: m.emissive, emissiveIntensity: m.emissiveIntensity,
-      });
-      l.name = m.name;
-      cache.set(m, l);
-    }
-    return cache.get(m);
-  };
+  const convert = m => cache.get(m) ?? cache.set(m, toonFrom(m)).get(m);
   root.traverse(o => { if (o.isMesh) o.material = convert(o.material); });
 }
 
@@ -56,7 +46,7 @@ export async function loadAssets(onProgress) {
     loadMapData(BASE + 'map.json'),
   ]);
   const out = { vats, mapData };
-  entries.forEach(([k], i) => { toLambert(gltfs[i].scene); out[k] = gltfs[i]; });
+  entries.forEach(([k], i) => { toToon(gltfs[i].scene); out[k] = gltfs[i]; });
   onProgress(1);
   return out;
 }

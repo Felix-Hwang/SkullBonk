@@ -1,13 +1,21 @@
 import { InstancedModel } from './instancing.js';
 import { gemCollect, gemMerge, gemSparkle, gemTrail } from './fx/presets.js';
+import { withRim } from './fx/toon.js';
 
 const GMAX = 2000, MEAT_MAX = 16, MEAT_HEAL = 25, MAGNET_MAX = 4;
 const MERGE_EVERY = 1.5, MERGE_CELL = 2.5, MERGE_MIN = 3;
-const SMALL_GLOW = [0.5, 1.6, 2.2], BIG_GLOW = [1.4, 0.6, 2.2];
+const SMALL_GLOW = [0.5, 1.6, 2.2], BIG_GLOW = [1.4, 0.6, 2.2], RIM = [1.0, 0.95, 0.85];
 
 const gemScale = v => 1 + Math.min(1.2, Math.log2(v) * 0.18);
 
+function rimAll(root) {
+  const mats = new Set();
+  root.traverse(o => { if (o.isMesh) mats.add(o.material); });
+  mats.forEach(m => withRim(m, RIM, 0.5));
+}
+
 export function createPickups(scene, pickupsScene) {
+  rimAll(pickupsScene);
   const node = name => pickupsScene.getObjectByName(name);
   const small = new InstancedModel(node('gem_small'), GMAX, scene);
   const big = new InstancedModel(node('gem_big'), GMAX, scene);
