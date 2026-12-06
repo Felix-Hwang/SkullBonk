@@ -10,6 +10,10 @@ const UPPER = new Set(['spine', 'chest', 'head', 'jaw', 'upperarmL', 'upperarmR'
 const LOCOMOTION = ['Idle', 'Run', 'Jump'];
 const JUMP_VY = [11, 10, 9.5], WADE = 0.62, FAST_FROM = 8.4;
 const RIM = [1.0, 0.92, 0.8], OUTLINE_WIDTH = 0.028;
+const LEAN = 0.16, TAKEOFF = 0.07;
+
+// Jump take-off: a quick crouch (-1) springing into a stretch (+1) that eases out.
+const takeoff = t => (t < TAKEOFF ? -1 + 2 * t / TAKEOFF : Math.exp(-(t - TAKEOFF) * 6));
 
 function dressUp(root) {
   const mats = new Set();
@@ -69,7 +73,19 @@ export function createPlayer(gltf, scene) {
   shadow.rotation.x = -Math.PI / 2;
   scene.add(shadow);
   const pos = { x: 0, z: 0 };
-  let moving = false, squash = 0;
+  let moving = false, squash = 0, jumpT = 9, lean = 0, clock = 0;
+  root.rotation.order = 'YXZ';
+
+  // Landing squash, take-off stretch, idle breathing and a forward lean while running.
+  const bounce = (dt, S) => {
+    clock += dt; jumpT += dt;
+    squash = Math.max(0, squash - dt * 6);
+    const breath = S.grounded && !moving ? Math.sin(clock * 3.2) * 0.025 : 0;
+    const k = squash * 0.25 - takeoff(jumpT) * 0.2 - breath;
+    root.scale.set(1 + k * 0.6, 1 - k, 1 + k * 0.6);
+    lean = approach(lean, moving && S.grounded ? LEAN : 0, dt * 0.8);
+    root.rotation.x = lean;
+  };
 
   return {
     get moving() { return moving; },
@@ -82,6 +98,7 @@ export function createPlayer(gltf, scene) {
       S.vy = JUMP_VY[Math.min(2, S.jumps++)];
       S.grounded = false;
       anim.restart('Jump');
+      jumpT = 0;
     },
 
     move(dt, S, U, [ix, iy], yaw, map) {
@@ -116,8 +133,7 @@ export function createPlayer(gltf, scene) {
       anim.update(dt, !S.grounded ? 'Jump' : moving ? 'Run' : 'Idle');
       root.position.set(S.x, S.y, S.z);
       root.rotation.y = S.face;
-      squash = Math.max(0, squash - dt * 6);
-      root.scale.set(1 + squash * 0.18, 1 - squash * 0.25, 1 + squash * 0.18);
+      bounce(dt, S);
       root.visible = !(S.inv > 0 && Math.floor(now / 70) % 2);
       const g = groundAt(S.x, S.z);
       shadow.position.set(S.x, g + 0.06, S.z);

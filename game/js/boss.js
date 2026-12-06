@@ -10,6 +10,7 @@ const SCALE = 0.8, FINAL_SCALE = 1.12;
 const ROAR_TIME = 1.6, ATTACK_TIME = 1.15, SLAM_AT = 0.58, DEATH_LINGER = 2.6, SLAM_R = 3.8, SUMMON_EVERY = 8;
 const FLASH = new THREE.Color(0xffffff), RAGE = new THREE.Color(0xff2a10);
 const RIM = [1.0, 0.8, 0.55], OUTLINE_WIDTH = 0.04;
+const RECOVER_TIME = 0.7, HIT_WEIGHT = 0.6, HIT_EVERY = 1.1;
 
 function bossMaterials(root) {
   const mats = new Set();
@@ -25,14 +26,14 @@ export function createBoss(gltf, scene) {
   scene.add(root);
   const mixer = new THREE.AnimationMixer(root);
   const actions = {};
-  for (const name of ['Walk', 'Attack', 'Roar', 'Death']) {
+  for (const name of ['Walk', 'Idle', 'Attack', 'Roar', 'Death', 'Hit']) {
     const a = mixer.clipAction(findClip(gltf, name));
-    if (name !== 'Walk') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (name !== 'Walk' && name !== 'Idle') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = name !== 'Hit'; }
     actions[name] = a;
   }
   const mats = bossMaterials(root);
   if (qualityPreset(isTouch).fx >= 0.6) addHulls(root, OUTLINE_WIDTH);
-  let current = null;
+  let current = null, hitW = 0, hitCool = 0;
 
   const B = { on: false, x: 0, z: 0, y: 0, hp: 0, max: 0, n: 0, flash: 0, state: 'gone', t: 0, slammed: false,
     final: false, slams: 0, summonT: 0, onSummon: null };
@@ -44,6 +45,18 @@ export function createBoss(gltf, scene) {
     current = a;
   };
   const enter = state => { B.state = state; B.t = 0; };
+
+  // A partial-weight flinch layered over walking or idling, at most every HIT_EVERY seconds.
+  const flinch = () => {
+    if (hitCool > 0 || (B.state !== 'walk' && B.state !== 'recover')) return;
+    actions.Hit.reset().play();
+    hitW = HIT_WEIGHT; hitCool = HIT_EVERY;
+  };
+  const fadeHit = dt => {
+    hitCool -= dt;
+    hitW = Math.max(0, hitW - dt * 0.9);
+    actions.Hit.setEffectiveWeight(hitW);
+  };
   const scale = () => (B.final ? FINAL_SCALE : SCALE);
 
   B.clear = () => { B.on = false; B.n = 0; B.final = false; enter('gone'); root.visible = false; };
@@ -68,6 +81,7 @@ export function createBoss(gltf, scene) {
     if (!B.on) return;
     B.hp -= dmg;
     B.flash = 0.08;
+    flinch();
   };
 
   B.kill = () => { B.on = false; enter('dying'); play('Death'); };
@@ -99,9 +113,10 @@ export function createBoss(gltf, scene) {
         if (d < SLAM_R * reach && Math.abs(B.y - S.y) < 3) hurtPlayer(B.final ? 28 : 22, B.x, B.z);
       }
       if (B.t > ATTACK_TIME) {
-        if (--B.slams > 0) startAttack(); else { enter('walk'); play('Walk'); }
+        if (--B.slams > 0) startAttack(); else { enter('recover'); play('Idle'); }
       }
     }
+    if (B.state === 'recover' && B.t > RECOVER_TIME * (B.final ? 0.5 : 1)) { enter('walk'); play('Walk'); }
     if (d < 1.8 * reach && Math.abs(B.y - S.y) < 3) hurtPlayer(10, B.x, B.z);
     B.y = groundAt(B.x, B.z);
     B.flash = Math.max(0, B.flash - dt);
@@ -116,6 +131,7 @@ export function createBoss(gltf, scene) {
       else if (B.final) { m.emissive.copy(RAGE); m.emissiveIntensity = 0.25 + 0.1 * Math.sin(S.t * 6); }
       else { m.emissive.copy(emissive); m.emissiveIntensity = intensity; }
     }
+    fadeHit(dt);
     mixer.update(dt);
   };
 

@@ -1,10 +1,20 @@
 import { after, fx } from './fx/index.js';
 import { COLORS, dust, fireworks, rarityBeam } from './fx/presets.js';
+import { elasticOut, wobble } from './fx/ease.js';
 import { addShake } from './fx/shake.js';
 import { InstancedModel } from './instancing.js';
 
 const MAX = 12, MAP_MAX = 3, FALL_H = 26, FALL_TIME = 0.9, PICK_R = 1.5;
 const ROCKETS = [5, 6, 7, 8], VOLLEYS = [1, 1, 2, 3];
+const SIZE = 1.3, POP_TIME = 0.35;
+
+// [width, height] scale: pops in, stretches while falling, wobbles after the landing.
+function chestShape(c) {
+  const s = SIZE * elasticOut(Math.min(1, c.t / POP_TIME));
+  if (!c.landed) return c.h > 1 ? [s * 0.9, s * 1.15] : [s, s];
+  const w = wobble(c.t - c.landT) * 0.3;
+  return [s * (1 + w * 0.6), s * (1 - w)];
+}
 
 // World chests: sky drops on a timer plus drops from elites and bosses. onOpen(chest) runs the reward flow.
 export function createChests(scene, model, map, onOpen) {
@@ -24,12 +34,12 @@ export function createChests(scene, model, map, onOpen) {
   const add = (x, z, h, natural) => {
     if (list.length >= MAX) return;
     const y = map.groundAt(x, z);
-    list.push({ x, z, y, h, vy: 0, t: 0, landed: false, natural, open: false, trail: h > 3 ? fx.ribbons.trail(COLORS.orange, 0.6) : -1 });
+    list.push({ x, z, y, h, vy: 0, t: 0, landT: 0, landed: false, natural, open: false, trail: h > 3 ? fx.ribbons.trail(COLORS.orange, 0.6) : -1 });
     if (h > 3) fx.rings.telegraph(x, y, z, 1.6, [1, 0.8, 0.3], FALL_TIME);
   };
 
   const land = c => {
-    c.landed = true; c.h = 0;
+    c.landed = true; c.h = 0; c.landT = c.t;
     fx.ribbons.end(c.trail);
     dust(c.x, c.y, c.z, 12, 1.4);
     fx.rings.ring(c.x, c.y, c.z, 4, COLORS.gold, 0.45);
@@ -62,7 +72,8 @@ export function createChests(scene, model, map, onOpen) {
     sync(time) {
       list.forEach((c, i) => {
         const bob = c.landed ? Math.abs(Math.sin(time * 3 + i)) * 0.12 : 0;
-        mesh.set(i, c.x, c.y + c.h + bob, c.z, c.landed ? Math.sin(time * 1.5 + i) * 0.3 : time * 6, 1.3);
+        const [sx, sy] = chestShape(c);
+        mesh.set(i, c.x, c.y + c.h + bob, c.z, c.landed ? Math.sin(time * 1.5 + i) * 0.3 : time * 6, sx, sy);
       });
       mesh.commit(list.length);
     },
