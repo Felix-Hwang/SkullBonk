@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { resetFovKick, tickFovKick } from './fx/punch.js';
 import { shakeOffset } from './fx/shake.js';
 import { uploadEverything } from './warmup.js';
 
@@ -49,11 +50,11 @@ export function createView(canvas, container, antialias) {
 const FOLLOW = 4, FOLLOW_Y = 2.2, FOLLOW_ZOOM = 8, FOLLOW_GROUND = 6, FOV_DECAY = 7;
 const MAX_LAG = 3.5, MAX_LAG_Y = 2.5, EYE = 1.6, CLEARANCE = 1.2;
 const focus = new THREE.Vector3(), eye = new THREE.Vector3(), shake = { x: 0, y: 0, z: 0, roll: 0 };
-let zoomSmooth = NaN, groundSmooth = NaN, fovKick = 0;
+let zoomSmooth = NaN, groundSmooth = NaN;
 
 const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
 
-export function kickFov(amount) { fovKick = Math.max(fovKick, amount); }
+export { kickFov } from './fx/punch.js';
 
 function clampLag(S) {
   const dx = focus.x - S.x, dz = focus.z - S.z, d = Math.hypot(dx, dz);
@@ -84,8 +85,7 @@ function placeCamera(camera, yaw, zoom, dt, groundAt) {
 }
 
 function applyFov(camera, dt) {
-  fovKick = fovKick > 0.01 ? fovKick * Math.exp(-FOV_DECAY * dt) : 0;
-  const fov = BASE_FOV + fovKick;
+  const fov = BASE_FOV + tickFovKick(dt, FOV_DECAY);
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 
@@ -99,6 +99,7 @@ export function followCamera(camera, S, yaw, zoom, dt, groundAt) {
 export function snapCamera(S) {
   focus.set(S.x, S.y + EYE, S.z);
   zoomSmooth = groundSmooth = NaN;
+  resetFovKick();
 }
 
 export async function prewarm(view) {

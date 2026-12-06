@@ -5,10 +5,12 @@ import { dmgNum } from './dmgnums.js';
 import { TAG_CHALLENGE, TAG_TREASURE } from './enemies/index.js';
 import { TYPES } from './enemies/types.js';
 import { after, fx } from './fx/index.js';
-import { bossDeath, COLORS, deathBurst, eliteDeath, explosion, hurtBurst, levelUp } from './fx/presets.js';
+import { bossDeath } from './fx/celebrate.js';
+import { COLORS, deathBurst, eliteDeath, explosion, healBurst, hurtBurst, levelUp } from './fx/presets.js';
+import { kickFov } from './fx/punch.js';
 import { addShake } from './fx/shake.js';
 import { hitstop, slowmo } from './fx/time.js';
-import { bumpCombo, flashXp, hideBossBar, setBossHp, showBanner, showBossBar } from './hud.js';
+import { bigBannerShowing, bumpCombo, flashXp, healHud, hideBossBar, hurtHud, levelHud, setBossHp, showBanner, showBossBar } from './hud.js';
 import { renderInventory } from './inventory.js';
 import { logChest, logHurt, logKill, logMark } from './runlog.js';
 import { t } from './i18n/index.js';
@@ -20,6 +22,7 @@ import { eachInRadius } from './weapons/targeting.js';
 import { WEAPON_BY_ID } from './weapons/index.js';
 
 const MEAT_CHANCE = 0.004, MAGNET_CHANCE = 0.003, CHEST_CHANCE = 0.002, LEVEL_DELAY = 0.4, FINAL_AT = 600, CHEST_UI_DELAY = 0.35;
+const COMBO_STEP = 25;
 const MILESTONES = [100, 250, 500, 1000, 2000, 3500, 5000];
 
 // Game rules that tie the systems together: damage to the player, kills, levels, chests, bosses, run end.
@@ -44,6 +47,7 @@ export function createFlow(w, onRunEnd) {
     const dx = S.x - sx, dz = S.z - sz, d = Math.hypot(dx, dz) || 1;
     S.kbx = dx / d * 9; S.kbz = dz / d * 9;
     hurtBurst(S.x, S.y, S.z);
+    hurtHud();
     hitstop(0.08);
     dmgNum(S.x, S.y + 2.4, S.z, dmg, 'hurt', true);
     if (k >= 0 && U.thorns) hitEnemy(enemies, k, U.thorns, { src: 'thorns', fx: COLORS.green });
@@ -56,7 +60,8 @@ export function createFlow(w, onRunEnd) {
   function heal(amount) {
     S.hp = Math.min(S.maxHp, S.hp + amount);
     dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true);
-    fx.rings.ring(S.x, S.y, S.z, 2, COLORS.green, 0.4);
+    healBurst(S.x, S.y, S.z);
+    healHud();
   }
 
   function dropGems(x, z, xp, pop = 1) {
@@ -69,6 +74,7 @@ export function createFlow(w, onRunEnd) {
     S.kills++;
     logKill(S.t);
     bumpCombo(S);
+    if (S.combo % COMBO_STEP === 0) comboMilestone();
     discover('m', T.id);
     deathBurst(x, y, z, T.debris, enemies.scale[k], T.death, elite ? COLORS.gold : T.glow);
     if (enemies.tag[k] === TAG_TREASURE) { dropGems(x, z, 30, 2); chests.drop(x, z); showBanner(t('banner.treasureGot')); }
@@ -89,6 +95,14 @@ export function createFlow(w, onRunEnd) {
       eachInRadius(enemies, x, z, 2.5, j => hitEnemy(enemies, j, 25, { src: 'boomskull', fx: COLORS.red, knock: 2, fromX: x, fromZ: z }));
     }
     if (MILESTONES.includes(S.kills)) { showBanner(t('banner.kills', { n: S.kills }), true); addShake(0.2); fx.post?.flash([1, 0.9, 0.6], 0.25); }
+  }
+
+  function comboMilestone() {
+    if (!bigBannerShowing()) showBanner(`×${S.combo} ${t('hud.combo')}!`, true);
+    fx.post?.flash([1, 0.9, 0.6], 0.2);
+    fx.post?.punch(0.025);
+    kickFov(3);
+    addShake(0.12);
   }
 
   function onRevive(k) {
@@ -144,6 +158,7 @@ export function createFlow(w, onRunEnd) {
     logMark('level', S.t);
     slowmo(0.3, LEVEL_DELAY);
     levelUp(S.x, S.y, S.z);
+    levelHud();
     eachInRadius(enemies, S.x, S.z, 7, k => {
       const dx = enemies.x[k] - S.x, dz = enemies.z[k] - S.z, d = Math.hypot(dx, dz) || 1;
       enemies.kx[k] += dx / d * 16; enemies.kz[k] += dz / d * 16;
@@ -207,8 +222,8 @@ export function createFlow(w, onRunEnd) {
   }
 
   pickups.onGem = () => flashXp(0.016);
-  pickups.onHeal = amount => dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true);
-  pickups.onMagnet = () => { showBanner(t('banner.vortex')); fx.rings.ring(S.x, S.y, S.z, 30, COLORS.green, 0.8); addShake(0.15); };
+  pickups.onHeal = amount => { dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true); healBurst(S.x, S.y, S.z); healHud(); };
+  pickups.onMagnet = () => { showBanner(t('banner.vortex')); fx.rings.ring(S.x, S.y, S.z, 30, COLORS.green, 0.8); fx.post?.punch(0.03); kickFov(4); addShake(0.2); };
   boss.onSummon = (x, z) => {
     for (let i = 0; i < 8; i++) enemies.spawn(S, x + (Math.random() - 0.5) * 8, z + (Math.random() - 0.5) * 8, 2 + Math.floor(Math.random() * 3));
   };

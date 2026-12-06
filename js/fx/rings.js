@@ -35,14 +35,21 @@ export class Rings {
     }
   }
 
-  take() {
-    let best = this.items[0];
-    for (const it of this.items) { if (!it.mesh.visible) return it; if (it.t / it.life > best.t / best.life) best = it; }
+  // A free slot, else the most progressed one. Only a new telegraph may take over a telegraph, so danger warnings never vanish; null when nothing may be taken.
+  take(kind) {
+    let best = null;
+    for (const it of this.items) {
+      if (!it.mesh.visible) return it;
+      if (it.kind === 'telegraph' && kind !== 'telegraph') continue;
+      if (!best || it.t / it.life > best.t / best.life) best = it;
+    }
     return best;
   }
 
   start(kind, x, y, z, color, life, opts) {
-    const it = this.take(), m = it.mesh, mat = it.mats[kind];
+    const it = this.take(kind);
+    if (!it) return null;
+    const m = it.mesh, mat = it.mats[kind];
     Object.assign(it, { kind, t: 0, life, r0: opts.r0 ?? 0, r1: opts.r1 ?? 1, h: opts.h ?? 0,
       alpha: opts.alpha ?? 1, follow: opts.follow ?? null, spin: opts.spin ?? 0 });
     m.geometry = kind === 'pillar' ? tube : plane;

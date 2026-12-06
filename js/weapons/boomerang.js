@@ -1,5 +1,6 @@
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
+import { boomerangCatch, boomerangGlint } from '../fx/shotfx.js';
 import { InstancedModel } from '../instancing.js';
 import { eachInRadius, lv, nearestTarget } from './targeting.js';
 
@@ -42,10 +43,11 @@ export const boomerang = {
           } else {
             const dx = S.x - b.x, dz = S.z - b.z, d = Math.hypot(dx, dz) || 1, v = Math.min(26, 8 + (b.t - OUT_TIME) * 40);
             b.x += dx / d * v * dt; b.z += dz / d * v * dt;
-            if (d < 1) { fx.ribbons.end(b.trail); list.splice(i, 1); continue; }
+            if (d < 1) { fx.ribbons.end(b.trail); boomerangCatch(b.x, b.y, b.z, WIND); list.splice(i, 1); continue; }
           }
           b.y = map.groundAt(b.x, b.z) + 1.1;
           fx.ribbons.push(b.trail, b.x, b.y, b.z);
+          if (Math.random() < 0.5) boomerangGlint(b.x, b.y, b.z, WIND);
           const r = 1.1 * b.size;
           eachInRadius(enemies, b.x, b.z, r, k => {
             if ((b.hit.get(k) ?? -1) > b.t - 0.4) return;

@@ -14,18 +14,19 @@ const FinalShader = {
     uTint: { value: new THREE.Vector4(1, 0.1, 0.15, 0) },
     uSat: { value: 1.08 },
     uDark: { value: 0 },
+    uZoom: { value: 0 },
   },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
 uniform sampler2D tDiffuse;
-uniform float uVignette, uChroma, uSat, uDark;
+uniform float uVignette, uChroma, uSat, uDark, uZoom;
 uniform vec4 uFlash, uTint;
 varying vec2 vUv;
 void main() {
-  vec2 c = vUv - 0.5;
+  vec2 c = (vUv - 0.5) * (1.0 - uZoom);
   float r2 = dot(c, c);
   vec2 off = c * uChroma * r2 * 4.0;
-  vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+  vec3 col = vec3(texture2D(tDiffuse, c + 0.5 + off).r, texture2D(tDiffuse, c + 0.5).g, texture2D(tDiffuse, c + 0.5 - off).b);
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, uSat);
   float edge = smoothstep(0.12, 0.5, r2);
@@ -49,7 +50,7 @@ export function createPost(renderer, scene, camera, useBloom, samples) {
   composer.addPass(final);
   composer.addPass(new OutputPass());
   const u = final.uniforms;
-  const pulses = { chroma: 0, flash: 0, tint: 0, dark: 0, darkTarget: 0 };
+  const pulses = { chroma: 0, flash: 0, tint: 0, dark: 0, darkTarget: 0, zoom: 0 };
 
   return {
     composer,
@@ -58,12 +59,14 @@ export function createPost(renderer, scene, camera, useBloom, samples) {
     chroma(a) { pulses.chroma = Math.max(pulses.chroma, a); },
     flash(color, a) { u.uFlash.value.set(color[0], color[1], color[2], 0); pulses.flash = Math.max(pulses.flash, a); },
     hurt(a) { pulses.tint = Math.max(pulses.tint, a); },
+    punch(a) { pulses.zoom = Math.max(pulses.zoom, a); },
     darken(target) { pulses.darkTarget = target; },
     lowHp: 0,
     update(dt, time) {
       pulses.chroma = Math.max(0, pulses.chroma - dt * 0.06);
       pulses.flash = Math.max(0, pulses.flash - dt * 2.5);
       pulses.tint = Math.max(0, pulses.tint - dt * 1.8);
+      pulses.zoom = Math.max(0, pulses.zoom - dt * 0.25);
       pulses.dark += (pulses.darkTarget - pulses.dark) * Math.min(1, dt * 4);
       const beat = this.lowHp > 0 ? this.lowHp * (0.5 + 0.5 * Math.sin(time * 7)) : 0;
       u.uChroma.value = pulses.chroma;
@@ -71,6 +74,7 @@ export function createPost(renderer, scene, camera, useBloom, samples) {
       u.uTint.value.w = Math.min(0.85, pulses.tint + beat * 0.45);
       u.uSat.value = 1.08 - this.lowHp * 0.6;
       u.uDark.value = pulses.dark;
+      u.uZoom.value = pulses.zoom;
     },
     render() { composer.render(); },
   };

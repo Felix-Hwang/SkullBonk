@@ -1,5 +1,6 @@
 import { hitBoss, hitEnemy } from '../combat.js';
 import { fx } from '../fx/index.js';
+import { lanceEnd, lanceLaunch } from '../fx/shotfx.js';
 import { eachInRadius, lv } from './targeting.js';
 
 const SPEED = 30, RANGE = 22, COOLDOWN = 1.8;
@@ -21,6 +22,7 @@ export const lance = {
           const n = lv(COUNT, w.lv) + U.amount;
           for (let i = 0; i < n; i++) {
             const a = S.face + (i - (n - 1) / 2) * 0.14;
+            lanceLaunch(S.x + Math.sin(a), S.y + 1.3, S.z + Math.cos(a), a, SPIRIT);
             list.push({ x: S.x, z: S.z, y: S.y + 1.3, a, d: 0, hit: new Set(), bossHit: false,
               trail: fx.ribbons.trail(SPIRIT, 0.45 * U.area), core: fx.ribbons.trail(CORE, 0.12 * U.area) });
           }
@@ -38,7 +40,7 @@ export const lance = {
             for (let j = 0; j < 3; j++) fx.glow.emit(enemies.x[k], enemies.y[k] + 1, enemies.z[k], (Math.random() - 0.5) * 4, 2 + Math.random() * 2, (Math.random() - 0.5) * 4, 0.5, 0.35, 0, SPIRIT);
           });
           if (!l.bossHit && boss.on && Math.hypot(boss.x - l.x, boss.z - l.z) < 2) { l.bossHit = true; hitBoss(boss, dmg, 'lance', SPIRIT); }
-          if (l.d > RANGE) { fx.ribbons.end(l.trail); fx.ribbons.end(l.core); list.splice(i, 1); }
+          if (l.d > RANGE) { fx.ribbons.end(l.trail); fx.ribbons.end(l.core); lanceEnd(l.x, l.y, l.z, SPIRIT); list.splice(i, 1); }
         }
       },
       sync() {

@@ -1,5 +1,6 @@
 import { fx } from './fx/index.js';
-import { chestFireworks, chestReveal, COLORS, dust } from './fx/presets.js';
+import { chestFireworks, chestReveal } from './fx/celebrate.js';
+import { COLORS, dust } from './fx/presets.js';
 import { elasticOut, wobble } from './fx/ease.js';
 import { addShake } from './fx/shake.js';
 import { hitstop, slowmo } from './fx/time.js';

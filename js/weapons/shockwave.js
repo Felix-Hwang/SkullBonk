@@ -1,5 +1,6 @@
 import { hitBoss, hitEnemy } from '../combat.js';
-import { COLORS, shockwave as waveFx } from '../fx/presets.js';
+import { shockwave as waveFx } from '../fx/areafx.js';
+import { COLORS } from '../fx/presets.js';
 import { addShake } from '../fx/shake.js';
 import { eachInRadius, lv } from './targeting.js';
 
@@ -22,7 +23,7 @@ export const shockwave = {
           if (w.evo) enemies.shock[k] = 1;
         });
         if (boss.on && Math.hypot(boss.x - S.x, boss.z - S.z) < r) hitBoss(boss, dmg, 'shockwave', COLORS.white);
-        waveFx(S.x, map.groundAt(S.x, S.z), S.z, r, w.evo ? COLORS.gold : COLORS.white);
+        waveFx(S.x, map.groundAt(S.x, S.z), S.z, r, w.evo);
         if (w.evo) addShake(0.3);
       },
       sync() {},
