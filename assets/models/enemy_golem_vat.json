@@ -1,0 +1,32 @@
+{
+  "texture": "enemy_golem_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 200,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.9249320030212402,
+      -0.13734930753707886,
+      -0.4264976680278778
+    ],
+    "max": [
+      0.8234447240829468,
+      1.794122338294983,
+      0.9445099830627441
+    ]
+  }
+}

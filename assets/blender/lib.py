@@ -248,10 +248,11 @@ def reset_pose(arm):
     for pb in arm.pose.bones:
         pb.rotation_euler = (0, 0, 0)
         pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
 
 
 def animate(arm, name, keys, loop=True, loc_bones=("hips", "root")):
-    """keys: {frame: {bone: {'r': euler, 'l': location}}}; bones missing at a frame are keyed at rest."""
+    """keys: {frame: {bone: {'r': euler, 'l': location, 's': scale}}}; bones missing at a frame are keyed at rest."""
     old = bpy.data.actions.get(name)
     if old:
         bpy.data.actions.remove(old)
@@ -260,9 +261,10 @@ def animate(arm, name, keys, loop=True, loc_bones=("hips", "root")):
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
     arm.animation_data.action = act
-    used = set()
+    used, scaled = set(), set()
     for d in keys.values():
         used |= set(d)
+        scaled |= {bn for bn, v in d.items() if 's' in v}
     for fr, d in sorted(keys.items()):
         for bn in used:
             pb = arm.pose.bones[bn]
@@ -272,6 +274,9 @@ def animate(arm, name, keys, loop=True, loc_bones=("hips", "root")):
             pb.keyframe_insert("rotation_euler", frame=fr, group=bn)
             if bn in loc_bones:
                 pb.keyframe_insert("location", frame=fr, group=bn)
+            if bn in scaled:
+                pb.scale = v.get('s', (1, 1, 1))
+                pb.keyframe_insert("scale", frame=fr, group=bn)
     frames = sorted(keys)
     act.frame_range = (frames[0], frames[-1])
     act.use_frame_range = True

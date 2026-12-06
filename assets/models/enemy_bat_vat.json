@@ -1,0 +1,32 @@
+{
+  "texture": "enemy_bat_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 130,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.9502313733100891,
+      0.09091222286224365,
+      -0.7155154943466187
+    ],
+    "max": [
+      0.9502313733100891,
+      1.7297179698944092,
+      0.9401094913482666
+    ]
+  }
+}

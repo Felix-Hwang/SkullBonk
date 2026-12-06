@@ -19,7 +19,8 @@ import bpy  # noqa: E402
 import lib  # noqa: E402
 
 MODULES = ["lib", "props", "props_town", "props_wild", "pickups", "goblin_king", "goblin_king_anims", "map_shapes",
-           "map_terrain", "map_mesh", "map_layout", "map_regions", "map_build", "bake_vat"]
+           "map_terrain", "map_mesh", "map_layout", "map_regions", "map_build", "bake_vat",
+           "enemy_rig", "enemy_small", "enemy_big"]
 
 
 def reload_all():
@@ -82,7 +83,24 @@ def step_vat():
     return {"goblin": full, "goblin_lod": lod}
 
 
-STEPS = {"props": step_props, "pickups": step_pickups, "boss": step_boss, "map": step_map, "vat": step_vat}
+def step_enemies(ids=None):
+    import enemy_big
+    import enemy_rig
+    import enemy_small
+    monsters = {**enemy_small.MONSTERS, **enemy_big.MONSTERS}
+    counts = {}
+    for uid in ids or monsters:
+        data, parts, anims = monsters[uid]
+        arm, mesh = enemy_rig.make_rig(uid, data["spec"], parts, data["colors"])
+        run_act, attack_act = anims(arm)
+        counts[uid] = enemy_rig.bake_monster(uid, arm, mesh, run_act.name, attack_act.name, MODELS)
+        lib.hide_coll(f"Enemy_{uid}")
+        lib.hide_coll(f"enemy_{uid}_vat")
+    return counts
+
+
+STEPS = {"props": step_props, "pickups": step_pickups, "boss": step_boss, "map": step_map, "vat": step_vat,
+         "enemies": step_enemies}
 
 
 def run(steps=tuple(STEPS)):

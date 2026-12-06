@@ -1,0 +1,32 @@
+{
+  "texture": "enemy_zombie_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 176,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.41193413734436035,
+      -0.11308901757001877,
+      -0.41713979840278625
+    ],
+    "max": [
+      0.48027855157852173,
+      1.4630513191223145,
+      0.7030887007713318
+    ]
+  }
+}

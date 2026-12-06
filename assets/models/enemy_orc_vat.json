@@ -1,0 +1,32 @@
+{
+  "texture": "enemy_orc_vat.bin",
+  "format": "float32 RGBA, row = frame, column = vertex (_VATINDEX)",
+  "vertexCount": 216,
+  "frameCount": 32,
+  "clips": {
+    "Run": {
+      "start": 0,
+      "frames": 12,
+      "fps": 24,
+      "loop": true
+    },
+    "Attack": {
+      "start": 12,
+      "frames": 20,
+      "fps": 24,
+      "loop": false
+    }
+  },
+  "bounds": {
+    "min": [
+      -0.6201177835464478,
+      -0.13567471504211426,
+      -0.5040368437767029
+    ],
+    "max": [
+      0.7084949612617493,
+      1.6445844173431396,
+      0.7662971019744873
+    ]
+  }
+}
