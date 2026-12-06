@@ -7,8 +7,7 @@ const COUNT = [1, 1, 2, 2, 3], DMG = [18, 22, 27, 33, 40];
 const SPIRIT = [0.8, 1.6, 2.4], CORE = [2, 2.3, 2.6];
 
 export const lance = {
-  id: 'lance', name: '유령 창', icon: '🔱',
-  desc: l => ['바라보는 방향으로 모든 적을 꿰뚫는 창을 날립니다', '피해 증가', '창 +1', '피해 증가', '창 +1'][l - 1],
+  id: 'lance', icon: '🔱',
   create({ enemies, boss, S, U }) {
     const list = [];
     let timer = 1;

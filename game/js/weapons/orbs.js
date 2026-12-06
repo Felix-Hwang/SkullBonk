@@ -8,9 +8,8 @@ const MAX = 24, COUNT = [2, 3, 4, 5, 6], DMG = [9, 11, 13, 15, 18], SHIELD_TIME 
 const GREEN = [0.5, 2.2, 1.2];
 
 export const orbs = {
-  id: 'orbs', name: '수호 해골', icon: '💀',
-  desc: l => ['몸 주위를 도는 해골을 소환합니다', '해골 +1', '해골 +1, 피해 증가', '해골 +1', '해골 +1, 피해 증가'][l - 1],
-  evo: { name: '해골 군단', item: 'shield', desc: '해골 궤도가 두 겹이 되고, 10초마다 피격을 1회 막는 보호막' },
+  id: 'orbs', icon: '💀',
+  evo: { item: 'shield' },
   create({ scene, model, enemies, boss, S, U }) {
     const mesh = new InstancedModel(model('guard_skull'), MAX, scene);
     const trails = [];

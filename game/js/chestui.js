@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { $ } from './hud.js';
+import { t } from './i18n/index.js';
 import { ITEMS } from './items.js';
+import { closeScreen, openScreen } from './screens.js';
 
 // Chest reward overlay: a decelerating icon roulette that lands on the reward card.
 export function showChestReward(reward, onDone) {
-  const ov = $('chest'), slot = $('chestSlot'), card = $('chestCard'), btn = $('chestBtn');
-  ov.classList.remove('hidden');
+  const slot = $('chestSlot'), card = $('chestCard'), btn = $('chestBtn');
+  openScreen('chest');
   card.classList.add('hidden');
   btn.classList.add('hidden');
   slot.classList.remove('done');
@@ -23,7 +25,7 @@ export function showChestReward(reward, onDone) {
   const reveal = () => {
     slot.textContent = reward.icon;
     slot.classList.add('done');
-    $('chestRarity').textContent = reward.kind === 'evo' ? '진화!' : reward.rarityName;
+    $('chestRarity').textContent = reward.kind === 'evo' ? t('chest.evo') : reward.rarityName;
     $('chestRarity').style.color = reward.color;
     $('chestName').textContent = reward.name;
     $('chestDesc').textContent = reward.desc;
@@ -34,19 +36,18 @@ export function showChestReward(reward, onDone) {
   };
 
   // One claim per chest: a double click or Enter repeat must not apply the reward twice.
-  btn.onclick = () => { btn.onclick = null; btn.classList.add('hidden'); ov.classList.add('hidden'); onDone(); };
+  btn.onclick = () => { btn.onclick = null; btn.classList.add('hidden'); closeScreen('chest'); onDone(); };
   spin();
 }
 
 // Arrows at the screen edge pointing at chests that are off screen.
 const arrows = [];
 const tmp = new THREE.Vector3();
-export function updateChestArrows(chests, camera) {
+export function updateChestArrows(chests, camera, w, h) {
   const box = $('arrows');
   while (arrows.length < chests.length) {
     const el = document.createElement('div');
     el.className = 'arrow';
-    el.textContent = '▲';
     box.appendChild(el);
     arrows.push(el);
   }
@@ -60,8 +61,8 @@ export function updateChestArrows(chests, camera) {
     const m = Math.max(Math.abs(x) / 0.92, Math.abs(y) / 0.85);
     x /= m; y /= m;
     el.style.display = 'block';
-    el.style.left = ((x + 1) / 2 * innerWidth) + 'px';
-    el.style.top = ((1 - y) / 2 * innerHeight) + 'px';
+    el.style.left = ((x + 1) / 2 * w) + 'px';
+    el.style.top = ((1 - y) / 2 * h) + 'px';
     el.style.transform = `translate(-50%,-50%) rotate(${Math.atan2(x, y)}rad)`;
   });
 }

@@ -4,9 +4,8 @@ import { shakeOffset } from './fx/shake.js';
 const SKY = 0x8fd0ff;
 const BASE_FOV = 60, PITCH = 0.78;
 
-const nativeHeight = () => Math.round(innerHeight * Math.min(devicePixelRatio, 2));
-
-export function createView(canvas, resH, antialias) {
+// Renders at `scale` × the viewport's CSS size (never above the device pixel ratio); resH caps the height for benchmarks.
+export function createView(canvas, container, antialias) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   const scene = new THREE.Scene();
@@ -21,18 +20,22 @@ export function createView(canvas, resH, antialias) {
   scene.add(sun);
 
   const view = {
-    renderer, scene, camera, hemi, sun, resH, antialias, post: null, height: 1,
+    renderer, scene, camera, hemi, sun, antialias, post: null,
+    resH: 9999, scale: 1, cssW: 1, cssH: 1, height: 1,
     resize() {
-      const h = Math.min(view.resH, nativeHeight());
-      const w = Math.max(1, Math.round(h * innerWidth / innerHeight));
+      view.cssW = Math.max(1, container.clientWidth);
+      view.cssH = Math.max(1, container.clientHeight);
+      const k = Math.min(view.scale, devicePixelRatio || 1);
+      const h = Math.max(1, Math.min(view.resH, Math.round(view.cssH * k)));
+      const w = Math.max(1, Math.round(h * view.cssW / view.cssH));
       renderer.setSize(w, h, false);
       view.post?.setSize(w, h);
       view.height = h;
-      camera.aspect = innerWidth / innerHeight;
+      camera.aspect = view.cssW / view.cssH;
       camera.updateProjectionMatrix();
     },
   };
-  addEventListener('resize', view.resize);
+  new ResizeObserver(() => view.resize()).observe(container);
   view.resize();
   return view;
 }

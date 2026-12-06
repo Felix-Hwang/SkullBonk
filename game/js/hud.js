@@ -1,3 +1,5 @@
+import { t } from './i18n/index.js';
+
 export const $ = id => document.getElementById(id);
 
 export function fmt(t) {
@@ -5,13 +7,22 @@ export function fmt(t) {
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 }
 
+let shownLvl = 0;
 export function updateHud(S) {
   $('xpfill').style.width = Math.min(100, S.xp / S.next * 100) + '%';
-  $('lvl').textContent = 'LV ' + S.lvl;
+  if (S.lvl !== shownLvl) {
+    $('lvl').textContent = t('hud.lv', { n: S.lvl });
+    if (shownLvl) pulse($('lvl'), 'pop');
+    shownLvl = S.lvl;
+  }
   $('hpfill').style.width = Math.max(0, S.hp / S.maxHp * 100) + '%';
-  $('hptext').textContent = Math.max(0, Math.ceil(S.hp)) + '/' + S.maxHp + (S.shield > 0 ? ' 🛡️' : '');
+  $('hptext').textContent = Math.max(0, Math.ceil(S.hp)) + ' / ' + S.maxHp + (S.shield > 0 ? ' 🛡️' : '');
   $('timer').textContent = fmt(S.t);
+  $('timer').classList.toggle('final', S.t >= 570 && S.t < 600);
+  $('killCount').textContent = S.kills;
 }
+
+export function refreshHudText(S) { shownLvl = 0; updateHud(S); }
 
 // Restarts a CSS animation by toggling its class.
 export function pulse(el, cls) {
@@ -58,7 +69,7 @@ export function bumpCombo(S) {
   S.bestCombo = Math.max(S.bestCombo, S.combo);
   if (S.combo < 5) return;
   const el = $('combo');
-  el.innerHTML = `<span class="n">×${S.combo}</span> COMBO`;
+  el.innerHTML = `<span class="n">×${S.combo}</span> ${t('hud.combo')}`;
   el.style.fontSize = Math.min(44, 20 + Math.log2(S.combo) * 3) + 'px';
   pulse(el, 'bump');
 }

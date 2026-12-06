@@ -1,3 +1,5 @@
+import { getLang, t } from './i18n/index.js';
+
 const SIZE = 120, REDRAW = 0.1;
 const SHRINE_COLORS = { bless: '#ffd34a', challenge: '#ff5a4a', spring: '#5fd0ff' };
 
@@ -52,11 +54,15 @@ export function createMinimap(canvas, label, map) {
       const [px, py] = toPx(S.x, S.z);
       g.save();
       g.translate(px, py); g.rotate(-S.face + Math.PI);
-      g.fillStyle = '#fff'; g.strokeStyle = '#1d1424'; g.lineWidth = 1.5;
+      g.fillStyle = '#fff'; g.strokeStyle = '#3b2d4f'; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(0, -5); g.lineTo(3.6, 4); g.lineTo(-3.6, 4); g.closePath(); g.stroke(); g.fill();
       g.restore();
-      const name = map.regionAt(S.x, S.z)?.name ?? '십자로 광장';
-      if (name !== lastRegion) { label.textContent = name; lastRegion = name; }
+      const id = map.regionAt(S.x, S.z)?.id ?? 'plaza';
+      if (id !== lastRegion || label.dataset.lang !== getLang()) {
+        label.textContent = t(`region.${id}`);
+        label.dataset.lang = getLang();
+        lastRegion = id;
+      }
     },
   };
 }

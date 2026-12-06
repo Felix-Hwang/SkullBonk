@@ -1,4 +1,5 @@
 import { loadAssets } from './assets.js';
+import { bootDone, bootFail, bootProgress, hasWebGL } from './boot.js';
 import { initBench } from './bench.js';
 import { createBoss } from './boss.js';
 import { createChests } from './chests.js';
@@ -15,33 +16,45 @@ import { createPost } from './fx/post.js';
 import { initFireworkBurst, resetFrameBudgets } from './fx/presets.js';
 import { resetShake } from './fx/shake.js';
 import { resetTime, tickTime } from './fx/time.js';
-import { $, hideBossBar, showBanner, tickBanner, updateCombo, updateHud } from './hud.js';
+import { $, hideBossBar, refreshHudText, showBanner, tickBanner, updateCombo, updateHud } from './hud.js';
+import { t } from './i18n/index.js';
 import { initInput, input, isTouch, readMove } from './input.js';
 import { renderInventory } from './inventory.js';
 import { applyMeta, bankSouls, soulsFor } from './meta.js';
-import { initMetaUi, refreshSouls } from './metaui.js';
+import { initMetaUi, openAltar, refreshSouls } from './metaui.js';
 import { createMinimap } from './minimap.js';
+import { initPause } from './pause.js';
 import { createPickups } from './pickups.js';
 import { createPlayer } from './player.js';
 import { showResults } from './results.js';
 import { createView, followCamera, snapCamera } from './scene.js';
+import { anyOpen, closeAll, closeScreen, initScreens, onStackChange, registerScreen } from './screens.js';
 import { initSettingsUi } from './settingsui.js';
-import { qualityPreset } from './settings.js';
+import { DEBUG, qualityPreset } from './settings.js';
+import { hideTitle, initTitle, showTitle } from './title.js';
+import { wipe } from './transition.js';
+import { initTutorial } from './tutorial.js';
 import { resetState, S, U } from './state.js';
 import { applyWater } from './water.js';
 import { createArsenal } from './weapons/index.js';
 
-if (isTouch) {
-  document.body.classList.add('touch');
-  $('keys').textContent = '왼쪽 드래그 이동 · 오른쪽 드래그 카메라 · JUMP 버튼 점프';
-}
+if (isTouch) document.body.classList.add('touch');
+if (DEBUG) document.body.classList.add('debug');
+if (!hasWebGL()) { bootFail('webgl'); throw new Error('WebGL2 unavailable'); }
+
 const canvas = $('c');
-const view = createView(canvas, isTouch ? 540 : 720, !isTouch);
+const view = createView(canvas, $('viewport'), !isTouch);
 const quality = qualityPreset(isTouch);
 initInput(canvas, $('joy'), $('knob'), $('jump'));
 initDmgNums($('dmgs'));
 
-const A = await loadAssets(p => { $('startBtn').textContent = `불러오는 중… ${Math.round(p * 100)}%`; });
+let A;
+try {
+  A = await loadAssets(bootProgress);
+} catch (err) {
+  bootFail('load');
+  throw err;
+}
 const map = A.mapData, groundAt = map.groundAt;
 view.scene.add(A.map.scene);
 const tickWater = applyWater(A.map.scene);
@@ -63,7 +76,7 @@ const w = {
 };
 w.enemies.cap = isTouch ? 400 : 1000;
 w.weapons = createArsenal({ scene: view.scene, model, enemies: w.enemies, boss: w.boss, map, S, U });
-const flow = createFlow(w, endRun);
+const flow = createFlow(w, won => endRun(won ? 'win' : 'lose'));
 w.chests = createChests(view.scene, model('chest'), map, c => flow.openChest(c));
 w.events = createEvents(view.scene, map, w.enemies, {
   heal: amount => flow.heal(amount),
@@ -73,10 +86,25 @@ w.events = createEvents(view.scene, map, w.enemies, {
 input.onJump = () => w.player.jump(S, U);
 const minimap = createMinimap($('mm'), $('mmName'), map);
 const ambient = createAmbient(view, quality.ambient);
-initBench({ S, U, w, view, flow });
 initSettingsUi(view, isTouch);
 initMetaUi();
-window.__sb = { S, U, w, step: (n, ms = 16) => { for (let i = 0; i < n; i++) frame(last + ms); } };
+initTutorial();
+if (DEBUG) {
+  initBench({ S, U, w, view, flow });
+  window.__sb = { S, U, w, view, step: (n, ms = 16) => { for (let i = 0; i < n; i++) frame(last + ms); } };
+}
+
+// phase: 'title' (menu over a frozen world), 'play', 'over' (results)
+let phase = 'title';
+const isPlaying = () => phase === 'play' && !S.dead;
+
+for (const id of ['altar', 'codex', 'settings', 'credits']) registerScreen(id);
+for (const id of ['levelup', 'chest', 'over']) registerScreen(id, { closable: false });
+initScreens();
+onStackChange(stack => { if (phase === 'play') S.paused = stack.length > 0; });
+initPause({ isPlaying, onAbandon: () => { closeAll(); endRun('abandon'); } });
+initTitle(() => wipe(startRun));
+addEventListener('langchange', () => { refreshHudText(S); renderInventory(S); });
 
 function reset() {
   resetState();
@@ -91,12 +119,13 @@ function reset() {
   updateHud(S);
 }
 
-function endRun(won) {
+function endRun(outcome) {
+  phase = 'over';
   S.paused = true;
   const souls = soulsFor(S);
   bankSouls(souls);
   refreshSouls();
-  showResults(S, won, souls);
+  showResults(S, outcome, souls);
 }
 
 function trackRegion() {
@@ -104,7 +133,7 @@ function trackRegion() {
   const id = region?.id ?? null;
   if (id === S.region) return;
   S.region = id;
-  if (region) showBanner(region.name);
+  if (region) showBanner(t(`region.${region.id}`));
 }
 
 function update(dt) {
@@ -162,7 +191,7 @@ function frame(now) {
   const T = tickTime(realDt);
   resetFrameBudgets(); resetDmgBudget();
   if (!S.paused) { update(T.game); updateHud(S); }
-  if (!S.dead) flow.checkLevel(realDt);
+  if (!S.dead && !anyOpen()) flow.checkLevel(realDt);
   updateCombo(S, S.paused ? 0 : realDt);
   tickBanner(realDt);
   sync(T.game, realDt, now);
@@ -170,29 +199,37 @@ function frame(now) {
   updateFx(T.fx, view.camera, view.height);
   view.post.update(realDt, now * 0.001);
   view.post.render();
-  updateDmgNums(S.paused ? 0 : realDt, view.camera);
-  updateChestArrows(w.chests.list, view.camera);
+  updateDmgNums(S.paused ? 0 : realDt, view.camera, view.cssW, view.cssH);
+  updateChestArrows(w.chests.list, view.camera, view.cssW, view.cssH);
   minimap.update(realDt, S, w);
-  showStats(realDt, performance.now() - t0);
+  if (DEBUG) showStats(realDt, performance.now() - t0);
 }
 
 function begin() {
-  S.paused = false;
+  phase = 'play';
+  S.paused = anyOpen();
   last = performance.now();
 }
 
-$('startBtn').onclick = () => {
-  $('start').classList.add('hidden');
+function toTitle() {
+  closeAll();
+  reset();
+  phase = 'title';
+  showTitle();
+}
+
+function startRun() {
+  closeAll();
+  hideTitle();
   reset();
   begin();
-  $('hint').textContent = isTouch ? '' : '마우스 드래그로 카메라 회전 · 휠로 줌';
-  setTimeout(() => { $('hint').textContent = ''; }, 5000);
-};
-$('retryBtn').onclick = () => { $('over').classList.add('hidden'); reset(); begin(); };
-$('continueBtn').onclick = () => { $('over').classList.add('hidden'); S.endless = true; S.won = false; begin(); };
-$('menuBtn').onclick = () => { $('over').classList.add('hidden'); $('start').classList.remove('hidden'); refreshSouls(); };
+}
 
-reset();
-$('startBtn').disabled = false;
-$('startBtn').textContent = '게임 시작';
+$('retryBtn').onclick = () => wipe(startRun);
+$('continueBtn').onclick = () => { closeScreen('over'); S.endless = true; S.won = false; begin(); };
+$('menuBtn').onclick = () => wipe(toTitle);
+$('overAltarBtn').onclick = () => wipe(() => { toTitle(); openAltar(); });
+
+toTitle();
 requestAnimationFrame(loop);
+bootDone();

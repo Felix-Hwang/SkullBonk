@@ -19,8 +19,7 @@ function spikeMesh(scene) {
 }
 
 export const spikes = {
-  id: 'spikes', name: '뼈 가시', icon: '🗡️',
-  desc: l => ['적의 발밑에서 뼈 가시가 솟아오릅니다', '가시 +1', '가시 +1, 피해 증가', '가시 +1', '가시 +1, 피해 증가'][l - 1],
+  id: 'spikes', icon: '🗡️',
   create({ scene, enemies, boss, S, U, map }) {
     const mesh = spikeMesh(scene);
     const list = [];

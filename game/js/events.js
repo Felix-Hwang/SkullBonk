@@ -5,12 +5,13 @@ import { fx } from './fx/index.js';
 import { COLORS } from './fx/presets.js';
 import { fxTexture } from './fx/textures.js';
 import { showBanner } from './hud.js';
+import { t } from './i18n/index.js';
 
 const TREASURE_EVERY = 90, CHARGE_TIME = 5, SHRINE_R = 3, CHALLENGE_ELITES = 6;
 const KINDS = {
-  bless: { name: '축복 성소', color: [1.8, 1.5, 0.5], hint: '5초간 머무르면 축복' },
-  challenge: { name: '도전 성소', color: [2.2, 0.4, 0.3], hint: '엘리트 습격! 처치하면 상자 2개' },
-  spring: { name: '회복 샘', color: [0.4, 1.6, 2.2], hint: '체력 50% 회복' },
+  bless: { color: [1.8, 1.5, 0.5] },
+  challenge: { color: [2.2, 0.4, 0.3] },
+  spring: { color: [0.4, 1.6, 2.2] },
 };
 
 function shrineMesh(scene, color) {
@@ -45,7 +46,7 @@ export function createEvents(scene, map, enemies, hooks) {
     s.used = true;
     fx.rings.pillar(s.x, s.y, s.z, 1.2, 12, KINDS[s.kind].color, 1.2);
     fx.rings.ring(s.x, s.y, s.z, 6, KINDS[s.kind].color, 0.6);
-    showBanner(KINDS[s.kind].name + '!');
+    showBanner(t('banner.shrine', { name: t(`shrine.${s.kind}`) }));
     if (s.kind === 'spring') hooks.heal(S.maxHp * 0.5);
     if (s.kind === 'bless') hooks.bless(s);
     if (s.kind === 'challenge') {
@@ -72,7 +73,7 @@ export function createEvents(scene, map, enemies, hooks) {
       if (--challengeLeft === 0) hooks.challengeDone(hooks.lastChallenge);
     },
     update(dt, S) {
-      if ((treasureT -= dt) <= 0) { treasureT = TREASURE_EVERY; enemies.spawnTreasure(S); showBanner('보물 고블린 출현!'); }
+      if ((treasureT -= dt) <= 0) { treasureT = TREASURE_EVERY; enemies.spawnTreasure(S); showBanner(t('banner.treasureGoblin')); }
       for (const s of shrines) {
         if (s.used) continue;
         const inside = Math.hypot(S.x - s.x, S.z - s.z) < SHRINE_R;

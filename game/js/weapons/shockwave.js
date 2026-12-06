@@ -6,9 +6,8 @@ import { eachInRadius, lv } from './targeting.js';
 const RADIUS = [4, 5, 6, 7, 8], DMG = [14, 20, 26, 32, 40], COOLDOWN = [3, 2.8, 2.6, 2.4, 2.2];
 
 export const shockwave = {
-  id: 'shockwave', name: '충격파', icon: '💥',
-  desc: l => ['주기적으로 주변에 충격파를 내뿜습니다', '범위와 피해 증가', '범위와 피해 증가', '범위와 피해 증가', '범위와 피해 증가'][l - 1],
-  evo: { name: '대지 강타', item: 'hammer', desc: '거대한 충격파가 적을 기절시킵니다' },
+  id: 'shockwave', icon: '💥',
+  evo: { item: 'hammer' },
   create({ enemies, boss, S, U, map }) {
     let timer = 1;
     return {

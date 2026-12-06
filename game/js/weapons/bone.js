@@ -8,9 +8,8 @@ const PMAX = 600, SPEED = 24, LIFE = 1.1;
 const DMG = [10, 12, 14, 17, 20], COUNT = [1, 1, 2, 2, 3], PIERCE = [0, 1, 1, 2, 2];
 
 export const bone = {
-  id: 'bone', name: '뼈 던지기', icon: '🦴',
-  desc: l => ['가장 가까운 적에게 뼈를 던집니다', '관통 +1', '뼈 +1', '관통 +1', '뼈 +1, 피해 증가'][l - 1],
-  evo: { name: '뼈 폭풍', item: 'twin', desc: '사방으로 뼈를 연사합니다' },
+  id: 'bone', icon: '🦴',
+  evo: { item: 'twin' },
   create({ scene, model, enemies, boss, S, U }) {
     const f = () => new Float32Array(PMAX);
     const px = f(), py = f(), pz = f(), vx = f(), vz = f(), life = f();

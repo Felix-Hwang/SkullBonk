@@ -8,8 +8,7 @@ const RADIUS = [2.5, 3, 3.5, 4, 4.5], DMG = [5, 7, 9, 11, 14], TICK = 0.5;
 const PURPLE = [1.3, 0.5, 2.2];
 
 export const aura = {
-  id: 'aura', name: '묘지 오라', icon: '🔮',
-  desc: l => ['주변 적에게 지속 피해를 주고 느리게 합니다', '범위와 피해 증가', '범위와 피해 증가', '범위와 피해 증가', '범위와 피해 증가'][l - 1],
+  id: 'aura', icon: '🔮',
   create({ scene, enemies, boss, S, U, map }) {
     const rune = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
       map: fxTexture('rune'), color: new THREE.Color(0.8, 0.35, 1.3), transparent: true, opacity: 0.8,

@@ -10,7 +10,8 @@ export function initInput(canvas, joyEl, knob, jumpBtn) {
   addEventListener('keyup', e => { input.keys[e.code] = false; });
 
   canvas.addEventListener('pointerdown', e => {
-    if (isTouch && e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && input.joyId === null) {
+    const r = canvas.getBoundingClientRect();
+    if (isTouch && e.pointerType !== 'mouse' && e.clientX < r.left + r.width * 0.5 && input.joyId === null) {
       input.joyId = e.pointerId;
       input.joyOx = e.clientX; input.joyOy = e.clientY; input.joyX = input.joyY = 0;
       joyEl.style.display = 'block';

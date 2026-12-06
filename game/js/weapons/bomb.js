@@ -8,9 +8,8 @@ const MAX = 32, FLIGHT = 0.75, COOLDOWN = 2.6;
 const RADIUS = [3, 3.5, 4, 4.5, 5], DMG = [30, 38, 46, 56, 70], COUNT = [1, 1, 2, 2, 3];
 
 export const bomb = {
-  id: 'bomb', name: '해골 폭탄', icon: '💣',
-  desc: l => ['적이 몰린 곳에 폭탄을 던집니다', '범위와 피해 증가', '폭탄 +1', '범위와 피해 증가', '폭탄 +1'][l - 1],
-  evo: { name: '연쇄 폭탄', item: 'boomskull', desc: '폭발이 작은 폭탄 3개로 분열합니다' },
+  id: 'bomb', icon: '💣',
+  evo: { item: 'boomskull' },
   create({ scene, model, enemies, boss, S, U, map }) {
     const mesh = new InstancedModel(model('skull_bomb', 'guard_skull'), MAX, scene);
     const list = [];

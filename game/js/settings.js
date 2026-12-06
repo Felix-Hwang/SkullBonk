@@ -1,22 +1,33 @@
 const KEY = 'skullbonk.settings';
 
+// res: render scale relative to the viewport's CSS size (capped by the device pixel ratio).
 const QUALITY = {
-  low: { fx: 0.3, bloom: false, ambient: false },
-  mid: { fx: 0.6, bloom: true, ambient: true },
-  high: { fx: 1, bloom: true, ambient: true },
+  low: { fx: 0.3, bloom: false, ambient: false, res: 0.75 },
+  mid: { fx: 0.6, bloom: true, ambient: true, res: 1 },
+  high: { fx: 1, bloom: true, ambient: true, res: 1.5 },
 };
 
-const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+}
+
+const saved = load();
 
 export const settings = {
   shake: saved.shake ?? 1,
   quality: saved.quality ?? null,
+  lang: saved.lang ?? null,
+  seenTutorial: saved.seenTutorial ?? false,
 };
 
+export const DEBUG = new URLSearchParams(location.search).has('debug');
+
+export const qualityId = isTouch => settings.quality ?? (isTouch ? 'low' : 'high');
+
 export function qualityPreset(isTouch) {
-  return QUALITY[settings.quality ?? (isTouch ? 'low' : 'high')];
+  return QUALITY[qualityId(isTouch)];
 }
 
 export function saveSettings() {
-  localStorage.setItem(KEY, JSON.stringify(settings));
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode: settings last for this visit */ }
 }

@@ -39,7 +39,7 @@ export function initBench({ S, U, w, view }) {
   $('benchXp').onclick = () => { S.xp += S.next; };
   $('godBtn').onclick = () => {
     S.god = !S.god;
-    $('godBtn').textContent = '무적 ' + (S.god ? 'ON' : 'OFF');
+    $('godBtn').textContent = 'GOD ' + (S.god ? 'ON' : 'OFF');
     $('godBtn').classList.toggle('on', S.god);
   };
   markOn('cap', w.enemies.cap);

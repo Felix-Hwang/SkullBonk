@@ -6,9 +6,8 @@ import { lv, nearestEnemy } from './targeting.js';
 const CHAINS = [3, 4, 5, 6, 7], DMG = [16, 20, 24, 28, 34], COOLDOWN = 1.4, FIRST_RANGE = 14, JUMP_RANGE = 6;
 
 export const lightning = {
-  id: 'lightning', name: '연쇄 번개', icon: '⚡',
-  desc: l => ['적 사이를 튕기는 번개를 날립니다', '튕김 +1', '튕김 +1, 피해 증가', '튕김 +1', '튕김 +1, 피해 증가'][l - 1],
-  evo: { name: '폭풍 사슬', item: 'frost', desc: '튕김 +3, 맞은 적을 얼립니다' },
+  id: 'lightning', icon: '⚡',
+  evo: { item: 'frost' },
   create({ enemies, boss, S, U }) {
     let timer = 0.8;
     return {

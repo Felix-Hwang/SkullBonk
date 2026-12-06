@@ -8,9 +8,8 @@ const COUNT = [1, 1, 2, 2, 3], DMG = [12, 15, 18, 22, 26], SIZE = [1, 1.1, 1.2, 
 const WIND = [0.9, 1.6, 2.2];
 
 export const boomerang = {
-  id: 'boomerang', name: '부메랑 뼈', icon: '🪃',
-  desc: l => ['날아갔다 돌아오며 모든 적을 관통합니다', '크기와 피해 증가', '부메랑 +1', '크기와 피해 증가', '부메랑 +1'][l - 1],
-  evo: { name: '회오리 뼈', item: 'boots', desc: '주변 적을 빨아들이는 회오리 부메랑' },
+  id: 'boomerang', icon: '🪃',
+  evo: { item: 'boots' },
   create({ scene, model, enemies, boss, S, U, map }) {
     const mesh = new InstancedModel(model('boomerang', 'bone'), MAX, scene);
     const list = [];

@@ -8,7 +8,7 @@ let next = 0, budget = 0;
 export function initDmgNums(container) {
   for (let i = 0; i < POOL; i++) {
     const el = document.createElement('div');
-    el.className = 'dmg px o';
+    el.className = 'dmg';
     el.style.display = 'none';
     container.appendChild(el);
     pool.push({ el, t: 0, x: 0, y: 0, z: 0, vx: 0, v: 0, kind: 'n', ox: 0, oz: 0, age: 0 });
@@ -29,7 +29,7 @@ function findMergeable(x, z, kind) {
 function show(d, kind) {
   const v = Math.round(d.v);
   d.el.textContent = kind === 'crit' ? v + '!' : kind === 'heal' ? '+' + v : v;
-  d.el.className = 'dmg px o k-' + kind;
+  d.el.className = 'dmg k-' + kind;
   d.el.style.fontSize = Math.round((kind === 'crit' ? 20 : 13) + Math.min(14, Math.log2(1 + d.v) * 1.4)) + 'px';
   d.el.style.display = 'block';
   d.el.style.animation = 'none';
@@ -49,14 +49,14 @@ export function dmgNum(x, y, z, value, kind = 'n', force = false) {
 }
 
 const tmp = new THREE.Vector3();
-export function updateDmgNums(dt, camera) {
+export function updateDmgNums(dt, camera, w, h) {
   for (const d of pool) {
     if (d.t <= 0) continue;
     d.t -= dt; d.age += dt; d.y += dt * 2.4; d.x += d.vx * dt;
     tmp.set(d.x, d.y, d.z).project(camera);
     if (d.t <= 0 || tmp.z > 1) { d.el.style.display = 'none'; d.t = 0; continue; }
-    d.el.style.left = ((tmp.x + 1) / 2 * innerWidth) + 'px';
-    d.el.style.top = ((1 - tmp.y) / 2 * innerHeight) + 'px';
+    d.el.style.left = ((tmp.x + 1) / 2 * w) + 'px';
+    d.el.style.top = ((1 - tmp.y) / 2 * h) + 'px';
     d.el.style.opacity = Math.min(1, d.t * 4);
   }
 }

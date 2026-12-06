@@ -10,6 +10,7 @@ import { addShake } from './fx/shake.js';
 import { hitstop, slowmo } from './fx/time.js';
 import { bumpCombo, flashXp, hideBossBar, setBossHp, showBanner, showBossBar } from './hud.js';
 import { renderInventory } from './inventory.js';
+import { t } from './i18n/index.js';
 import { grantItem, rollItem, RARITY } from './items.js';
 import { discover } from './meta.js';
 import { S, U } from './state.js';
@@ -66,7 +67,7 @@ export function createFlow(w, onRunEnd) {
     bumpCombo(S);
     discover('m', T.id);
     deathBurst(x, y, z, T.debris, enemies.scale[k], T.death, elite ? COLORS.gold : T.glow);
-    if (enemies.tag[k] === TAG_TREASURE) { dropGems(x, z, 30, 2); chests.drop(x, z); showBanner('보물 획득!'); }
+    if (enemies.tag[k] === TAG_TREASURE) { dropGems(x, z, 30, 2); chests.drop(x, z); showBanner(t('banner.treasureGot')); }
     else if (elite) {
       eliteDeath(x, y, z); dropGems(x, z, T.xp * 5, 1.6);
       if (enemies.tag[k] !== TAG_CHALLENGE) chests.drop(x, z);
@@ -83,7 +84,7 @@ export function createFlow(w, onRunEnd) {
       explosion(x, y, z, 2.5, COLORS.red);
       eachInRadius(enemies, x, z, 2.5, j => hitEnemy(enemies, j, 25, { src: 'boomskull', fx: COLORS.red, knock: 2, fromX: x, fromZ: z }));
     }
-    if (MILESTONES.includes(S.kills)) { showBanner(`${S.kills} KILLS!`, true); addShake(0.2); fx.post?.flash([1, 0.9, 0.6], 0.25); }
+    if (MILESTONES.includes(S.kills)) { showBanner(t('banner.kills', { n: S.kills }), true); addShake(0.2); fx.post?.flash([1, 0.9, 0.6], 0.25); }
   }
 
   function onRevive(k) {
@@ -95,13 +96,13 @@ export function createFlow(w, onRunEnd) {
     if (!S.finalBoss && S.t >= FINAL_AT && boss.state === 'gone') {
       S.finalBoss = true;
       boss.spawn(S, map.meta.playableBounds - 8, true);
-      showBossBar('광폭한 고블린 킹');
-      showBanner('최종 보스 등장!', true);
+      showBossBar(t('boss.final'));
+      showBanner(t('banner.bossFinal'), true);
     } else if (S.t >= S.nextBoss && boss.state === 'gone' && (S.t < FINAL_AT - 30 || S.endless)) {
       boss.spawn(S, map.meta.playableBounds - 8);
       S.nextBoss += S.endless ? 90 : 120;
-      showBossBar('고블린 킹' + (boss.n > 1 ? ' #' + boss.n : ''));
-      showBanner('보스 등장!', true);
+      showBossBar(boss.n > 1 ? t('boss.nameN', { n: boss.n }) : t('boss.name'));
+      showBanner(t('banner.boss'), true);
     }
     boss.update(dt, S, groundAt, bossHurt);
     if (boss.on && boss.hp <= 0) killBoss();
@@ -118,7 +119,7 @@ export function createFlow(w, onRunEnd) {
     dropGems(boss.x, boss.z, 90, 2.5);
     for (let i = 0; i < 3; i++) pickups.dropMeat(boss.x + (Math.random() - 0.5) * 3, boss.z + (Math.random() - 0.5) * 3, groundAt);
     chests.drop(boss.x + 1.5, boss.z); chests.drop(boss.x - 1.5, boss.z);
-    showBanner(final ? '최종 보스 처치!' : '보스 처치!', true);
+    showBanner(t(final ? 'banner.bossFinalDown' : 'banner.bossDown'), true);
     if (final && !S.endless) after(3, () => { S.won = true; onRunEnd(true); });
   }
 
@@ -154,7 +155,7 @@ export function createFlow(w, onRunEnd) {
       }
     }
     const item = rollItem(S, U.luck);
-    if (!item) return { kind: 'heal', rarity: 0, icon: '🍖', name: '뼈다귀 고기', desc: '체력 전부 회복', color: RARITY[0].color, rarityName: RARITY[0].name, apply: () => heal(S.maxHp) };
+    if (!item) return { kind: 'heal', rarity: 0, icon: '🍖', name: t('chest.meat.name'), desc: t('chest.meat.desc'), color: RARITY[0].color, rarityName: RARITY[0].name, apply: () => heal(S.maxHp) };
     return { kind: 'item', rarity: item.rarity, icon: item.icon, name: item.name, desc: item.desc,
       color: RARITY[item.rarity].color, rarityName: RARITY[item.rarity].name, apply: () => { grantItem(S, U, item); discover('i', item.id); } };
   }
@@ -176,7 +177,7 @@ export function createFlow(w, onRunEnd) {
     if (S.revives > 0) {
       S.revives--; S.hp = S.maxHp * 0.5; S.inv = 2;
       levelUp(S.x, S.y, S.z);
-      showBanner('부활!', true);
+      showBanner(t('banner.revive'), true);
       eachInRadius(enemies, S.x, S.z, 10, k => { enemies.kx[k] += (enemies.x[k] - S.x) * 3; enemies.kz[k] += (enemies.z[k] - S.z) * 3; });
       return;
     }
@@ -195,7 +196,7 @@ export function createFlow(w, onRunEnd) {
 
   pickups.onGem = () => flashXp(0.016);
   pickups.onHeal = amount => dmgNum(S.x, S.y + 2.4, S.z, amount, 'heal', true);
-  pickups.onMagnet = () => { showBanner('영혼 소용돌이!'); fx.rings.ring(S.x, S.y, S.z, 30, COLORS.green, 0.8); addShake(0.15); };
+  pickups.onMagnet = () => { showBanner(t('banner.vortex')); fx.rings.ring(S.x, S.y, S.z, 30, COLORS.green, 0.8); addShake(0.15); };
   boss.onSummon = (x, z) => {
     for (let i = 0; i < 8; i++) enemies.spawn(S, x + (Math.random() - 0.5) * 8, z + (Math.random() - 0.5) * 8, 2 + Math.floor(Math.random() * 3));
   };

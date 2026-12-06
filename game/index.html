@@ -1,112 +1,246 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#1d1424">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fff4e3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SKULL BONK · 해골 서바이버</title>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="ui.css">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="SKULL BONK: a cute 3D survivor game. Hold out against waves of monsters for 10 minutes.">
+<title>SKULL BONK</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Noto+Sans+SC:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/fx.css">
 </head>
 <body>
-<canvas id="c"></canvas>
+<div id="app">
+  <header id="topbar" class="bar">
+    <div id="lvl" class="lvbadge">LV 1</div>
+    <div class="meters">
+      <div class="meter hp"><div id="hpfill" class="fill"></div><span id="hptext">100/100</span></div>
+      <div id="xpbar" class="meter xp"><div id="xpfill" class="fill"></div></div>
+    </div>
+    <div class="clock">
+      <span id="timer" class="pill">0:00</span>
+      <span class="pill kills"><span class="emoji">💀</span><b id="killCount">0</b></span>
+    </div>
+    <button id="pauseBtn" class="icon-btn" type="button" data-i18n-aria="ui.pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6"/></svg>
+    </button>
+  </header>
 
-<div id="hud">
-  <div id="xpbar"><div id="xpfill"></div></div>
-  <div id="lvl" class="panel px">LV 1</div>
-  <div id="hpwrap"><div id="hpfill"></div></div>
-  <div id="hptext" class="px o">100/100</div>
-  <div id="timer" class="panel px">0:00</div>
-  <div id="stats" class="panel px">FPS --</div>
-  <div id="minimap" class="panel"><canvas id="mm" width="120" height="120"></canvas><div id="mmName" class="o"></div></div>
-  <div id="combo" class="px o"></div>
-  <div id="boss"><div id="bossname" class="o">고블린 킹</div><div id="bossbar"><div id="bossfill"></div></div></div>
-  <div id="banner" class="o">보스 등장!</div>
-  <div id="hint" class="o"></div>
-  <div id="inv"></div>
-  <div id="arrows"></div>
-  <div id="dmgs"></div>
-</div>
+  <main id="viewport">
+    <canvas id="c"></canvas>
+    <div id="hud">
+      <div id="minimap"><canvas id="mm" width="120" height="120"></canvas><div id="mmName"></div></div>
+      <div id="boss"><div id="bossname"></div><div id="bossbar"><div id="bossfill"></div></div></div>
+      <div id="banner"></div>
+      <div id="combo"></div>
+      <div id="stats" class="debug-only"></div>
+      <div id="arrows"></div>
+      <div id="dmgs"></div>
+    </div>
+    <button id="jump" type="button" data-i18n-aria="tutorial.jump">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 8h-4.5v7h-5v-7H5z"/></svg>
+    </button>
+  </main>
 
-<button id="benchBtn" class="panel" type="button">BENCH</button>
-<div id="bench" class="panel hidden">
-  <div class="lab">몬스터 단계 소환</div>
-  <div class="row" id="benchTiers"></div>
-  <div class="row"><button type="button" id="benchElite">엘리트</button><button type="button" id="benchTreasure">보물</button><button type="button" id="benchTime">+60초</button></div>
-  <div class="row"><button type="button" id="benchChest">상자</button><button type="button" id="benchItem">아이템</button><button type="button" id="benchWeapon">무기</button><button type="button" id="benchXp">LV+</button></div>
-  <div class="lab">적 추가 (성능 측정)</div>
-  <div class="row"><button type="button" data-add="100">+100</button><button type="button" data-add="500">+500</button><button type="button" data-add="1000">+1000</button></div>
-  <div class="lab">적 수 상한</div>
-  <div class="row"><button type="button" data-cap="400">400</button><button type="button" data-cap="1000">1000</button><button type="button" data-cap="3000">3000</button></div>
-  <div class="lab">렌더 해상도 (세로 픽셀)</div>
-  <div class="row"><button type="button" data-res="240">240</button><button type="button" data-res="540">540</button><button type="button" data-res="720">720</button><button type="button" data-res="9999">MAX</button></div>
-  <div class="row"><button type="button" id="godBtn">무적 OFF</button></div>
+  <footer id="bottombar" class="bar"><div id="inv"></div></footer>
 </div>
 
 <div id="joy"><div id="knob"></div></div>
-<button id="jump" type="button" aria-label="점프">JUMP</button>
 
-<div id="start" class="ov">
-  <h1 class="logo o">SKULL<br>BONK</h1>
-  <div class="px o" style="font-size:13px;letter-spacing:3px;color:#ffb3c1">ALPHA</div>
-  <div class="sub">해골이 자동으로 공격합니다. 10분 동안 살아남아 최종 보스를 쓰러뜨리세요.<br>하늘에서 떨어지는 상자를 열어 아이템을 모으세요.</div>
-  <div class="keys" id="keys">이동 WASD · 카메라 마우스 드래그 또는 Q/E · 줌 휠 · 점프 SPACE</div>
-  <button class="btn" id="startBtn" type="button" disabled>불러오는 중…</button>
-  <div class="menu"><span id="souls" class="px">💠 0</span><button type="button" id="altarBtn">제단</button><button type="button" id="codexBtn">도감</button></div>
-  <div id="weaponPick" class="pickrow hidden"></div>
-  <div id="settings">
-    <div class="row"><span>화면 흔들림</span><button type="button" data-shake="0">끔</button><button type="button" data-shake="0.5">50%</button><button type="button" data-shake="1">100%</button></div>
-    <div class="row"><span>그래픽</span><button type="button" data-quality="low">낮음</button><button type="button" data-quality="mid">중간</button><button type="button" data-quality="high">높음</button></div>
+<button id="benchBtn" class="chip debug-only" type="button">BENCH</button>
+<div id="bench" class="panel hidden">
+  <div class="lab">Monster tier</div>
+  <div class="row" id="benchTiers"></div>
+  <div class="row"><button type="button" id="benchElite">Elite</button><button type="button" id="benchTreasure">Treasure</button><button type="button" id="benchTime">+60s</button></div>
+  <div class="row"><button type="button" id="benchChest">Chest</button><button type="button" id="benchItem">Item</button><button type="button" id="benchWeapon">Weapon</button><button type="button" id="benchXp">LV+</button></div>
+  <div class="lab">Add enemies</div>
+  <div class="row"><button type="button" data-add="100">+100</button><button type="button" data-add="500">+500</button><button type="button" data-add="1000">+1000</button></div>
+  <div class="lab">Enemy cap</div>
+  <div class="row"><button type="button" data-cap="400">400</button><button type="button" data-cap="1000">1000</button><button type="button" data-cap="3000">3000</button></div>
+  <div class="lab">Render height (px)</div>
+  <div class="row"><button type="button" data-res="240">240</button><button type="button" data-res="540">540</button><button type="button" data-res="720">720</button><button type="button" data-res="9999">MAX</button></div>
+  <div class="row"><button type="button" id="godBtn">GOD OFF</button></div>
+</div>
+
+<section id="title" class="hidden">
+  <div class="title-top">
+    <button id="langChip" class="chip" type="button"><span class="emoji">🌐</span><span id="langName"></span></button>
+    <button id="titleSettings" class="icon-btn" type="button" data-i18n-aria="ui.settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6-1.6.9a6.9 6.9 0 0 1-.6 1.5l.5 1.8-1.7 1.7-1.8-.5a6.9 6.9 0 0 1-1.5.6l-.9 1.6h-2.4l-.9-1.6a6.9 6.9 0 0 1-1.5-.6l-1.8.5-1.7-1.7.5-1.8a6.9 6.9 0 0 1-.6-1.5l-1.6-.9v-2.4l1.6-.9c.1-.5.3-1 .6-1.5l-.5-1.8 1.7-1.7 1.8.5c.5-.3 1-.5 1.5-.6l.9-1.6h2.4l.9 1.6c.5.1 1 .3 1.5.6l1.8-.5 1.7 1.7-.5 1.8c.3.5.5 1 .6 1.5l1.6.9z"/></svg>
+    </button>
   </div>
-  <a class="link" href="../">← 홈</a>
-</div>
+  <div class="title-main">
+    <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
+    <p class="tagline" data-i18n="ui.tagline"></p>
+    <button id="playBtn" class="btn coral xl" type="button"><svg class="play-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span data-i18n="ui.play"></span></button>
+    <div class="title-row">
+      <button id="altarBtn" class="btn sky" type="button"><span class="emoji">💠</span><span data-i18n="ui.altar"></span><b id="souls" class="count">0</b><i id="altarDot" class="dot hidden"></i></button>
+      <button id="codexBtn" class="btn honey" type="button"><span class="emoji">📖</span><span data-i18n="ui.codex"></span><b id="codexMini" class="count"></b></button>
+    </div>
+    <div id="bestChip" class="chip soft"></div>
+  </div>
+  <div class="title-foot"><a href="../" class="link">← <span data-i18n="ui.home"></span></a><span class="ver" data-i18n="ui.version"></span></div>
+</section>
 
-<div id="altar" class="ov hidden">
-  <div class="o title">영혼의 제단</div>
-  <div id="altarList"></div>
-  <button class="btn" id="altarClose" type="button">닫기</button>
-</div>
-
-<div id="codex" class="ov hidden">
-  <div class="o title">도감 <span id="codexCount" class="px"></span></div>
-  <div class="cxsec">몬스터</div><div id="codexMonsters" class="cxgrid"></div>
-  <div class="cxsec">무기</div><div id="codexWeapons" class="cxgrid"></div>
-  <div class="cxsec">아이템</div><div id="codexItems" class="cxgrid"></div>
-  <button class="btn" id="codexClose" type="button">닫기</button>
-</div>
-
-<div id="levelup" class="ov hidden">
-  <div id="lvtitle" class="o">LEVEL UP!</div>
-  <div id="cards"></div>
-  <div class="menu"><button type="button" id="rerollBtn">🎲 다시 뽑기</button><button type="button" id="banishBtn">🚫 추방</button></div>
-</div>
-
-<div id="chest" class="ov hidden">
-  <div id="chestSlot"></div>
-  <div id="chestCard" class="hidden"><div id="chestRarity" class="px"></div><div id="chestName"></div><div id="chestDesc"></div></div>
-  <button class="btn hidden" id="chestBtn" type="button">획득!</button>
-</div>
-
-<div id="over" class="ov hidden">
-  <div class="o" id="overTitle">GAME OVER</div>
-  <div id="overRecord" class="px o hidden">NEW RECORD!</div>
-  <div id="overStats"></div>
-  <div id="overDmg"></div>
-  <div id="overItems"></div>
-  <div class="menu">
-    <button class="btn" id="continueBtn" type="button">무한 모드 계속</button>
-    <button class="btn" id="retryBtn" type="button">다시 하기</button>
-    <button class="btn alt" id="menuBtn" type="button">메뉴</button>
+<div id="altar" class="modal hidden" role="dialog">
+  <div class="sheet wide">
+    <header><h2 data-i18n="ui.altar"></h2><span class="chip soft"><span class="emoji">💠</span><b id="altarSouls">0</b></span><button class="x" type="button" data-close data-i18n-aria="ui.close">✕</button></header>
+    <div class="body"><div id="altarList"></div></div>
   </div>
 </div>
 
+<div id="codex" class="modal hidden" role="dialog">
+  <div class="sheet wide">
+    <header><h2 data-i18n="ui.codex"></h2><span id="codexCount" class="chip soft"></span><button class="x" type="button" data-close data-i18n-aria="ui.close">✕</button></header>
+    <div class="body">
+      <h3 data-i18n="codex.monsters"></h3><div id="codexMonsters" class="cxgrid"></div>
+      <h3 data-i18n="codex.weapons"></h3><div id="codexWeapons" class="cxgrid"></div>
+      <h3 data-i18n="codex.items"></h3><div id="codexItems" class="cxgrid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="modal hidden" role="dialog">
+  <div class="sheet">
+    <header><h2 data-i18n="settings.title"></h2><button class="x" type="button" data-close data-i18n-aria="ui.close">✕</button></header>
+    <div class="body">
+      <div class="field"><label data-i18n="settings.lang"></label><div id="langSeg" class="seg wrap"></div></div>
+      <div class="field"><label data-i18n="settings.quality"></label><div class="seg">
+        <button type="button" data-quality="low" data-i18n="settings.low"></button><button type="button" data-quality="mid" data-i18n="settings.mid"></button><button type="button" data-quality="high" data-i18n="settings.high"></button>
+      </div></div>
+      <div class="field"><label data-i18n="settings.shake"></label><div class="seg">
+        <button type="button" data-shake="0" data-i18n="settings.off"></button><button type="button" data-shake="0.5">50%</button><button type="button" data-shake="1">100%</button>
+      </div></div>
+      <div class="stack">
+        <button id="howBtn" class="btn ghost" type="button" data-i18n="ui.howToPlay"></button>
+        <button id="creditsBtn" class="btn ghost" type="button" data-i18n="ui.credits"></button>
+        <button id="resetBtn" class="btn ghost danger" type="button" data-i18n="ui.resetData"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="credits" class="modal hidden" role="dialog">
+  <div class="sheet">
+    <header><h2 data-i18n="credits.title"></h2><button class="x" type="button" data-close data-i18n-aria="ui.close">✕</button></header>
+    <div class="body"><ul id="creditList" class="plain"></ul></div>
+  </div>
+</div>
+
+<div id="tutorial" class="modal hidden" role="dialog">
+  <div class="sheet">
+    <header><h2 data-i18n="tutorial.title"></h2></header>
+    <div class="body">
+      <div id="tutKeys" class="keys"></div>
+      <ul class="tips">
+        <li><span class="emoji">⚔️</span><span data-i18n="tutorial.tip1"></span></li>
+        <li><span class="emoji">💎</span><span data-i18n="tutorial.tip2"></span></li>
+        <li><span class="emoji">👑</span><span data-i18n="tutorial.tip3"></span></li>
+      </ul>
+    </div>
+    <footer><button id="tutorialOk" class="btn mint" type="button" data-i18n="tutorial.ok"></button></footer>
+  </div>
+</div>
+
+<div id="prepare" class="modal hidden" role="dialog">
+  <div class="sheet wide">
+    <header><h2 data-i18n="prepare.title"></h2><button class="x" type="button" data-close data-i18n-aria="ui.close">✕</button></header>
+    <div class="body"><p class="sub" data-i18n="prepare.sub"></p><div id="prepareList" class="pickgrid"></div></div>
+    <footer><button id="prepareGo" class="btn coral lg" type="button" data-i18n="ui.go"></button></footer>
+  </div>
+</div>
+
+<div id="pause" class="modal hidden" role="dialog">
+  <div class="sheet narrow">
+    <header><h2 data-i18n="pause.title"></h2></header>
+    <div class="body stack">
+      <button id="resumeBtn" class="btn mint lg" type="button" data-i18n="ui.resume"></button>
+      <button id="pauseSettings" class="btn ghost" type="button" data-i18n="ui.settings"></button>
+      <button id="pauseHow" class="btn ghost" type="button" data-i18n="ui.howToPlay"></button>
+      <button id="abandonBtn" class="btn ghost danger" type="button" data-i18n="ui.abandon"></button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm" class="modal hidden" role="alertdialog">
+  <div class="sheet narrow">
+    <header><h2 id="confirmTitle"></h2></header>
+    <div class="body"><p id="confirmDesc" class="sub"></p></div>
+    <footer class="split"><button id="confirmNo" class="btn ghost" type="button" data-i18n="ui.no"></button><button id="confirmYes" class="btn coral" type="button" data-i18n="ui.yes"></button></footer>
+  </div>
+</div>
+
+<div id="levelup" class="modal hidden" role="dialog">
+  <div class="sheet bare">
+    <h2 class="burst" data-i18n="levelup.title"></h2>
+    <p id="banishHint" class="hintline hidden" data-i18n="levelup.banishHint"></p>
+    <div id="cards"></div>
+    <div class="row-btns"><button id="rerollBtn" class="btn ghost sm" type="button"></button><button id="banishBtn" class="btn ghost sm" type="button"></button></div>
+  </div>
+</div>
+
+<div id="chest" class="modal hidden" role="dialog">
+  <div class="sheet bare center">
+    <div id="chestSlot" class="emoji"></div>
+    <div id="chestCard" class="hidden"><div id="chestRarity"></div><div id="chestName"></div><div id="chestDesc"></div></div>
+    <button id="chestBtn" class="btn coral lg hidden" type="button" data-i18n="chest.claim"></button>
+  </div>
+</div>
+
+<div id="over" class="modal hidden" role="dialog">
+  <div class="sheet wide">
+    <div class="over-head"><h2 id="overTitle"></h2><div id="overRecord" class="ribbon hidden" data-i18n="results.record"></div></div>
+    <div class="body">
+      <div id="overStats" class="tiles"></div>
+      <h3 data-i18n="results.damage"></h3><div id="overDmg"></div>
+      <h3 data-i18n="results.items"></h3><div id="overItems" class="emoji"></div>
+    </div>
+    <footer class="row-btns">
+      <button id="continueBtn" class="btn honey" type="button" data-i18n="ui.endless"></button>
+      <button id="retryBtn" class="btn coral" type="button" data-i18n="ui.retry"></button>
+      <button id="overAltarBtn" class="btn sky" type="button" data-i18n="ui.toAltar"></button>
+      <button id="menuBtn" class="btn ghost" type="button" data-i18n="ui.menu"></button>
+    </footer>
+  </div>
+</div>
+
+<div id="boot">
+  <h1 class="wordmark"><span>SKULL</span><span>BONK</span></h1>
+  <div class="boot-skull emoji">💀</div>
+  <div class="boot-bar"><div id="bootFill"></div></div>
+  <p id="bootText" class="boot-text"></p>
+  <p id="bootTip" class="boot-tip"></p>
+  <div id="bootError" class="boot-error hidden"><p id="bootErrorText"></p><button id="bootRetry" class="btn coral" type="button" data-i18n="boot.retry"></button></div>
+  <div id="bootStall" class="boot-error">
+    <p>The game couldn't load. Please check your connection.<br>게임을 불러오지 못했어요. 연결을 확인해 주세요.</p>
+    <button class="btn coral" type="button" onclick="location.reload()">Retry · 다시 시도</button>
+  </div>
+</div>
+
+<div id="wipe"></div>
+
+<script>
+setTimeout(function () { if (!window.__sbBooted) document.body.classList.add('stalled'); }, 30000);
+</script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
 </script>
+<script type="module" src="js/boot.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

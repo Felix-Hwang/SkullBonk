@@ -1,3 +1,4 @@
+import { localize, t } from '../i18n/index.js';
 import { aura } from './aura.js';
 import { bomb } from './bomb.js';
 import { bone } from './bone.js';
@@ -9,6 +10,14 @@ import { shockwave } from './shockwave.js';
 import { spikes } from './spikes.js';
 
 export const WEAPONS = [bone, shockwave, orbs, boomerang, lightning, bomb, aura, spikes, lance];
+for (const w of WEAPONS) {
+  localize(w, 'weapon', ['name']);
+  w.desc = l => t(`weapon.${w.id}.desc`)[l - 1];
+  if (w.evo) Object.defineProperties(w.evo, {
+    name: { get: () => t(`weapon.${w.id}.evo.name`) },
+    desc: { get: () => t(`weapon.${w.id}.evo.desc`) },
+  });
+}
 export const WEAPON_BY_ID = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 export const MAX_SLOTS = 6, MAX_LEVEL = 5;
 
